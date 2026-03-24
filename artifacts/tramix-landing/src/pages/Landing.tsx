@@ -87,7 +87,7 @@ export default function Landing() {
         <div className="w-full h-[240px] p-4 pb-0 lg:hidden block">
           <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-lg">
             <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover">
-              <source src="https://videos.pexels.com/video-files/3195394/3195394-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+              <source src="https://videos.pexels.com/video-files/6615511/6615511-uhd_2560_1440_25fps.mp4" type="video/mp4" />
             </video>
             <div className="absolute inset-0" style={{ backgroundColor: "rgba(27, 43, 75, 0.15)" }} />
           </div>
@@ -96,7 +96,7 @@ export default function Landing() {
         <div className="hidden lg:block w-1/2 p-6 pr-0 h-screen sticky top-0 py-6">
           <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl">
             <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover">
-              <source src="https://videos.pexels.com/video-files/3195394/3195394-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+              <source src="https://videos.pexels.com/video-files/6615511/6615511-uhd_2560_1440_25fps.mp4" type="video/mp4" />
             </video>
             <div className="absolute inset-0" style={{ backgroundColor: "rgba(27, 43, 75, 0.15)" }} />
           </div>
