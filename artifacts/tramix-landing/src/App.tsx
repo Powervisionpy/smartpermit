@@ -3,6 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Landing from "@/pages/Landing";
+import Dashboard from "@/pages/Dashboard";
+import NuevoPermiso from "@/pages/NuevoPermiso";
+import ChecklistIA from "@/pages/ChecklistIA";
+import Seguimiento from "@/pages/Seguimiento";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -11,6 +15,10 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/nuevo-permiso" component={NuevoPermiso} />
+      <Route path="/checklist" component={ChecklistIA} />
+      <Route path="/seguimiento" component={Seguimiento} />
       <Route component={NotFound} />
     </Switch>
   );

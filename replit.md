@@ -94,14 +94,19 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/tramix-landing` (`@workspace/tramix-landing`)
 
-Static landing page for Tramix — an AI-powered construction permit management startup targeting LATAM (Paraguay, Mexico, Colombia).
+Tramix platform — landing page + app screens for AI-powered construction permit management targeting LATAM (Paraguay, Mexico, Colombia).
 
-- **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React
+- **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React + Wouter (routing)
 - **Type**: Static frontend only — no backend, no database
 - **Design**: Deep navy (#1B2B4B) + electric blue (#2563EB) accent, Inter font, clean minimal style
-- **Sections**: Hero (two-column with video), Social Proof, Problem, How It Works (stepper), Pricing (3 tiers), FAQ (accordion), Final CTA, Footer
 - **All copy in Spanish**
-- Entry: `src/pages/Landing.tsx` (single-page landing)
+- **Routes**:
+  - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, How It Works, Pricing, FAQ, CTA, Footer
+  - `/dashboard` — Dashboard (`src/pages/Dashboard.tsx`): Stats, active permits table, alerts, quick actions
+  - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 4-step wizard with form validation
+  - `/checklist` — AI Checklist (`src/pages/ChecklistIA.tsx`): AI-generated requirements checklist with error detection
+  - `/seguimiento` — Permit tracking (`src/pages/Seguimiento.tsx`): Timeline view with status tracking
+- **Shared layout**: `src/components/AppLayout.tsx` — sidebar navigation + top bar used by all app screens
 - Served at root path `/`
 - `pnpm --filter @workspace/tramix-landing run dev` — run the dev server
 

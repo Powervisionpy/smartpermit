@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Check, Clock, XCircle, Map, Menu, X, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -62,8 +63,8 @@ export default function Landing() {
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" className="font-medium text-[#1B2B4B]">Iniciar sesión</Button>
-            <Button className="rounded-lg font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">Empezar gratis</Button>
+            <Link href="/dashboard"><Button variant="ghost" className="font-medium text-[#1B2B4B]">Iniciar sesión</Button></Link>
+            <Link href="/dashboard"><Button className="rounded-lg font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">Empezar gratis</Button></Link>
           </div>
 
           <button className="md:hidden p-2 text-[#1B2B4B]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -119,9 +120,11 @@ export default function Landing() {
               Generamos el checklist exacto para tu municipio, detectamos errores antes de presentar y hacemos seguimiento de tus trámites en tiempo real. Lo que hoy te lleva 5 horas, con nosotros son 20 minutos.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 mb-10">
-              <Button className="rounded-lg text-base py-3 px-6 h-auto font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">
-                Empezar gratis
-              </Button>
+              <Link href="/dashboard">
+                <Button className="rounded-lg text-base py-3 px-6 h-auto font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">
+                  Empezar gratis
+                </Button>
+              </Link>
               <Button
                 variant="outline"
                 className="rounded-lg text-base py-3 px-6 h-auto font-semibold bg-white border-[#1B2B4B] text-[#1B2B4B] hover:bg-gray-50"
