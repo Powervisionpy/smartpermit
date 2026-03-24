@@ -103,9 +103,9 @@ Tramix platform — landing page + app screens for AI-powered construction permi
 - **Routes**:
   - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, How It Works, Pricing, FAQ, CTA, Footer
   - `/dashboard` — Dashboard (`src/pages/Dashboard.tsx`): Stats, active permits table, alerts, quick actions
-  - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 4-step wizard with form validation
-  - `/checklist` — AI Checklist (`src/pages/ChecklistIA.tsx`): AI-generated requirements checklist with error detection
+  - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 3-step wizard (Datos del proyecto → Documentos requeridos → Revisión y envío). Step 2 dynamically generates document checklist based on project type with AI analysis badges and conditional requirements.
   - `/seguimiento` — Permit tracking (`src/pages/Seguimiento.tsx`): Timeline view with status tracking
+- **Sidebar nav**: Dashboard, Nuevo Permiso, Mis Trámites (3 items)
 - **Shared layout**: `src/components/AppLayout.tsx` — sidebar navigation + top bar used by all app screens
 - Served at root path `/`
 - `pnpm --filter @workspace/tramix-landing run dev` — run the dev server

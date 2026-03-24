@@ -3,7 +3,6 @@ import {
   Home,
   PlusCircle,
   Folder,
-  CheckSquare,
   Settings,
   Bell,
   Search,
@@ -26,7 +25,6 @@ const navItems = [
   { icon: Home, label: "Dashboard", href: "/dashboard" },
   { icon: PlusCircle, label: "Nuevo Permiso", href: "/nuevo-permiso" },
   { icon: Folder, label: "Mis Trámites", href: "/seguimiento" },
-  { icon: CheckSquare, label: "Checklist IA", href: "/checklist" },
 ];
 
 const municipios = [
