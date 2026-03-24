@@ -1,0 +1,260 @@
+
+<style>
+.tab-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:12px;font-weight:500;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-primary);transition:all .15s}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.panel{display:none}.panel.active{display:block}
+.doc-group{margin-bottom:16px}
+.group-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;padding-bottom:4px;border-bottom:0.5px solid var(--color-border-secondary)}
+.doc-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.doc-row:last-child{border-bottom:none}
+.doc-name{flex:2;color:var(--color-text-primary);font-weight:500;line-height:1.4}
+.doc-note{flex:2;color:var(--color-text-secondary);line-height:1.4}
+.doc-ai{flex:1;text-align:center}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
+.b-auto{background:#E1F5EE;color:#085041}
+.b-manual{background:#FAEEDA;color:#633806}
+.b-critical{background:#FCEBEB;color:#791F1F}
+.b-optional{background:#F1EFE8;color:#444441}
+.card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:8px}
+.card.green{border-color:var(--color-border-success)}
+.card.blue{border-color:var(--color-border-info)}
+.card.amber{border-color:var(--color-border-warning)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.row:last-child{border-bottom:none}
+.rl{color:var(--color-text-secondary);flex:1;line-height:1.4}
+.rv{font-weight:500;color:var(--color-text-primary);text-align:right;margin-left:12px;flex-shrink:0}
+.rv.green{color:var(--color-text-success)}
+.rv.blue{color:var(--color-text-info)}
+.step{display:flex;gap:14px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.step:last-child{border-bottom:none}
+.snum{min-width:28px;height:28px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.stitle{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.sdesc{font-size:12px;color:var(--color-text-secondary);line-height:1.55}
+.ai-box{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);padding:10px 12px;margin-top:6px;font-size:11px;color:var(--color-text-info);line-height:1.5}
+.screen{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px}
+.screen-title{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.upload-item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px;font-size:12px}
+.upload-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ui-pdf{background:#FCEBEB}
+.ui-img{background:#E1F5EE}
+.ui-doc{background:#E6F1FB}
+.upload-name{flex:1;color:var(--color-text-primary);font-weight:500}
+.upload-status{font-size:11px;padding:2px 7px;border-radius:20px}
+.us-ok{background:#E1F5EE;color:#085041}
+.us-pending{background:#FAEEDA;color:#633806}
+.us-error{background:#FCEBEB;color:#791F1F}
+.diag-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.diag-item:last-child{border-bottom:none}
+.di-icon{flex-shrink:0;font-weight:500;width:16px}
+.di-ok{color:var(--color-text-success)}
+.di-warn{color:var(--color-text-warning)}
+.di-err{color:var(--color-text-danger)}
+.di-text{flex:1;color:var(--color-text-secondary);line-height:1.45}
+.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+</style>
+
+<div style="padding:4px 0">
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('docs')">Documentos por tipo</div>
+  <div class="tab" onclick="showTab('flujo')">Flujo de diagnóstico IA</div>
+  <div class="tab" onclick="showTab('mockup')">Qué ve el usuario</div>
+  <div class="tab" onclick="showTab('multiuser')">Multi-usuario y IA que aprende</div>
+</div>
+
+<div id="docs" class="panel active">
+  <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:14px">Documentos reales verificados de la Municipalidad de Asunción — SATI 2025</p>
+
+  <div class="doc-group">
+    <div class="group-title">Tipo 1 — Construcción nueva (todos los casos)</div>
+    <div style="display:flex;gap:8px;padding:6px 0;font-size:10px;font-weight:500;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-secondary)">
+      <span style="flex:2">Documento</span><span style="flex:2">Detalle / quién lo emite</span><span style="flex:1;text-align:center">Análisis IA</span>
+    </div>
+    <div class="doc-row"><span class="doc-name">Declaración Jurada SATI</span><span class="doc-note">Formulario electrónico completado en el portal web municipal. La IA lo pre-llena.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Título de propiedad / escritura</span><span class="doc-note">PDF. La IA extrae nombre del propietario, superficie del terreno, número de padrón y verifica consistencia con lo declarado.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Planos de arquitectura</span><span class="doc-note">PDF digital firmado por arquitecto matriculado. La IA analiza retiros, alturas, FOS/FOT, zonificación y código de colores (rojo=nuevo).</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Memoria descriptiva del proyecto</span><span class="doc-note">PDF. La IA puede generarla automáticamente desde los datos del proyecto si el usuario no la tiene.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Constancia de pago IBI al día</span><span class="doc-note">PDF de municipalidad. La IA verifica que la fecha esté vigente y que el padrón coincida con la escritura.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Certificado de no adeudo ESSAP</span><span class="doc-note">PDF de ESSAP. La IA verifica fecha de emisión (máximo 30 días de vigencia).</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Matrícula del arquitecto responsable</span><span class="doc-note">PDF del CAP. La IA verifica que esté vigente y que el número coincida con el firmante de los planos.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Registro municipal del profesional</span><span class="doc-note">El arquitecto debe estar registrado en la Municipalidad de Asunción. La IA verifica el número de registro.</span><span class="doc-ai"><span class="badge b-manual">Manual</span></span></div>
+  </div>
+
+  <div class="doc-group">
+    <div class="group-title">Tipo 1 — Construcción nueva (si superficie &gt; 300m² o uso no residencial)</div>
+    <div class="doc-row"><span class="doc-name">Planos de PCI (Prevención Contra Incendios)</span><span class="doc-note">Requerido según Ord. 468/14. Firmado por arquitecto o ingeniero. La IA detecta si el proyecto activa este requisito.</span><span class="doc-ai"><span class="badge b-critical">Crítico</span></span></div>
+    <div class="doc-row"><span class="doc-name">Planos de instalaciones sanitarias (SENASA)</span><span class="doc-note">Aprobación de SENASA requerida para disposición de efluentes. La IA alerta si aplica.</span><span class="doc-ai"><span class="badge b-critical">Crítico</span></span></div>
+    <div class="doc-row"><span class="doc-name">Estudio de impacto de tráfico</span><span class="doc-note">Requerido en franjas mixtas y área central (Ord. 146/00). La IA detecta la zonificación y alerta si aplica.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Certificado de bien cultural / patrimonio</span><span class="doc-note">Si el inmueble está en zona de patrimonio histórico (Ord. 28/96). La IA cruza la dirección con el mapa patrimonial.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+  </div>
+
+  <div class="doc-group">
+    <div class="group-title">Tipo 2 — Ampliación o refacción</div>
+    <div class="doc-row"><span class="doc-name">Planos de lo existente (as-built)</span><span class="doc-note">En negro según código de colores municipal. La IA verifica el color correcto y la escala.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Planos de la ampliación</span><span class="doc-note">En rojo lo nuevo, negro lo existente. La IA valida la convención de colores y los retiros.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Título de propiedad vigente</span><span class="doc-note">Igual que construcción nueva.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Permiso original aprobado (si existe)</span><span class="doc-note">PDF del permiso anterior. La IA lo cruza con los planos as-built para detectar inconsistencias.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+  </div>
+
+  <div class="doc-group">
+    <div class="group-title">Tipo 3 — Habilitación comercial</div>
+    <div class="doc-row"><span class="doc-name">Informe de uso de suelo</span><span class="doc-note">Solicitado en Unidad de Ordenamiento Urbano (piso 9). La IA verifica si el uso comercial es compatible con la zona.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">CI del titular (copia autenticada)</span><span class="doc-note">Fotocopia autenticada en Secretaría General. La IA verifica que el nombre coincida con la declaración jurada.</span><span class="doc-ai"><span class="badge b-manual">Manual</span></span></div>
+    <div class="doc-row"><span class="doc-name">Planos del local (arquitectura + PCI)</span><span class="doc-note">Para emitir patente comercial se requieren planos del inmueble + sistema PCI (Ord. 10-1). La IA analiza ambos.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">Contrato de alquiler o escritura del local</span><span class="doc-note">Acredita el derecho de uso del inmueble. La IA extrae dirección y la cruza con la solicitud.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+    <div class="doc-row"><span class="doc-name">RUC de la empresa</span><span class="doc-note">PDF de SET. La IA verifica que el RUC esté activo y que la actividad económica sea compatible con el rubro habilitado.</span><span class="doc-ai"><span class="badge b-auto">Auto</span></span></div>
+  </div>
+
+  <div class="card blue">
+    <div style="font-size:11px;font-weight:500;color:var(--color-text-info);margin-bottom:6px">Leyenda del análisis IA</div>
+    <div class="row"><span class="rl">Auto — la IA lee, extrae datos y valida automáticamente</span><span class="rv green">Sin intervención del usuario</span></div>
+    <div class="row"><span class="rl">Manual — el usuario confirma o completa un dato</span><span class="rv">Requiere 1 click</span></div>
+    <div class="row"><span class="rl">Crítico — si falta este documento el expediente se rechaza siempre</span><span class="rv" style="color:var(--color-text-danger)">Bloquea el envío</span></div>
+  </div>
+</div>
+
+<div id="flujo" class="panel">
+  <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:14px">Lo que pasa internamente cuando el usuario sube sus documentos:</p>
+
+  <div class="step">
+    <div class="snum">1</div>
+    <div>
+      <div class="stitle">El usuario sube los documentos al portal</div>
+      <div class="sdesc">Arrastra o sube PDF, imágenes o Word. El sistema acepta cualquier formato y convierte internamente a texto extraíble.</div>
+      <div class="ai-box">IA: OCR automático en documentos escaneados. Extracción de datos estructurados: nombre, padrón, matrícula, fecha, superficie.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">2</div>
+    <div>
+      <div class="stitle">La IA cruza los datos entre documentos</div>
+      <div class="sdesc">Verifica consistencia entre escritura, planos y declaración jurada. Detecta si el nombre del propietario en la escritura coincide con el de la declaración. Verifica que el padrón sea el mismo en todos los documentos.</div>
+      <div class="ai-box">IA: "El padrón 12.543-A de la escritura no coincide con el padrón 12.534-A de la declaración jurada. Verificar antes de continuar."</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">3</div>
+    <div>
+      <div class="stitle">Valida contra el código de edificación municipal</div>
+      <div class="sdesc">Analiza los planos contra las ordenanzas de Asunción: retiros obligatorios, altura máxima por zona, FOS/FOT, código de colores (rojo=nuevo, negro=existente, amarillo=demolición).</div>
+      <div class="ai-box">IA: "El retiro lateral declarado es 1.5m pero la zonificación R2 de esta dirección requiere mínimo 2m. Esto causará rechazo."</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">4</div>
+    <div>
+      <div class="stitle">Detecta requisitos adicionales según el proyecto</div>
+      <div class="sdesc">Si la superficie supera 300m² activa PCI obligatorio. Si la dirección está en zona patrimonial activa el certificado de bien cultural. Si es uso comercial activa el informe de uso de suelo.</div>
+      <div class="ai-box">IA: "Tu proyecto de 420m² activa 2 requisitos adicionales: Planos de PCI (Ord. 468/14) y Estudio de Impacto de Tráfico (Ord. 146/00). Tiempo extra estimado: 15 días."</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">5</div>
+    <div>
+      <div class="stitle">Verifica vigencias y fechas</div>
+      <div class="sdesc">Certificado ESSAP válido por 30 días. Matrícula del CAP anual. IBI al día. Cualquier documento vencido se marca como crítico.</div>
+      <div class="ai-box">IA: "El certificado de ESSAP fue emitido hace 35 días. Está vencido — necesitás solicitarlo nuevamente antes de presentar."</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">6</div>
+    <div>
+      <div class="stitle">Genera el diagnóstico final</div>
+      <div class="sdesc">Semáforo por documento: verde (ok), amarillo (revisar), rojo (falta o error). Puntaje de completitud del expediente. Estimación de probabilidad de aprobación en primera presentación.</div>
+      <div class="ai-box">IA: "Tu expediente está 87% completo. 1 error crítico (ESSAP vencido), 2 observaciones menores. Si resolvés el ESSAP hoy, podés presentar mañana con 91% de probabilidad de aprobación en primera instancia."</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="snum">7</div>
+    <div>
+      <div class="stitle">La IA aprende del resultado</div>
+      <div class="sdesc">Cuando el expediente vuelve aprobado o rechazado, el sistema registra el resultado. Si hay observación municipal, actualiza la base de conocimiento para ese municipio y tipo de proyecto.</div>
+      <div class="ai-box">IA: "En los últimos 30 días, el Dpto. de Obras de Asunción rechazó 3 expedientes por PCI insuficiente en locales de más de 200m². Revisamos tus planos de PCI con criterio más estricto."</div>
+    </div>
+  </div>
+</div>
+
+<div id="mockup" class="panel">
+  <div class="screen">
+    <div class="screen-title">Paso 1 — Subir documentos</div>
+    <div class="upload-item"><div class="upload-icon ui-pdf">📄</div><div class="upload-name">escritura_terreno.pdf</div><span class="upload-status us-ok">Analizado</span></div>
+    <div class="upload-item"><div class="upload-icon ui-pdf">📄</div><div class="upload-name">planos_arquitectura_v3.pdf</div><span class="upload-status us-ok">Analizado</span></div>
+    <div class="upload-item"><div class="upload-icon ui-pdf">📄</div><div class="upload-name">certificado_essap.pdf</div><span class="upload-status us-error">Vencido</span></div>
+    <div class="upload-item"><div class="upload-icon ui-doc">📋</div><div class="upload-name">matricula_cap_arq_perez.pdf</div><span class="upload-status us-ok">Vigente</span></div>
+    <div class="upload-item"><div class="upload-icon ui-pdf">📄</div><div class="upload-name">planos_pci.pdf</div><span class="upload-status us-pending">Falta subir</span></div>
+  </div>
+
+  <div class="screen">
+    <div class="screen-title">Diagnóstico IA — Expediente Torre Residencial 420m²</div>
+    <div class="diag-item"><span class="di-icon di-ok">✓</span><span class="di-text">Escritura: padrón 15.234-B coincide en todos los documentos</span></div>
+    <div class="diag-item"><span class="di-icon di-ok">✓</span><span class="di-text">Matrícula CAP Arq. Pérez — vigente hasta dic 2025</span></div>
+    <div class="diag-item"><span class="di-icon di-ok">✓</span><span class="di-text">Planos: código de colores correcto, retiros cumplen zona R3</span></div>
+    <div class="diag-item"><span class="di-icon di-warn">⚠</span><span class="di-text">Planos de arquitectura: escala 1:100 — municipalidad prefiere 1:50 para proyectos &gt;300m². No es rechazo automático pero puede generar observación.</span></div>
+    <div class="diag-item"><span class="di-icon di-err">✗</span><span class="di-text">Certificado ESSAP vencido — emitido hace 35 días, vigencia 30 días. Solicitarlo nuevamente en essap.gov.py. Tiempo: 3 días hábiles.</span></div>
+    <div class="diag-item"><span class="di-icon di-err">✗</span><span class="di-text">Planos PCI faltantes — requeridos por Ord. 468/14 para proyectos &gt;300m². Sin este documento el expediente no puede presentarse.</span></div>
+    <div style="margin-top:10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:var(--color-text-warning)">
+      Completitud: 71% — 2 errores críticos pendientes. Resolvelos para habilitar el envío.
+    </div>
+  </div>
+</div>
+
+<div id="multiuser" class="panel">
+  <div class="doc-group">
+    <div class="group-title">Multi-usuario — cómo funciona para un equipo</div>
+    <div class="multi-grid">
+      <div class="card blue">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Rol: Admin / Dueño del estudio</div>
+        <div class="row"><span class="rl">Ve todos los proyectos del estudio</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Asigna proyectos a arquitectos del equipo</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Aprueba expedientes antes de enviar</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Ve métricas del estudio</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Gestiona facturación</span><span class="rv green">✓</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Rol: Arquitecto del equipo</div>
+        <div class="row"><span class="rl">Ve solo sus proyectos asignados</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Sube documentos y gestiona trámites</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">Recibe alertas de sus proyectos</span><span class="rv green">✓</span></div>
+        <div class="row"><span class="rl">No ve proyectos de otros</span><span class="rv" style="color:var(--color-text-danger)">✗</span></div>
+        <div class="row"><span class="rl">No puede facturar</span><span class="rv" style="color:var(--color-text-danger)">✗</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Dashboard centralizado — qué ve el Admin</div>
+      <div class="row"><span class="rl">Proyectos activos simultáneos</span><span class="rv blue">Vista kanban: En preparación / Presentado / En revisión / Aprobado</span></div>
+      <div class="row"><span class="rl">Alertas críticas del equipo</span><span class="rv" style="color:var(--color-text-danger)">Rojo: documentos vencidos o rechazos</span></div>
+      <div class="row"><span class="rl">Performance del estudio</span><span class="rv">% aprobación primera presentación, tiempo promedio por permiso</span></div>
+      <div class="row"><span class="rl">Vencimientos próximos</span><span class="rv">Matrículas CAP, certificados ESSAP, IBI</span></div>
+    </div>
+  </div>
+
+  <div class="doc-group">
+    <div class="group-title">IA que aprende — cómo se implementa</div>
+    <div class="card green">
+      <div class="row"><span class="rl">Después de cada aprobación</span><span class="rv green">Registra: municipio, tipo, documentos, tiempo, resultado</span></div>
+      <div class="row"><span class="rl">Después de cada rechazo</span><span class="rv" style="color:var(--color-text-danger)">Registra la observación municipal y actualiza la base</span></div>
+      <div class="row"><span class="rl">Patrones detectados</span><span class="rv blue">"Este municipio suele rechazar PCI con escala menor a 1:50"</span></div>
+      <div class="row"><span class="rl">Mejora el diagnóstico</span><span class="rv green">Cada trámite procesado mejora la precisión del análisis</span></div>
+      <div class="row"><span class="rl">Actualización de requisitos</span><span class="rv">Si 3+ usuarios reportan un cambio en un municipio → se actualiza la base</span></div>
+    </div>
+    <div class="card amber">
+      <div style="font-size:12px;color:var(--color-text-primary);line-height:1.6">El aprendizaje no requiere ML complejo en el MVP. En v1 es suficiente con un sistema de feedback estructurado: cuando el usuario carga el resultado del trámite, la IA actualiza sus reglas de validación para ese municipio y tipo de permiso. El ML real viene en v2 cuando tenés 500+ trámites procesados.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
