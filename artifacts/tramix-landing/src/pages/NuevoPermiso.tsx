@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   UploadCloud,
   CheckCircle2,
@@ -16,6 +16,7 @@ import {
   MapPin,
   Clock,
   DollarSign,
+  Navigation,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import AppLayout from "@/components/AppLayout";
+import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+
+const markerIcon = new L.Icon({
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
+function LocationPicker({ position, onPositionChange }: { position: [number, number]; onPositionChange: (pos: [number, number]) => void }) {
+  useMapEvents({
+    click(e) {
+      onPositionChange([e.latlng.lat, e.latlng.lng]);
+    },
+  });
+  return <Marker position={position} icon={markerIcon} />;
+}
 
 type AiBadge = "auto" | "manual" | "critical";
 
@@ -123,7 +146,9 @@ export default function NuevoPermiso() {
   const [municipio, setMunicipio] = useState("asuncion");
   const [superficie, setSuperficie] = useState("850");
   const [direccion, setDireccion] = useState("Av. Mariscal López 1520");
+  const [segundaCalle, setSegundaCalle] = useState("esq. Calle Palma");
   const [pisos, setPisos] = useState("4");
+  const [mapPosition, setMapPosition] = useState<[number, number]>([-25.2867, -57.6470]);
 
   const steps = [
     { id: 1, name: "Datos del proyecto" },
@@ -258,6 +283,13 @@ export default function NuevoPermiso() {
                   </div>
                 </div>
                 <div className="space-y-2 relative">
+                  <Label htmlFor="segundaCalle" className="text-sm font-medium text-slate-700">Segunda calle o intersección</Label>
+                  <div className="relative">
+                    <Input id="segundaCalle" value={segundaCalle} onChange={(e) => setSegundaCalle(e.target.value)} placeholder="Ej: esq. Calle Palma" className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
+                    {segundaCalle && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
+                  </div>
+                </div>
+                <div className="space-y-2 relative">
                   <Label htmlFor="pisos" className="text-sm font-medium text-slate-700">Pisos / Niveles</Label>
                   <div className="relative">
                     <Input id="pisos" type="number" value={pisos} onChange={(e) => setPisos(e.target.value)} className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
@@ -265,7 +297,34 @@ export default function NuevoPermiso() {
                   </div>
                 </div>
               </div>
-              <div className="space-y-2 mt-2">
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#2563EB]" />
+                  Ubicación en el mapa
+                </Label>
+                <p className="text-xs text-slate-500 -mt-1">Hacé clic en el mapa para marcar la ubicación exacta del proyecto</p>
+                <div className="rounded-xl overflow-hidden border border-[#E5E7EB] shadow-sm" style={{ height: 300 }}>
+                  <MapContainer
+                    center={mapPosition}
+                    zoom={15}
+                    style={{ height: "100%", width: "100%" }}
+                    scrollWheelZoom={true}
+                  >
+                    <TileLayer
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <LocationPicker position={mapPosition} onPositionChange={setMapPosition} />
+                  </MapContainer>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">
+                  <Navigation className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Coordenadas: {mapPosition[0].toFixed(6)}, {mapPosition[1].toFixed(6)}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label className="text-sm font-medium text-slate-700">Subir anteproyecto (PDF)</Label>
                 <div className="border-2 border-dashed border-[#E5E7EB] rounded-xl p-8 flex flex-col items-center justify-center bg-slate-50 hover:bg-[#EFF6FF] hover:border-[#2563EB] transition-colors cursor-pointer group">
                   <div className="h-12 w-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
@@ -460,6 +519,16 @@ export default function NuevoPermiso() {
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Dirección</span>
                         <span className="font-medium text-[#1B2B4B]">{direccion}</span>
+                      </div>
+                      {segundaCalle && (
+                        <div className="flex justify-between py-1.5 border-b border-slate-50">
+                          <span className="text-slate-500">Intersección</span>
+                          <span className="font-medium text-[#1B2B4B]">{segundaCalle}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between py-1.5 border-b border-slate-50">
+                        <span className="text-slate-500">Coordenadas</span>
+                        <span className="font-medium text-[#1B2B4B] flex items-center gap-1"><Navigation className="w-3 h-3" />{mapPosition[0].toFixed(4)}, {mapPosition[1].toFixed(4)}</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Superficie</span>
