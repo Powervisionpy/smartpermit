@@ -1,0 +1,185 @@
+Build a modern, responsive landing page for an AI-powered construction permit management startup. Start by choosing the best name from these options and use it consistently everywhere: "Permix", "Tramix", "BuildPass", "PermitFlow LATAM", "Gestor.ai" — or suggest a better one if you have a stronger idea. Use the chosen name as the browser tab title, navbar logo, and throughout all copy.
+
+STACK: Next.js 14 (App Router) + Tailwind CSS + shadcn/ui. Static landing page only — no backend, no database. Deploy-ready on Replit.
+
+---
+
+DESIGN SYSTEM:
+- Style: Clean, minimal, professional. White and light gray backgrounds.
+- Primary color: Deep navy #1B2B4B with electric blue accent #2563EB
+- Section backgrounds alternate between white #FFFFFF and light gray #F8F9FA
+- Typography: Inter font — headings font-weight 700, body font-weight 400
+- Generous whitespace between sections (py-24 minimum)
+- Corners: border-radius 8-12px on cards and buttons. No pill shapes except badges.
+- NO gradients, NO noise textures, NO glassmorphism, NO dark sections except footer
+- Buttons: solid navy fill with white text for primary, white with navy border for secondary
+- Every section should feel like Stripe, Linear or Notion landing pages
+
+---
+
+SECTION 1 — HERO (build this first, it is the most important):
+
+Full-viewport hero (min-height: 100vh) with a background video on the LEFT half and content on the RIGHT half (two-column layout on desktop, stacked on mobile).
+
+VIDEO REQUIREMENTS:
+- Use this exact Pexels free stock video URL as the video source: https://videos.pexels.com/video-files/3195394/3195394-uhd_2560_1440_25fps.mp4
+- The video shows an architect working with blueprints and documents on a desk
+- Video must autoplay, loop, muted, and have playsinline attribute
+- Apply a very subtle navy overlay (rgba(27, 43, 75, 0.15)) on top of the video
+- Video takes up exactly 50% of the width on desktop (left side)
+- On mobile: video becomes a short banner at the top (height: 240px), content below
+- Video must have object-fit: cover to fill its container without distortion
+- Wrap the video in a rounded container (border-radius: 16px) with a subtle shadow
+
+RIGHT SIDE CONTENT (vertically centered):
+- Small badge above headline: "Disponible en Paraguay · Próximamente México y Colombia" — navy background, white text, small rounded pill
+- Main headline (H1, 52px desktop / 36px mobile, font-weight 700, color #1B2B4B):
+  "Permisos municipales sin vueltas. Con inteligencia artificial."
+- Subheadline (18px, color #6B7280, max-width 480px, line-height 1.6):
+  "Generamos el checklist exacto para tu municipio, detectamos errores antes de presentar y hacemos seguimiento de tus trámites en tiempo real. Lo que hoy te lleva 5 horas, con nosotros son 20 minutos."
+- Two CTA buttons side by side:
+  Primary: "Empezar gratis" — solid #1B2B4B, white text, py-3 px-6
+  Secondary: "Ver cómo funciona" — white background, #1B2B4B border and text, same padding
+- Below buttons: 3 small trust signals in a row with checkmark icons:
+  "✓ Sin tarjeta de crédito"   "✓ Setup en 5 minutos"   "✓ Datos municipales verificados"
+  Font size 13px, color #6B7280
+
+---
+
+SECTION 2 — SOCIAL PROOF BAR:
+- Thin section, gray background #F8F9FA, py-8
+- Centered text: "Usado por arquitectos y constructoras en Paraguay"
+- Below: 3 stat numbers in a row:
+  "200+" with label "Permisos procesados"
+  "94%" with label "Sin rechazo en primera presentación"  
+  "5 hs" with label "Ahorradas por permiso en promedio"
+- Numbers in navy #1B2B4B font-weight 700 text-4xl, labels in gray text-sm
+
+---
+
+SECTION 3 — EL PROBLEMA (white background):
+- Section title (small, uppercase, blue #2563EB, letter-spacing): "EL PROBLEMA"
+- H2 (40px, navy): "El proceso de permisos es un caos que nadie resolvió"
+- Subtext (18px, gray): "Los arquitectos pierden semanas en burocracia que podría automatizarse."
+- 3 problem cards in a row (border 1px solid #E5E7EB, white background, p-6, rounded-xl):
+  Card 1 — icon: clock — Title: "5 a 15 horas perdidas" — Body: "Cada permiso consume horas investigando qué documentos necesitás, completando formularios a mano y haciendo seguimiento por teléfono."
+  Card 2 — icon: x-circle — Title: "Rechazos evitables" — Body: "El 40% de los expedientes se presentan con errores. Cada rechazo cuesta 2 a 4 semanas de demora y estrés con el cliente."
+  Card 3 — icon: map — Title: "Cada municipio es diferente" — Body: "Los requisitos cambian por municipio, por tipo de permiso y sin aviso. Mantenerse actualizado es imposible sin una herramienta dedicada."
+- Use Lucide icons (already available in Next.js) for the card icons, color #2563EB, size 28px
+
+---
+
+SECTION 4 — CÓMO FUNCIONA (gray background #F8F9FA):
+- Section title: "CÓMO FUNCIONA"
+- H2: "De 5 horas a 20 minutos. En 4 pasos simples."
+- Vertical stepper layout — 4 steps connected by a vertical line on the left:
+  Step 1 — "Ingresás tu proyecto" — "Seleccionás el municipio, el tipo de permiso y la superficie. Podés subir tu anteproyecto en PDF si ya lo tenés."
+  Step 2 — "La IA analiza los requisitos" — "Consultamos nuestra base de datos municipal actualizada y generamos el checklist exacto para tu caso específico. No información genérica — lo que necesitás vos, para ese municipio, para ese permiso."
+  Step 3 — "Detectamos errores antes de presentar" — "Analizamos tu proyecto contra el código de edificación municipal. Te avisamos si algo va a causar un rechazo antes de que pierdas semanas esperando."
+  Step 4 — "Seguimiento en tiempo real" — "Una vez presentado, el dashboard muestra el estado actualizado de cada trámite. Alertas automáticas si falta algo o vence un plazo."
+- Each step: number in a navy circle on the left, title bold navy 18px, body gray 15px
+- Add a subtle connecting vertical line between step numbers (border-left dashed #E5E7EB)
+
+---
+
+SECTION 5 — PRICING (white background):
+- Section title: "PRECIOS"
+- H2: "Simple y transparente. Sin sorpresas."
+- Subtext: "Empezá con precio de lanzamiento. Los primeros 20 clientes mantienen ese precio para siempre."
+- 3 pricing cards side by side:
+
+  Card 1 — "Por permiso"
+  Price: $29 USD (strikethrough shows $59 after launch)
+  Cycle: "pago único por trámite"
+  For: "Para arquitectos con proyectos puntuales"
+  Features list (checkmarks):
+  ✓ Checklist personalizado por municipio
+  ✓ Formularios pre-llenados
+  ✓ Detección de errores
+  ✓ Estimación de tiempos y costos
+  ✗ Seguimiento del trámite (grayed out)
+  ✗ Historial de proyectos (grayed out)
+  CTA: "Empezar" — outline button
+
+  Card 2 — "Pro" — add "Más elegido" badge in blue above card
+  Card has blue border (border-2 border-blue-600) to highlight it
+  Price: $79 USD/mes (strikethrough shows $149 after launch)
+  Cycle: "por mes · hasta 5 permisos incluidos"
+  For: "Para arquitectos activos y estudios"
+  Features list:
+  ✓ Todo lo del plan por permiso
+  ✓ Seguimiento en tiempo real
+  ✓ Historial de todos tus proyectos
+  ✓ Alertas de vencimiento automáticas
+  ✓ Soporte por WhatsApp
+  ✓ Permisos extra a $19 c/u
+  CTA: "Empezar gratis 30 días" — solid navy button
+
+  Card 3 — "Constructora"
+  Price: $199 USD/mes (strikethrough shows $349 after launch)
+  Cycle: "por mes · permisos ilimitados"
+  For: "Para constructoras y desarrolladoras"
+  Features list:
+  ✓ Todo lo del plan Pro
+  ✓ Permisos ilimitados
+  ✓ Múltiples usuarios del equipo
+  ✓ Dashboard de proyectos simultáneos
+  ✓ Reporte mensual de estado
+  ✓ Onboarding personalizado
+  CTA: "Hablar con el equipo" — outline button
+
+- Below cards: small text centered — "¿Necesitás habilitaciones comerciales? Precio especial: $39 por trámite. Consultanos."
+
+---
+
+SECTION 6 — FAQ (gray background):
+- H2: "Preguntas frecuentes"
+- Accordion component (use shadcn/ui Accordion) with these 4 questions:
+  Q: "¿La información de los municipios está siempre actualizada?"
+  A: "Sí. Tenemos un sistema de alertas que detecta cambios en las webs municipales y una red de arquitectos locales que validan los requisitos. Si algo cambia, lo actualizamos antes de que te afecte."
+  Q: "¿Reemplaza al gestor de trámites?"
+  A: "No reemplaza la parte presencial — el arquitecto sigue yendo a la municipalidad. Lo que eliminamos es todo el trabajo previo: investigar requisitos, armar el expediente, detectar errores. Eso es el 80% del tiempo perdido."
+  Q: "¿Funciona para todos los municipios de Paraguay?"
+  A: "Empezamos con Asunción, Luque y Fernando de la Mora. Cada mes sumamos municipios nuevos. Si necesitás un municipio específico, escribinos y lo priorizamos."
+  Q: "¿Puedo probarlo antes de pagar?"
+  A: "Sí — el plan Pro tiene 30 días de prueba gratis sin tarjeta de crédito. Si no te convence, no cobramos nada."
+
+---
+
+SECTION 7 — CTA FINAL (navy background #1B2B4B):
+- Large centered section, py-24
+- H2 (white, 40px): "Empezá hoy. Tu próximo permiso sin vueltas."
+- Subtext (gray #9CA3AF, 18px): "Gratis por 30 días. Sin tarjeta. Sin compromisos."
+- One big CTA button: "Crear cuenta gratis" — white background, navy text, large py-4 px-10
+- Below button: "¿Tenés dudas? Escribinos por WhatsApp →" in light blue, links to wa.me
+
+---
+
+FOOTER (dark gray #111827):
+- Logo + tagline left: "[Nombre] · Permisos municipales con IA"
+- Center: links — Cómo funciona, Precios, Preguntas frecuentes, Contacto
+- Right: "Hecho en Paraguay 🇵🇾 · 2025"
+- Bottom bar: "© 2025 [Nombre]. Todos los derechos reservados."
+- All text in gray #6B7280 except logo in white
+
+---
+
+NAVBAR (sticky, white background, border-bottom 1px solid #E5E7EB, blur backdrop):
+- Left: Logo — "[Nombre]" in navy font-weight 700 text-xl
+- Center: Links — "Cómo funciona", "Precios", "FAQ"
+- Right: "Iniciar sesión" (ghost) + "Empezar gratis" (solid navy button, small)
+- On mobile: hamburger menu that opens the links vertically
+
+---
+
+TECHNICAL REQUIREMENTS:
+- Fully responsive — mobile first. Test every section at 375px, 768px, 1280px.
+- Smooth scroll between sections when clicking navbar links
+- Framer Motion for subtle fade-in animations as sections enter viewport (use motion.div with initial opacity 0, animate opacity 1, transition 0.5s)
+- The video in the hero must NOT affect page load performance — add loading="lazy" equivalent and a poster image fallback (use a screenshot of an architect desk as poster)
+- All icons from Lucide React (already available)
+- No placeholder lorem ipsum anywhere — use the real Spanish copy provided above
+- shadcn/ui components for: Accordion (FAQ), Badge (pricing), Button
+- The page must score 90+ on Lighthouse performance on desktop
+
+Start by scaffolding the full project structure, then build section by section in the order listed above. Show me each section as you complete it.

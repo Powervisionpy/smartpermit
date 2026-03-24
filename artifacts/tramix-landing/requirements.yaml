@@ -1,0 +1,2 @@
+packages:
+  "framer-motion": "Needed for smooth scroll and fade-in animations across sections"

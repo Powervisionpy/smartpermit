@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── tramix-landing/     # Tramix landing page (React + Vite, static)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -90,6 +91,19 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 ### `lib/api-client-react` (`@workspace/api-client-react`)
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
+
+### `artifacts/tramix-landing` (`@workspace/tramix-landing`)
+
+Static landing page for Tramix — an AI-powered construction permit management startup targeting LATAM (Paraguay, Mexico, Colombia).
+
+- **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React
+- **Type**: Static frontend only — no backend, no database
+- **Design**: Deep navy (#1B2B4B) + electric blue (#2563EB) accent, Inter font, clean minimal style
+- **Sections**: Hero (two-column with video), Social Proof, Problem, How It Works (stepper), Pricing (3 tiers), FAQ (accordion), Final CTA, Footer
+- **All copy in Spanish**
+- Entry: `src/pages/Landing.tsx` (single-page landing)
+- Served at root path `/`
+- `pnpm --filter @workspace/tramix-landing run dev` — run the dev server
 
 ### `scripts` (`@workspace/scripts`)
 
