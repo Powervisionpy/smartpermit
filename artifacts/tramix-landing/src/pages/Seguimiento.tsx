@@ -34,11 +34,9 @@ import AppLayout from "@/components/AppLayout";
 import { cn } from "@/lib/utils";
 
 type ProjectStatus =
-  | "borrador"
+  | "sin_comenzar"
   | "en_preparacion"
   | "listo"
-  | "presentado"
-  | "en_tramite"
   | "observado"
   | "aprobado"
   | "rechazado";
@@ -56,39 +54,35 @@ interface ProjectItem {
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; bgColor: string }> = {
-  borrador: { label: "Borrador", bgColor: "bg-slate-100 text-slate-600 border-slate-200" },
+  sin_comenzar: { label: "Sin comenzar", bgColor: "bg-slate-100 text-slate-600 border-slate-200" },
   en_preparacion: { label: "En preparación", bgColor: "bg-[#2563EB]/10 text-[#1D4ED8] border-[#2563EB]/20" },
   listo: { label: "Listo para presentar", bgColor: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  presentado: { label: "Presentado", bgColor: "bg-[#1B2B4B]/10 text-[#1B2B4B] border-[#1B2B4B]/20" },
-  en_tramite: { label: "En trámite", bgColor: "bg-violet-50 text-violet-700 border-violet-200" },
   observado: { label: "Observado", bgColor: "bg-orange-50 text-orange-700 border-orange-200" },
   aprobado: { label: "Aprobado", bgColor: "bg-emerald-100 text-emerald-800 border-emerald-300" },
   rechazado: { label: "Rechazado", bgColor: "bg-red-50 text-red-700 border-red-200" },
 };
 
 const actionLabels: Record<ProjectStatus, string> = {
-  borrador: "Completar checklist",
+  sin_comenzar: "Completar checklist",
   en_preparacion: "Ver documentos",
   listo: "Descargar expediente",
-  presentado: "Actualizar estado",
-  en_tramite: "Ver seguimiento",
   observado: "Ver observaciones",
   aprobado: "Ver historial",
   rechazado: "Ver detalle",
 };
 
 const allProjects: ProjectItem[] = [
-  { id: "TRM-001", project: "Edificio Palma 340", municipality: "Asunción", type: "Construcción", status: "en_tramite", progress: 100, dateCreated: "15 Mar 2025", expediente: "ASU-2025-00847" },
+  { id: "TRM-001", project: "Edificio Palma 340", municipality: "Asunción", type: "Construcción", status: "en_preparacion", progress: 60, dateCreated: "15 Mar 2025" },
   { id: "TRM-002", project: "Local Comercial Luque", municipality: "Luque", type: "Habilitación", status: "en_preparacion", progress: 45, dateCreated: "18 Mar 2025" },
   { id: "TRM-004", project: "Depósito Industrial Norte", municipality: "San Lorenzo", type: "Construcción", status: "observado", progress: 100, dateCreated: "05 Mar 2025", expediente: "SLO-2025-00312" },
   { id: "TRM-005", project: "Casa Rodríguez", municipality: "Asunción", type: "Ampliación", status: "listo", progress: 100, dateCreated: "22 Mar 2025" },
-  { id: "TRM-006", project: "Oficina Central Lambaré", municipality: "Asunción", type: "Habilitación", status: "borrador", progress: 0, dateCreated: "24 Mar 2025" },
+  { id: "TRM-006", project: "Oficina Central Lambaré", municipality: "Asunción", type: "Habilitación", status: "sin_comenzar", progress: 0, dateCreated: "24 Mar 2025" },
   { id: "TRM-003", project: "Casa Flia. Benítez", municipality: "Fernando de la Mora", type: "Ampliación", status: "aprobado", progress: 100, dateCreated: "10 Ene 2025", dateClosed: "10 Mar 2025", expediente: "FDM-2025-00198" },
   { id: "TRM-007", project: "Galpón Industrial Sur", municipality: "San Lorenzo", type: "Construcción", status: "aprobado", progress: 100, dateCreated: "05 Dic 2024", dateClosed: "15 Feb 2025", expediente: "SLO-2024-01102" },
   { id: "TRM-008", project: "Consultorio Médico Luque", municipality: "Luque", type: "Habilitación", status: "rechazado", progress: 100, dateCreated: "20 Nov 2024", dateClosed: "28 Ene 2025", expediente: "LUQ-2024-00745" },
 ];
 
-const activeStatuses: ProjectStatus[] = ["borrador", "en_preparacion", "listo", "presentado", "en_tramite", "observado"];
+const activeStatuses: ProjectStatus[] = ["sin_comenzar", "en_preparacion", "listo", "observado"];
 const historyStatuses: ProjectStatus[] = ["aprobado", "rechazado"];
 
 type Tab = "activos" | "historial";
@@ -340,7 +334,7 @@ function ProjectDetail({ project, onBack }: { project: ProjectItem; onBack: () =
               </div>
             </div>
             <div className="flex items-center gap-3">
-              {(project.status === "listo" || project.status === "presentado") && (
+              {project.status === "listo" && (
                 <Button variant="outline" className="gap-2 text-[#1B2B4B]">
                   <Download className="w-4 h-4" />
                   Descargar expediente
@@ -483,7 +477,7 @@ function ProjectDetail({ project, onBack }: { project: ProjectItem; onBack: () =
                             : "border-slate-200 text-[#1B2B4B] hover:bg-white"
                         )}
                         onClick={() => {
-                          if (action.label.includes("Aprobado")) setShowApprovalModal(true);
+                          if (action.label === "Marcar como Aprobado") setShowApprovalModal(true);
                         }}
                       >
                         {action.icon}
@@ -571,43 +565,32 @@ interface TimelineStep {
 function getTimelineForStatus(status: ProjectStatus): TimelineStep[] {
   const steps: TimelineStep[] = [];
 
-  if (status === "borrador") {
+  if (status === "sin_comenzar") {
     steps.push({ title: "Proyecto creado", description: "Se creó el proyecto en la plataforma", date: "24 Mar 2025, 10:00", done: true });
     steps.push({ title: "Completar checklist", description: "Subí los documentos requeridos para armar el expediente", current: true });
-    steps.push({ title: "Presentar en municipalidad", description: "Descargá y presentá el expediente completo", pending: true });
-    steps.push({ title: "Resolución", description: "Esperá la respuesta de la municipalidad", pending: true });
+    steps.push({ title: "Expediente listo", description: "Cuando todos los docs estén aprobados, se arma el expediente", pending: true });
+    steps.push({ title: "Resolución", description: "Aprobación, observaciones o rechazo de la municipalidad", pending: true });
   } else if (status === "en_preparacion") {
     steps.push({ title: "Proyecto creado", description: "Se creó el proyecto en la plataforma", date: "18 Mar 2025, 09:15", done: true });
     steps.push({ title: "Subiendo documentos", description: "3 de 7 documentos críticos aprobados por la IA", date: "20 Mar 2025 — En curso", current: true });
     steps.push({ title: "Expediente completo", description: "Cuando todos los docs críticos estén aprobados, se arma el expediente", pending: true });
-    steps.push({ title: "Presentación y seguimiento", description: "Presentá en la municipalidad y hacé seguimiento", pending: true });
+    steps.push({ title: "Resolución", description: "Aprobación, observaciones o rechazo de la municipalidad", pending: true });
   } else if (status === "listo") {
     steps.push({ title: "Proyecto creado", description: "Se creó el proyecto en la plataforma", date: "22 Mar 2025, 14:00", done: true });
     steps.push({ title: "Documentos aprobados", description: "Todos los documentos críticos fueron aprobados por la IA", date: "24 Mar 2025, 16:30", done: true });
     steps.push({ title: "Expediente listo", description: "Descargá el expediente y presentalo en la municipalidad", current: true });
-    steps.push({ title: "Seguimiento post-presentación", description: "Actualizá el estado cuando lo presentes", pending: true });
-  } else if (status === "presentado") {
-    steps.push({ title: "Proyecto creado", description: "Se creó el proyecto", date: "15 Mar 2025", done: true });
-    steps.push({ title: "Expediente armado", description: "Todos los documentos aprobados", date: "18 Mar 2025", done: true });
-    steps.push({ title: "Expediente presentado", description: "Presentado en Mesa de Entrada de la municipalidad", date: "20 Mar 2025, 08:30", done: true });
-    steps.push({ title: "Esperando respuesta", description: "Actualizá cuando recibas novedades de la municipalidad", current: true });
-  } else if (status === "en_tramite") {
-    steps.push({ title: "Expediente presentado", description: "Se presentó en Mesa de Entrada. Exp: ASU-2025-00847", date: "15 Mar 2025, 08:30", done: true });
-    steps.push({ title: "Asignado a revisor", description: "El expediente fue asignado al Dept. de Obras Privadas", date: "16 Mar 2025, 10:15", done: true });
-    steps.push({ title: "En revisión", description: "Esperando respuesta de la municipalidad", date: "18 Mar 2025 — En curso", current: true });
-    steps.push({ title: "Resolución", description: "Aprobación, observaciones o rechazo", pending: true });
+    steps.push({ title: "Resolución", description: "Marcá como Aprobado, Observado o Rechazado según la respuesta", pending: true });
   } else if (status === "observado") {
-    steps.push({ title: "Expediente presentado", description: "Presentado en la municipalidad", date: "05 Mar 2025", done: true });
-    steps.push({ title: "En revisión municipal", description: "Revisión por el departamento correspondiente", date: "06 - 18 Mar 2025", done: true });
+    steps.push({ title: "Expediente armado", description: "Todos los documentos fueron aprobados y presentados", date: "05 Mar 2025", done: true });
     steps.push({ title: "Observaciones recibidas", description: "La municipalidad requiere correcciones en la documentación", date: "20 Mar 2025", current: true });
-    steps.push({ title: "Corrección y re-presentación", description: "Corregí los documentos y volvé a presentar", pending: true });
+    steps.push({ title: "Corrección y re-presentación", description: "Corregí los documentos y volvé a preparar el expediente", pending: true });
   } else if (status === "aprobado") {
-    steps.push({ title: "Expediente presentado", description: "Presentado en la municipalidad", date: "10 Ene 2025", done: true });
-    steps.push({ title: "Revisión municipal", description: "Revisado por el departamento correspondiente", date: "15 Ene - 28 Feb 2025", done: true });
+    steps.push({ title: "Expediente armado", description: "Todos los documentos aprobados por la IA", date: "10 Ene 2025", done: true });
+    steps.push({ title: "Presentado en municipalidad", description: "Se entregó el expediente completo", date: "15 Ene 2025", done: true });
     steps.push({ title: "Proyecto aprobado", description: "La municipalidad aprobó el permiso", date: "10 Mar 2025", done: true });
   } else if (status === "rechazado") {
-    steps.push({ title: "Expediente presentado", description: "Presentado en la municipalidad", date: "20 Nov 2024", done: true });
-    steps.push({ title: "Revisión municipal", description: "Revisado por el departamento correspondiente", date: "25 Nov 2024 - 20 Ene 2025", done: true });
+    steps.push({ title: "Expediente armado", description: "Todos los documentos aprobados por la IA", date: "20 Nov 2024", done: true });
+    steps.push({ title: "Presentado en municipalidad", description: "Se entregó el expediente completo", date: "25 Nov 2024", done: true });
     steps.push({ title: "Proyecto rechazado", description: "La municipalidad rechazó el permiso. Motivo: incumplimiento de normativa de retiro lateral.", date: "28 Ene 2025", done: true });
   }
 
@@ -622,23 +605,15 @@ interface NextAction {
 
 function getNextActions(status: ProjectStatus): NextAction[] {
   switch (status) {
-    case "borrador":
+    case "sin_comenzar":
       return [{ label: "Completar checklist", icon: <FileText className="w-4 h-4 mr-2" />, primary: true }];
     case "en_preparacion":
       return [{ label: "Ver documentos", icon: <FileText className="w-4 h-4 mr-2" />, primary: true }];
     case "listo":
       return [
         { label: "Descargar expediente", icon: <Download className="w-4 h-4 mr-2" />, primary: true },
-        { label: "Marcar como Presentado", icon: <ArrowRight className="w-4 h-4 mr-2" /> },
-      ];
-    case "presentado":
-      return [
-        { label: "Marcar como En trámite", icon: <ArrowRight className="w-4 h-4 mr-2" />, primary: true },
-      ];
-    case "en_tramite":
-      return [
-        { label: "Marcar como Aprobado", icon: <CheckCircle2 className="w-4 h-4 mr-2" />, primary: true },
-        { label: "Cargar observaciones", icon: <MessageSquare className="w-4 h-4 mr-2" /> },
+        { label: "Marcar como Aprobado", icon: <CheckCircle2 className="w-4 h-4 mr-2" /> },
+        { label: "Marcar como Observado", icon: <MessageSquare className="w-4 h-4 mr-2" /> },
         { label: "Marcar como Rechazado", icon: <XCircle className="w-4 h-4 mr-2" /> },
       ];
     case "observado":

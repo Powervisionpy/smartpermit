@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   PlusCircle,
   ChevronRight,
@@ -11,9 +10,6 @@ import {
   Archive,
   Clock,
   ArrowRight,
-  CircleDot,
-  MessageSquare,
-  Package,
   ClipboardList,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,11 +29,9 @@ import AppLayout from "@/components/AppLayout";
 import { Link } from "wouter";
 
 type ProjectStatus =
-  | "borrador"
+  | "sin_comenzar"
   | "en_preparacion"
   | "listo"
-  | "presentado"
-  | "en_tramite"
   | "observado"
   | "aprobado"
   | "rechazado";
@@ -53,22 +47,18 @@ interface ProjectItem {
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColor: string }> = {
-  borrador: { label: "Borrador", color: "text-slate-600", bgColor: "bg-slate-100 text-slate-600 border-slate-200" },
+  sin_comenzar: { label: "Sin comenzar", color: "text-slate-600", bgColor: "bg-slate-100 text-slate-600 border-slate-200" },
   en_preparacion: { label: "En preparación", color: "text-[#2563EB]", bgColor: "bg-[#2563EB]/10 text-[#1D4ED8] border-[#2563EB]/20" },
   listo: { label: "Listo para presentar", color: "text-emerald-600", bgColor: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  presentado: { label: "Presentado", color: "text-[#1B2B4B]", bgColor: "bg-[#1B2B4B]/10 text-[#1B2B4B] border-[#1B2B4B]/20" },
-  en_tramite: { label: "En trámite", color: "text-violet-600", bgColor: "bg-violet-50 text-violet-700 border-violet-200" },
   observado: { label: "Observado", color: "text-orange-600", bgColor: "bg-orange-50 text-orange-700 border-orange-200" },
   aprobado: { label: "Aprobado", color: "text-emerald-700", bgColor: "bg-emerald-100 text-emerald-800 border-emerald-300" },
   rechazado: { label: "Rechazado", color: "text-red-600", bgColor: "bg-red-50 text-red-700 border-red-200" },
 };
 
 const actionLabels: Record<ProjectStatus, string> = {
-  borrador: "Completar checklist",
+  sin_comenzar: "Completar checklist",
   en_preparacion: "Ver documentos",
   listo: "Descargar expediente",
-  presentado: "Actualizar estado",
-  en_tramite: "Ver seguimiento",
   observado: "Ver observaciones",
   aprobado: "Ver historial",
   rechazado: "Ver detalle",
@@ -80,8 +70,8 @@ const activePermits: ProjectItem[] = [
     project: "Edificio Palma 340",
     municipality: "Asunción",
     type: "Construcción",
-    status: "en_tramite",
-    progress: 100,
+    status: "en_preparacion",
+    progress: 60,
     date: "15 Mar 2025",
   },
   {
@@ -116,7 +106,7 @@ const activePermits: ProjectItem[] = [
     project: "Oficina Central Lambaré",
     municipality: "Asunción",
     type: "Habilitación",
-    status: "borrador",
+    status: "sin_comenzar",
     progress: 0,
     date: "24 Mar 2025",
   },
@@ -139,7 +129,7 @@ const actionItems = [
     color: "bg-[#2563EB]",
     project: "Edificio Palma 340",
     action: "¿Recibiste respuesta? Actualizá el estado",
-    status: "en_tramite" as ProjectStatus,
+    status: "en_preparacion" as ProjectStatus,
   },
 ];
 
@@ -184,7 +174,7 @@ const alerts: AlertItem[] = [
 ];
 
 const projectsActive = activePermits.filter(p =>
-  ["borrador", "en_preparacion", "listo", "presentado", "en_tramite", "observado"].includes(p.status)
+  ["sin_comenzar", "en_preparacion", "listo", "observado"].includes(p.status)
 ).length;
 const approvedThisMonth = 7;
 const totalPresented = 32;
@@ -295,7 +285,7 @@ export default function Dashboard() {
                             </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Link href={permit.status === "borrador" ? "/nuevo-permiso" : "/seguimiento"}>
+                            <Link href={permit.status === "sin_comenzar" ? "/nuevo-permiso" : "/seguimiento"}>
                               <Button variant="ghost" size="sm" className="text-[#2563EB] hover:text-[#1d4ed8] hover:bg-blue-50 h-8 px-2 font-medium text-xs">
                                 {action} <ChevronRight className="ml-1 h-3.5 w-3.5" />
                               </Button>
