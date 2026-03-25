@@ -28,9 +28,15 @@ const navItems = [
 ];
 
 const municipios = [
-  { label: "Asunción", badge: "12" },
-  { label: "Luque", badge: "4" },
-  { label: "San Lorenzo", badge: "2" },
+  { label: "Asunción", badge: "3" },
+  { label: "Luque", badge: "1" },
+  { label: "San Lorenzo", badge: "1" },
+];
+
+const regulatoryStatus = [
+  { label: "Asunción", status: "green", text: "actualizada hoy" },
+  { label: "Luque", status: "green", text: "actualizada hace 3 días" },
+  { label: "San Lorenzo", status: "yellow", text: "actualizada hace 8 días" },
 ];
 
 function NavItem({
@@ -115,6 +121,27 @@ export default function AppLayout({
                   </div>
                   <span className="text-xs text-slate-400">{m.badge}</span>
                 </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="mt-6">
+            <h4 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Base Regulatoria
+            </h4>
+            <nav className="flex flex-col gap-1">
+              {regulatoryStatus.map((r) => (
+                <div
+                  key={r.label}
+                  className="flex items-center gap-2 rounded-md px-3 py-1.5 text-xs text-slate-500"
+                >
+                  <div className={cn(
+                    "h-2 w-2 rounded-full shrink-0",
+                    r.status === "green" ? "bg-emerald-500" : "bg-amber-400"
+                  )} />
+                  <span className="text-slate-600 font-medium">{r.label}</span>
+                  <span className="text-slate-400 ml-auto text-[11px]">{r.text}</span>
+                </div>
               ))}
             </nav>
           </div>

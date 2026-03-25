@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   UploadCloud,
   CheckCircle2,
@@ -17,6 +17,13 @@ import {
   Clock,
   DollarSign,
   Navigation,
+  Loader2,
+  Home,
+  Wrench,
+  HardHat,
+  ClipboardList,
+  Download,
+  XCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,7 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import AppLayout from "@/components/AppLayout";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -40,6 +47,12 @@ const markerIcon = new L.Icon({
   shadowSize: [41, 41],
 });
 
+function MapUpdater({ center }: { center: [number, number] }) {
+  const map = useMap();
+  map.setView(center, map.getZoom());
+  return null;
+}
+
 function LocationPicker({ position, onPositionChange }: { position: [number, number]; onPositionChange: (pos: [number, number]) => void }) {
   useMapEvents({
     click(e) {
@@ -50,6 +63,7 @@ function LocationPicker({ position, onPositionChange }: { position: [number, num
 }
 
 type AiBadge = "auto" | "manual" | "critical";
+type DocStatus = "pending" | "uploading" | "analyzing" | "approved" | "warning" | "error";
 
 interface DocItem {
   name: string;
@@ -57,73 +71,156 @@ interface DocItem {
   ai: AiBadge;
 }
 
+interface DocState {
+  status: DocStatus;
+  message?: string;
+  extractedData?: string;
+}
+
 interface ProjectTypeConfig {
   id: string;
   selectValue: string;
   label: string;
-  icon: typeof Building2;
+  emoji: string;
   baseDocs: DocItem[];
-  conditionalLabel?: string;
-  conditionalDocs?: DocItem[];
-  conditionQuestion?: string;
+  conditionalDocs?: { condition: string; docs: DocItem[] }[];
 }
 
 const projectTypes: ProjectTypeConfig[] = [
   {
-    id: "construccion",
-    selectValue: "construccion",
-    label: "Construcción nueva",
-    icon: Building2,
-    conditionQuestion: "¿La superficie supera 300m² o es uso no residencial?",
+    id: "vivienda",
+    selectValue: "vivienda",
+    label: "Vivienda familiar nueva",
+    emoji: "🏠",
     baseDocs: [
       { name: "Declaración Jurada SATI", detail: "Formulario electrónico completado en el portal web municipal. La IA lo pre-llena.", ai: "auto" },
-      { name: "Título de propiedad / escritura", detail: "PDF. La IA extrae nombre del propietario, superficie del terreno, número de padrón y verifica consistencia con lo declarado.", ai: "auto" },
-      { name: "Planos de arquitectura", detail: "PDF digital firmado por arquitecto matriculado. La IA analiza retiros, alturas, FOS/FOT, zonificación y código de colores.", ai: "auto" },
-      { name: "Memoria descriptiva del proyecto", detail: "PDF. La IA puede generarla automáticamente desde los datos del proyecto si el usuario no la tiene.", ai: "auto" },
-      { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad. La IA verifica que la fecha esté vigente y que el padrón coincida con la escritura.", ai: "auto" },
+      { name: "Título de propiedad / escritura", detail: "PDF. La IA extrae nombre del propietario, superficie del terreno, número de padrón y verifica consistencia.", ai: "auto" },
+      { name: "Planos de arquitectura", detail: "PDF digital firmado por arquitecto matriculado. La IA analiza retiros, alturas, FOS/FOT y zonificación.", ai: "auto" },
+      { name: "Memoria descriptiva del proyecto", detail: "PDF. La IA puede generarla automáticamente desde los datos del proyecto.", ai: "auto" },
+      { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad. La IA verifica que la fecha esté vigente y que el padrón coincida.", ai: "auto" },
       { name: "Certificado de no adeudo ESSAP", detail: "PDF de ESSAP. La IA verifica fecha de emisión (máximo 30 días de vigencia).", ai: "auto" },
-      { name: "Matrícula del arquitecto responsable", detail: "PDF del CAP. La IA verifica que esté vigente y que el número coincida con el firmante de los planos.", ai: "auto" },
-      { name: "Registro municipal del profesional", detail: "El arquitecto debe estar registrado en la Municipalidad de Asunción. La IA verifica el número de registro.", ai: "manual" },
+      { name: "Matrícula del arquitecto responsable", detail: "PDF del CAP. La IA verifica vigencia y que el número coincida con el firmante de los planos.", ai: "auto" },
+      { name: "Registro municipal del profesional", detail: "El arquitecto debe estar registrado en la Municipalidad. La IA verifica el número de registro.", ai: "manual" },
     ],
-    conditionalLabel: "Requisitos adicionales (superficie > 300m² o uso no residencial)",
     conditionalDocs: [
-      { name: "Planos de PCI (Prevención Contra Incendios)", detail: "Requerido según Ord. 468/14. Firmado por arquitecto o ingeniero.", ai: "critical" },
-      { name: "Planos de instalaciones sanitarias (SENASA)", detail: "Aprobación de SENASA requerida para disposición de efluentes.", ai: "critical" },
-      { name: "Estudio de impacto de tráfico", detail: "Requerido en franjas mixtas y área central (Ord. 146/00).", ai: "auto" },
-      { name: "Certificado de bien cultural / patrimonio", detail: "Si el inmueble está en zona de patrimonio histórico (Ord. 28/96).", ai: "auto" },
+      {
+        condition: "superficie >= 300",
+        docs: [
+          { name: "Planos de PCI (Prevención Contra Incendios)", detail: "Requerido según Ord. 468/14. Firmado por arquitecto o ingeniero.", ai: "critical" },
+          { name: "Planos de instalaciones sanitarias (SENASA)", detail: "Aprobación de SENASA requerida para disposición de efluentes.", ai: "critical" },
+        ],
+      },
+      {
+        condition: "superficie >= 1000",
+        docs: [
+          { name: "Estudio de impacto de tráfico", detail: "Requerido en franjas mixtas y área central (Ord. 146/00).", ai: "auto" },
+        ],
+      },
     ],
   },
   {
-    id: "ampliacion",
-    selectValue: "ampliacion",
-    label: "Ampliación o refacción",
-    icon: Hammer,
+    id: "edificio",
+    selectValue: "edificio",
+    label: "Edificio / Proyecto mayor",
+    emoji: "🏢",
     baseDocs: [
-      { name: "Planos de lo existente (as-built)", detail: "En negro según código de colores municipal. La IA verifica el color correcto y la escala.", ai: "auto" },
-      { name: "Planos de la ampliación", detail: "En rojo lo nuevo, negro lo existente. La IA valida la convención de colores y los retiros.", ai: "auto" },
-      { name: "Título de propiedad vigente", detail: "Igual que construcción nueva.", ai: "auto" },
-      { name: "Permiso original aprobado (si existe)", detail: "PDF del permiso anterior. La IA lo cruza con los planos as-built para detectar inconsistencias.", ai: "auto" },
       { name: "Declaración Jurada SATI", detail: "Formulario electrónico completado en el portal web municipal. La IA lo pre-llena.", ai: "auto" },
+      { name: "Título de propiedad / escritura", detail: "PDF. La IA extrae propietario, superficie y padrón.", ai: "auto" },
+      { name: "Planos de arquitectura", detail: "PDF firmado. La IA analiza retiros, alturas, FOS/FOT y zonificación.", ai: "auto" },
+      { name: "Planos estructurales", detail: "Firmados por ingeniero civil. La IA verifica compatibilidad con planos de arquitectura.", ai: "auto" },
+      { name: "Memoria descriptiva del proyecto", detail: "PDF. La IA puede generarla automáticamente.", ai: "auto" },
+      { name: "Cálculo estructural", detail: "Firmado por ingeniero civil matriculado.", ai: "manual" },
+      { name: "Planos de PCI (Prevención Contra Incendios)", detail: "Requerido según Ord. 468/14. Firmado por profesional habilitado.", ai: "critical" },
+      { name: "Planos de instalaciones sanitarias (SENASA)", detail: "Aprobación de SENASA requerida.", ai: "critical" },
       { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad. La IA verifica vigencia.", ai: "auto" },
-      { name: "Certificado de no adeudo ESSAP", detail: "PDF de ESSAP. La IA verifica fecha de emisión (máximo 30 días de vigencia).", ai: "auto" },
-      { name: "Matrícula del arquitecto responsable", detail: "PDF del CAP. La IA verifica que esté vigente.", ai: "auto" },
+      { name: "Certificado de no adeudo ESSAP", detail: "PDF de ESSAP. Vigencia máxima 30 días.", ai: "auto" },
+      { name: "Matrícula del arquitecto responsable", detail: "PDF del CAP vigente.", ai: "auto" },
+      { name: "Registro municipal del profesional", detail: "Registro en la municipalidad correspondiente.", ai: "manual" },
+    ],
+    conditionalDocs: [
+      {
+        condition: "superficie >= 1000",
+        docs: [
+          { name: "Estudio de impacto de tráfico", detail: "Requerido en franjas mixtas y área central (Ord. 146/00).", ai: "auto" },
+          { name: "Estudio de impacto ambiental", detail: "Requerido por SEAM para proyectos > 1000m².", ai: "critical" },
+        ],
+      },
     ],
   },
   {
-    id: "habilitacion",
+    id: "comercial",
     selectValue: "comercial",
     label: "Habilitación comercial",
-    icon: Store,
+    emoji: "🏪",
     baseDocs: [
       { name: "Informe de uso de suelo", detail: "Solicitado en Unidad de Ordenamiento Urbano. La IA verifica compatibilidad con la zona.", ai: "auto" },
       { name: "CI del titular (copia autenticada)", detail: "Fotocopia autenticada en Secretaría General. La IA verifica nombre con la declaración jurada.", ai: "manual" },
       { name: "Planos del local (arquitectura + PCI)", detail: "Para emitir patente comercial se requieren planos + sistema PCI (Ord. 10-1).", ai: "auto" },
       { name: "Contrato de alquiler o escritura del local", detail: "Acredita el derecho de uso del inmueble. La IA extrae dirección y cruza con la solicitud.", ai: "auto" },
       { name: "RUC de la empresa", detail: "PDF de SET. La IA verifica que el RUC esté activo y la actividad económica sea compatible.", ai: "auto" },
-      { name: "Declaración Jurada SATI", detail: "Formulario electrónico completado en el portal web municipal. La IA lo pre-llena.", ai: "auto" },
+      { name: "Declaración Jurada SATI", detail: "Formulario electrónico completado en el portal web municipal.", ai: "auto" },
       { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad. La IA verifica vigencia.", ai: "auto" },
     ],
   },
+  {
+    id: "ampliacion",
+    selectValue: "ampliacion",
+    label: "Ampliación o refacción",
+    emoji: "🔨",
+    baseDocs: [
+      { name: "Planos de lo existente (as-built)", detail: "En negro según código de colores municipal. La IA verifica escala.", ai: "auto" },
+      { name: "Planos de la ampliación", detail: "En rojo lo nuevo, negro lo existente. La IA valida colores y retiros.", ai: "auto" },
+      { name: "Título de propiedad vigente", detail: "Igual que construcción nueva.", ai: "auto" },
+      { name: "Permiso original aprobado (si existe)", detail: "PDF del permiso anterior. La IA lo cruza con planos as-built.", ai: "auto" },
+      { name: "Declaración Jurada SATI", detail: "Formulario electrónico completado en el portal web municipal.", ai: "auto" },
+      { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad. La IA verifica vigencia.", ai: "auto" },
+      { name: "Certificado de no adeudo ESSAP", detail: "PDF de ESSAP. Vigencia máxima 30 días.", ai: "auto" },
+      { name: "Matrícula del arquitecto responsable", detail: "PDF del CAP vigente.", ai: "auto" },
+    ],
+  },
+  {
+    id: "demolicion",
+    selectValue: "demolicion",
+    label: "Demolición",
+    emoji: "🏗️",
+    baseDocs: [
+      { name: "Declaración Jurada SATI", detail: "Formulario electrónico para demolición.", ai: "auto" },
+      { name: "Título de propiedad", detail: "Acredita propiedad del inmueble a demoler.", ai: "auto" },
+      { name: "Memoria descriptiva de demolición", detail: "Descripción del alcance, método y cronograma.", ai: "auto" },
+      { name: "Plan de seguridad y señalización", detail: "Medidas de seguridad durante la obra.", ai: "manual" },
+      { name: "Constancia de pago IBI al día", detail: "PDF de municipalidad.", ai: "auto" },
+      { name: "Certificado de bien cultural / patrimonio", detail: "Si el inmueble está en zona de patrimonio histórico (Ord. 28/96).", ai: "critical" },
+    ],
+  },
+];
+
+const rubrosComerciales = [
+  "Restaurante / Gastronomía",
+  "Farmacia",
+  "Gimnasio / Fitness",
+  "Oficina profesional",
+  "Comercio minorista",
+  "Depósito / Logística",
+  "Educación / Instituto",
+  "Salud / Consultorio",
+  "Otro",
+];
+
+const tiposObra = [
+  { id: "nueva", label: "Obra nueva", emoji: "🆕" },
+  { id: "ampliacion", label: "Ampliación de obra existente", emoji: "📐" },
+  { id: "refaccion", label: "Refacción / Reforma interior", emoji: "🔧" },
+  { id: "habilitacion", label: "Solo habilitación (local ya construido)", emoji: "📋" },
+];
+
+const addressSuggestions = [
+  { address: "Av. Mariscal López 1520", lat: -25.2867, lng: -57.6470 },
+  { address: "Av. Mariscal López 2200", lat: -25.2900, lng: -57.6400 },
+  { address: "Av. España 1234", lat: -25.2820, lng: -57.6350 },
+  { address: "Calle Palma 580", lat: -25.2844, lng: -57.6395 },
+  { address: "Av. Eusebio Ayala 3200", lat: -25.2970, lng: -57.6100 },
+  { address: "Av. Sacramento 456", lat: -25.2750, lng: -57.6500 },
+  { address: "Calle Mcal. Estigarribia 920", lat: -25.2830, lng: -57.6420 },
 ];
 
 function AiBadgeLabel({ type }: { type: AiBadge }) {
@@ -136,19 +233,73 @@ function AiBadgeLabel({ type }: { type: AiBadge }) {
   return <span className={cn("inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full border", styles[type])}>{labels[type]}</span>;
 }
 
+function StatusLabel({ status, message }: { status: DocStatus; message?: string }) {
+  if (status === "pending") return <span className="text-xs text-slate-400">Pendiente de subir</span>;
+  if (status === "uploading") return <span className="text-xs text-blue-500 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Subiendo...</span>;
+  if (status === "analyzing") return <span className="text-xs text-blue-500 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Analizando con IA...</span>;
+  if (status === "approved") return <span className="text-xs text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Aprobado</span>;
+  if (status === "warning") return <span className="text-xs text-amber-600 flex items-center gap-1"><AlertTriangle className="w-3 h-3" />Observación</span>;
+  if (status === "error") return <span className="text-xs text-red-600 flex items-center gap-1"><XCircle className="w-3 h-3" />Error crítico</span>;
+  return null;
+}
+
+function AnalysisResult({ status, message, extractedData }: DocState) {
+  if (status === "approved") {
+    return (
+      <div className="mt-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-700">
+        ✓ Documento válido — {extractedData || "Datos verificados correctamente"}
+      </div>
+    );
+  }
+  if (status === "warning") {
+    return (
+      <div className="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-700">
+        ⚠ {message || "Se encontró una observación"}
+      </div>
+    );
+  }
+  if (status === "error") {
+    return (
+      <div className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+        ✗ {message || "Error crítico detectado"}
+      </div>
+    );
+  }
+  return null;
+}
+
+const analysisResults: { extractedData: string; status: DocStatus; message?: string }[] = [
+  { status: "approved", extractedData: "Padrón 15.234-B verificado" },
+  { status: "approved", extractedData: "Propietario: Juan Pérez, Sup. terreno: 450m²" },
+  { status: "approved", extractedData: "Retiros conformes, FOS 0.6, FOT 2.4 — OK" },
+  { status: "warning", message: "La memoria no incluye descripción de materiales del techo — completar sección 4.2" },
+  { status: "approved", extractedData: "IBI vigente hasta 31/12/2025" },
+  { status: "approved", extractedData: "ESSAP — Emisión: 15/03/2025, vigente" },
+  { status: "error", message: "Matrícula vencida el 28/02/2025 — renovar en el CAP antes de presentar" },
+  { status: "approved", extractedData: "Registro municipal N° 4521 — activo" },
+  { status: "approved", extractedData: "Planos PCI conformes a Ord. 468/14" },
+  { status: "warning", message: "Falta visado de SENASA — coordinar aprobación antes de presentar" },
+  { status: "approved", extractedData: "Impacto de tráfico: categoría B, sin restricciones" },
+  { status: "approved", extractedData: "Evaluación ambiental aprobada por SEAM" },
+];
+
 export default function NuevoPermiso() {
   const [activeStep, setActiveStep] = useState(1);
-  const [tipoPermiso, setTipoPermiso] = useState("construccion");
-  const [showConditional, setShowConditional] = useState(false);
-  const [uploadedDocs, setUploadedDocs] = useState<Set<string>>(new Set());
-  const [uploadedConditional, setUploadedConditional] = useState<Set<number>>(new Set());
-  const [nombre, setNombre] = useState("Edificio San Martín");
-  const [municipio, setMunicipio] = useState("asuncion");
-  const [superficie, setSuperficie] = useState("850");
-  const [direccion, setDireccion] = useState("Av. Mariscal López 1520");
-  const [segundaCalle, setSegundaCalle] = useState("esq. Calle Palma");
-  const [pisos, setPisos] = useState("4");
+  const [tipoPermiso, setTipoPermiso] = useState("vivienda");
+  const [nombre, setNombre] = useState("");
+  const [municipio, setMunicipio] = useState("");
+  const [superficie, setSuperficie] = useState("");
+  const [direccion, setDireccion] = useState("");
+  const [segundaCalle, setSegundaCalle] = useState("");
+  const [pisos, setPisos] = useState("1");
   const [mapPosition, setMapPosition] = useState<[number, number]>([-25.2867, -57.6470]);
+  const [rubro, setRubro] = useState("");
+  const [tipoObra, setTipoObra] = useState("nueva");
+  const [superficieTouched, setSuperficieTouched] = useState(false);
+  const [isLoadingStep, setIsLoadingStep] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [docStates, setDocStates] = useState<Record<string, DocState>>({});
+  const [isAnalyzingAll, setIsAnalyzingAll] = useState(false);
 
   const steps = [
     { id: 1, name: "Datos del proyecto" },
@@ -157,13 +308,61 @@ export default function NuevoPermiso() {
   ];
 
   const selectedConfig = projectTypes.find((pt) => pt.selectValue === tipoPermiso) || projectTypes[0];
-  const allDocs = selectedConfig.baseDocs;
-  const conditionalDocs = selectedConfig.conditionalDocs || [];
-  const totalDocs = allDocs.length + (showConditional ? conditionalDocs.length : 0);
-  const baseUploaded = allDocs.filter((_, i) => uploadedDocs.has(`base-${i}`)).length;
-  const condUploaded = showConditional ? conditionalDocs.filter((_, i) => uploadedConditional.has(i)).length : 0;
-  const uploadedCount = baseUploaded + condUploaded;
-  const docProgress = totalDocs > 0 ? Math.round((uploadedCount / totalDocs) * 100) : 0;
+
+  const superficieNum = parseInt(superficie) || 0;
+
+  const additionalDocs = useMemo(() => {
+    if (!selectedConfig.conditionalDocs) return [];
+    const result: DocItem[] = [];
+    for (const cond of selectedConfig.conditionalDocs) {
+      if (cond.condition === "superficie >= 300" && superficieNum >= 300) {
+        result.push(...cond.docs);
+      }
+      if (cond.condition === "superficie >= 1000" && superficieNum >= 1000) {
+        result.push(...cond.docs);
+      }
+    }
+    return result;
+  }, [selectedConfig, superficieNum]);
+
+  const allDocs = useMemo(() => [...selectedConfig.baseDocs, ...additionalDocs], [selectedConfig, additionalDocs]);
+  const totalDocs = allDocs.length;
+
+  const approvedCount = useMemo(() => {
+    return allDocs.filter((_, i) => {
+      const state = docStates[`doc-${i}`];
+      return state && state.status === "approved";
+    }).length;
+  }, [allDocs, docStates]);
+
+  const analyzedCount = useMemo(() => {
+    return allDocs.filter((_, i) => {
+      const state = docStates[`doc-${i}`];
+      return state && (state.status === "approved" || state.status === "warning" || state.status === "error");
+    }).length;
+  }, [allDocs, docStates]);
+
+  const uploadedCount = useMemo(() => {
+    return allDocs.filter((_, i) => {
+      const state = docStates[`doc-${i}`];
+      return state && state.status !== "pending";
+    }).length;
+  }, [allDocs, docStates]);
+
+  const docProgress = totalDocs > 0 ? Math.round((approvedCount / totalDocs) * 100) : 0;
+
+  const criticalDocs = useMemo(() => {
+    return allDocs.map((doc, i) => ({ doc, index: i })).filter(({ doc }) => doc.ai === "critical");
+  }, [allDocs]);
+
+  const criticalMissing = useMemo(() => {
+    return criticalDocs.filter(({ index }) => {
+      const state = docStates[`doc-${index}`];
+      return !state || state.status === "pending";
+    });
+  }, [criticalDocs, docStates]);
+
+  const allAnalyzed = analyzedCount === totalDocs && totalDocs > 0;
 
   const stepProgress = useMemo(() => {
     if (activeStep === 1) return 0;
@@ -171,27 +370,69 @@ export default function NuevoPermiso() {
     return 66;
   }, [activeStep]);
 
-  const municipioLabel = { asuncion: "Asunción", luque: "Luque", fernando: "Fernando de la Mora", san_lorenzo: "San Lorenzo", lambare: "Lambaré" }[municipio] || municipio;
+  const municipioLabel = { asuncion: "Asunción", luque: "Luque", fernando: "Fernando de la Mora", san_lorenzo: "San Lorenzo" }[municipio] || municipio;
 
-  const toggleBaseDoc = (index: number) => {
-    setUploadedDocs(prev => {
-      const next = new Set(prev);
-      const key = `base-${index}`;
-      if (next.has(key)) next.delete(key); else next.add(key);
-      return next;
-    });
-  };
+  const showPisos = tipoPermiso !== "comercial" && tipoPermiso !== "demolicion";
 
-  const toggleCondDoc = (index: number) => {
-    setUploadedConditional(prev => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index); else next.add(index);
-      return next;
-    });
+  const filteredSuggestions = useMemo(() => {
+    if (!direccion || direccion.length < 2) return [];
+    return addressSuggestions.filter(s => s.address.toLowerCase().includes(direccion.toLowerCase()));
+  }, [direccion]);
+
+  const handleSelectAddress = useCallback((suggestion: typeof addressSuggestions[0]) => {
+    setDireccion(suggestion.address);
+    setMapPosition([suggestion.lat, suggestion.lng]);
+    setShowSuggestions(false);
+  }, []);
+
+  const superficieChip = useMemo(() => {
+    if (!superficieTouched || !superficie) return null;
+    const val = parseInt(superficie) || 0;
+    if (val >= 1000) return { color: "bg-red-50 text-red-700 border-red-200", text: "🔴 Requiere estudio de impacto de tráfico (Ord. 146/00)" };
+    if (val >= 300) return { color: "bg-amber-50 text-amber-700 border-amber-200", text: "⚠️ Requiere planos PCI obligatorios (Ord. 468/14)" };
+    return { color: "bg-slate-50 text-slate-500 border-slate-200", text: "Sin requisitos especiales de PCI" };
+  }, [superficie, superficieTouched]);
+
+  const simulateUpload = useCallback((docKey: string, docIndex: number) => {
+    setDocStates(prev => ({ ...prev, [docKey]: { status: "uploading" } }));
+    setTimeout(() => {
+      setDocStates(prev => ({ ...prev, [docKey]: { status: "analyzing" } }));
+      setTimeout(() => {
+        const result = analysisResults[docIndex % analysisResults.length];
+        setDocStates(prev => ({
+          ...prev,
+          [docKey]: { status: result.status, message: result.message, extractedData: result.extractedData },
+        }));
+      }, 1500 + Math.random() * 1500);
+    }, 800);
+  }, []);
+
+  const simulateAnalyzeAll = useCallback(() => {
+    setIsAnalyzingAll(true);
+    const unanalyzed = allDocs
+      .map((_, i) => ({ key: `doc-${i}`, index: i }))
+      .filter(({ key }) => {
+        const state = docStates[key];
+        return state && (state.status === "approved" || state.status === "warning" || state.status === "error");
+      });
+    setTimeout(() => {
+      setIsAnalyzingAll(false);
+    }, 2500);
+  }, [allDocs, docStates]);
+
+  const goToStep2 = () => {
+    setIsLoadingStep(true);
+    setTimeout(() => {
+      setIsLoadingStep(false);
+      setActiveStep(2);
+    }, 1500);
   };
 
   const goNext = () => setActiveStep((s) => Math.min(s + 1, 3));
   const goBack = () => setActiveStep((s) => Math.max(s - 1, 1));
+
+  const estimatedDays = tipoPermiso === "edificio" ? 15 : tipoPermiso === "comercial" ? 8 : tipoPermiso === "demolicion" ? 5 : 10;
+  const estimatedCost = tipoPermiso === "edificio" ? "2.450.000" : tipoPermiso === "comercial" ? "650.000" : tipoPermiso === "demolicion" ? "350.000" : superficieNum > 300 ? "1.200.000" : "850.000";
 
   return (
     <AppLayout title="Nuevo Permiso">
@@ -229,19 +470,17 @@ export default function NuevoPermiso() {
           <Card className="border-[#E5E7EB] shadow-sm rounded-xl overflow-hidden bg-white">
             <CardHeader className="bg-white border-b border-[#E5E7EB] pb-5">
               <CardTitle className="text-lg font-bold text-[#1B2B4B]">Datos del proyecto</CardTitle>
-              <CardDescription>Información general sobre la obra a construir</CardDescription>
+              <CardDescription>Información general sobre la obra</CardDescription>
             </CardHeader>
-            <CardContent className="p-6 md:p-8 space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                <div className="space-y-2 relative">
-                  <Label htmlFor="nombre" className="text-sm font-medium text-slate-700">Nombre del proyecto</Label>
-                  <div className="relative">
-                    <Input id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
-                    {nombre && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
-                  </div>
-                </div>
+            <CardContent className="p-6 md:p-8 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="municipio" className="text-sm font-medium text-slate-700">Municipio</Label>
+                  <Label htmlFor="nombre" className="text-sm font-medium text-slate-700">Nombre del proyecto *</Label>
+                  <Input id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Torre Residencial San Martín" className="border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="municipio" className="text-sm font-medium text-slate-700">Municipio *</Label>
                   <Select value={municipio} onValueChange={setMunicipio}>
                     <SelectTrigger id="municipio" className="border-[#E5E7EB] focus:ring-[#2563EB]">
                       <SelectValue placeholder="Seleccionar municipio" />
@@ -249,53 +488,129 @@ export default function NuevoPermiso() {
                     <SelectContent>
                       <SelectItem value="asuncion">Asunción</SelectItem>
                       <SelectItem value="luque">Luque</SelectItem>
-                      <SelectItem value="fernando">Fernando de la Mora</SelectItem>
                       <SelectItem value="san_lorenzo">San Lorenzo</SelectItem>
-                      <SelectItem value="lambare">Lambaré</SelectItem>
+                      <SelectItem value="fernando">Fernando de la Mora</SelectItem>
                     </SelectContent>
                   </Select>
+                  {municipio && (
+                    <p className="text-[11px] text-slate-400 mt-1">Base de regulaciones actualizada — SATI 2025</p>
+                  )}
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="tipo" className="text-sm font-medium text-slate-700">Tipo de permiso</Label>
-                  <Select value={tipoPermiso} onValueChange={(v) => { setTipoPermiso(v); setUploadedDocs(new Set()); setUploadedConditional(new Set()); setShowConditional(false); }}>
+                  <Label htmlFor="tipo" className="text-sm font-medium text-slate-700">Tipo de permiso *</Label>
+                  <Select value={tipoPermiso} onValueChange={(v) => { setTipoPermiso(v); setDocStates({}); }}>
                     <SelectTrigger id="tipo" className="border-[#E5E7EB] focus:ring-[#2563EB]">
                       <SelectValue placeholder="Seleccionar tipo" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="construccion">Permiso de Construcción</SelectItem>
-                      <SelectItem value="comercial">Habilitación Comercial</SelectItem>
-                      <SelectItem value="ampliacion">Ampliación / Refacción</SelectItem>
+                      {projectTypes.map((pt) => (
+                        <SelectItem key={pt.id} value={pt.selectValue}>
+                          <span className="flex items-center gap-2">{pt.emoji} {pt.label}</span>
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="superficie" className="text-sm font-medium text-slate-700">Superficie total (m²) *</Label>
+                  <Input
+                    id="superficie"
+                    type="number"
+                    value={superficie}
+                    onChange={(e) => setSuperficie(e.target.value)}
+                    onBlur={() => setSuperficieTouched(true)}
+                    placeholder="Ej: 450"
+                    className="border-[#E5E7EB] focus-visible:ring-[#2563EB]"
+                  />
+                  {superficieChip && (
+                    <div className={cn("inline-flex items-center text-xs px-3 py-1.5 rounded-lg border mt-1", superficieChip.color)}>
+                      {superficieChip.text}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {tipoPermiso === "comercial" && (
+                <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <Label htmlFor="rubro" className="text-sm font-medium text-slate-700">Rubro del negocio *</Label>
+                  <Select value={rubro} onValueChange={setRubro}>
+                    <SelectTrigger id="rubro" className="border-[#E5E7EB] focus:ring-[#2563EB]">
+                      <SelectValue placeholder="Seleccionar rubro" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {rubrosComerciales.map((r) => (
+                        <SelectItem key={r} value={r}>{r}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[11px] text-slate-400">El rubro determina requisitos específicos de PCI y uso de suelo</p>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <Label className="text-sm font-medium text-slate-700">Tipo de obra</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {tiposObra.map((to) => (
+                    <button
+                      key={to.id}
+                      onClick={() => setTipoObra(to.id)}
+                      className={cn(
+                        "flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all",
+                        tipoObra === to.id
+                          ? "border-[#2563EB] bg-[#2563EB]/5 text-[#1B2B4B]"
+                          : "border-[#E5E7EB] bg-white text-slate-500 hover:border-slate-300"
+                      )}
+                    >
+                      <span className="text-xl">{to.emoji}</span>
+                      <span className="text-xs font-medium leading-tight">{to.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
                 <div className="space-y-2 relative">
-                  <Label htmlFor="superficie" className="text-sm font-medium text-slate-700">Superficie total (m²)</Label>
+                  <Label htmlFor="direccion" className="text-sm font-medium text-slate-700">Dirección del proyecto *</Label>
                   <div className="relative">
-                    <Input id="superficie" type="number" value={superficie} onChange={(e) => setSuperficie(e.target.value)} className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
-                    {superficie && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
+                    <Input
+                      id="direccion"
+                      value={direccion}
+                      onChange={(e) => { setDireccion(e.target.value); setShowSuggestions(true); }}
+                      onFocus={() => setShowSuggestions(true)}
+                      onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                      placeholder="Ej: Av. Mariscal López 1520"
+                      className="border-[#E5E7EB] focus-visible:ring-[#2563EB]"
+                    />
+                    {showSuggestions && filteredSuggestions.length > 0 && (
+                      <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-[#E5E7EB] rounded-lg shadow-lg overflow-hidden">
+                        {filteredSuggestions.map((s, i) => (
+                          <button
+                            key={i}
+                            className="w-full text-left px-3 py-2.5 text-sm text-slate-700 hover:bg-blue-50 flex items-center gap-2 transition-colors"
+                            onMouseDown={() => handleSelectAddress(s)}
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            {s.address}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="space-y-2 relative">
-                  <Label htmlFor="direccion" className="text-sm font-medium text-slate-700">Dirección del proyecto</Label>
-                  <div className="relative">
-                    <Input id="direccion" value={direccion} onChange={(e) => setDireccion(e.target.value)} className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
-                    {direccion && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
-                  </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="segundaCalle" className="text-sm font-medium text-slate-700">Segunda calle / Intersección</Label>
+                  <Input id="segundaCalle" value={segundaCalle} onChange={(e) => setSegundaCalle(e.target.value)} placeholder="Ej: esq. Calle Palma" className="border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
                 </div>
-                <div className="space-y-2 relative">
-                  <Label htmlFor="segundaCalle" className="text-sm font-medium text-slate-700">Segunda calle o intersección</Label>
-                  <div className="relative">
-                    <Input id="segundaCalle" value={segundaCalle} onChange={(e) => setSegundaCalle(e.target.value)} placeholder="Ej: esq. Calle Palma" className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
-                    {segundaCalle && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
+
+                {showPisos && (
+                  <div className="space-y-2">
+                    <Label htmlFor="pisos" className="text-sm font-medium text-slate-700">Pisos / Niveles</Label>
+                    <Input id="pisos" type="number" value={pisos} onChange={(e) => setPisos(e.target.value)} className="border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
                   </div>
-                </div>
-                <div className="space-y-2 relative">
-                  <Label htmlFor="pisos" className="text-sm font-medium text-slate-700">Pisos / Niveles</Label>
-                  <div className="relative">
-                    <Input id="pisos" type="number" value={pisos} onChange={(e) => setPisos(e.target.value)} className="pr-10 border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
-                    {pisos && <CheckCircle2 className="absolute right-3 top-2.5 h-4 w-4 text-[#10B981]" />}
-                  </div>
-                </div>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -303,11 +618,11 @@ export default function NuevoPermiso() {
                   <MapPin className="w-4 h-4 text-[#2563EB]" />
                   Ubicación en el mapa
                 </Label>
-                <p className="text-xs text-slate-500 -mt-1">Hacé clic en el mapa para marcar la ubicación exacta del proyecto</p>
-                <div className="rounded-xl overflow-hidden border border-[#E5E7EB] shadow-sm" style={{ height: 300 }}>
+                <p className="text-xs text-slate-500 -mt-1">Seleccioná una dirección o hacé clic en el mapa para marcar la ubicación</p>
+                <div className="rounded-xl overflow-hidden border border-[#E5E7EB] shadow-sm" style={{ height: 280 }}>
                   <MapContainer
                     center={mapPosition}
-                    zoom={15}
+                    zoom={13}
                     style={{ height: "100%", width: "100%" }}
                     scrollWheelZoom={true}
                   >
@@ -316,6 +631,7 @@ export default function NuevoPermiso() {
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
                     <LocationPicker position={mapPosition} onPositionChange={setMapPosition} />
+                    <MapUpdater center={mapPosition} />
                   </MapContainer>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">
@@ -323,22 +639,18 @@ export default function NuevoPermiso() {
                   <span>Coordenadas: {mapPosition[0].toFixed(6)}, {mapPosition[1].toFixed(6)}</span>
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700">Subir anteproyecto (PDF)</Label>
-                <div className="border-2 border-dashed border-[#E5E7EB] rounded-xl p-8 flex flex-col items-center justify-center bg-slate-50 hover:bg-[#EFF6FF] hover:border-[#2563EB] transition-colors cursor-pointer group">
-                  <div className="h-12 w-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <UploadCloud className="h-6 w-6 text-[#2563EB]" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-[#1B2B4B] mb-1">Arrastrá tu archivo o hacé clic para seleccionar</h3>
-                  <p className="text-xs text-slate-500">Formato PDF, máximo 50MB</p>
-                </div>
-              </div>
             </CardContent>
-            <CardFooter className="bg-slate-50 border-t border-[#E5E7EB] p-6 flex items-center justify-between">
-              <div />
-              <Button onClick={goNext} className="bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 text-white font-medium px-6">
-                Siguiente <ChevronRight className="w-4 h-4 ml-1" />
+            <CardFooter className="bg-slate-50 border-t border-[#E5E7EB] p-6 flex items-center justify-end">
+              <Button
+                onClick={goToStep2}
+                disabled={isLoadingStep}
+                className="bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 text-white font-medium w-full md:w-auto h-12 px-8 text-base"
+              >
+                {isLoadingStep ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Consultando regulaciones municipales...</>
+                ) : (
+                  <>Continuar → Generar checklist</>
+                )}
               </Button>
             </CardFooter>
           </Card>
@@ -346,25 +658,44 @@ export default function NuevoPermiso() {
 
         {activeStep === 2 && (
           <div className="space-y-6">
-            <div className="bg-[#2563EB]/5 border border-[#2563EB]/20 rounded-xl p-4 flex items-start gap-3">
-              <Sparkles className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-[#1B2B4B]">
-                  La IA armó tu checklist de <span className="text-[#2563EB]">{totalDocs} documentos</span> para <span className="font-semibold">{selectedConfig.label}</span>
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">Subí cada documento y la IA lo analizará automáticamente. Municipalidad de {municipioLabel} — SATI 2025</p>
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2563EB]/10 shrink-0">
+                    <Sparkles className="w-5 h-5 text-[#2563EB]" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[#1B2B4B]">
+                      La IA generó tu checklist para <span className="text-[#2563EB]">{selectedConfig.label}</span>
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">{municipioLabel || "Municipio"} — Regulaciones SATI 2025</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                    <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span className="text-slate-600">~{estimatedDays} días hábiles</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                    <DollarSign className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span className="text-slate-600">~Gs. {estimatedCost}</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                    <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span className="text-slate-600">{totalDocs} documentos</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-lg px-4 py-3">
+            <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-lg px-4 py-3 shadow-sm">
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-medium text-slate-500">Progreso del expediente</span>
+                  <span className="text-xs font-medium text-slate-500">Progreso del expediente: {analyzedCount} de {totalDocs} documentos analizados</span>
                   <span className={cn("text-sm font-bold", docProgress === 100 ? "text-emerald-600" : "text-[#2563EB]")}>{docProgress}%</span>
                 </div>
                 <Progress value={docProgress} className="h-2" />
               </div>
-              <span className="text-xs text-slate-500 ml-2 whitespace-nowrap">{uploadedCount} de {totalDocs}</span>
             </div>
 
             <Card className="border-[#E5E7EB] shadow-sm overflow-hidden">
@@ -372,98 +703,118 @@ export default function NuevoPermiso() {
                 <CardTitle className="text-sm font-semibold text-[#1B2B4B] flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#2563EB]" />
                   Documentos requeridos
-                  <span className="text-xs font-normal text-slate-400 ml-1">({allDocs.length} documentos)</span>
+                  <span className="text-xs font-normal text-slate-400 ml-1">({selectedConfig.baseDocs.length} documentos)</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-0 divide-y divide-slate-50">
-                {allDocs.map((doc, i) => {
-                  const isUploaded = uploadedDocs.has(`base-${i}`);
+              <CardContent className="p-0 divide-y divide-slate-100">
+                {selectedConfig.baseDocs.map((doc, i) => {
+                  const key = `doc-${i}`;
+                  const state = docStates[key] || { status: "pending" as DocStatus };
+                  const isApproved = state.status === "approved";
                   return (
-                    <div key={i} className={cn("flex items-start gap-4 px-5 py-4 transition-colors", isUploaded && "bg-emerald-50/30")}>
-                      <button
-                        onClick={() => toggleBaseDoc(i)}
-                        className={cn(
+                    <div key={i} className={cn("px-5 py-4 transition-colors", isApproved && "bg-emerald-50/30")}>
+                      <div className="flex items-start gap-4">
+                        <div className={cn(
                           "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
-                          isUploaded ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 hover:border-[#2563EB]",
-                        )}
-                      >
-                        {isUploaded && <CheckCircle2 className="w-3 h-3" />}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className={cn("text-sm font-medium", isUploaded ? "text-emerald-700 line-through decoration-emerald-300" : "text-[#1B2B4B]")}>{doc.name}</span>
-                          <AiBadgeLabel type={doc.ai} />
+                          isApproved ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-200 bg-slate-50",
+                        )}>
+                          {isApproved && <CheckCircle2 className="w-3 h-3" />}
                         </div>
-                        <p className="text-xs text-slate-500 leading-relaxed">{doc.detail}</p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                            <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : "text-[#1B2B4B]")}>{doc.name}</span>
+                            <AiBadgeLabel type={doc.ai} />
+                          </div>
+                          <p className="text-xs text-slate-500 leading-relaxed mb-1">{doc.detail}</p>
+                          <StatusLabel status={state.status} message={state.message} />
+                          {(state.status === "approved" || state.status === "warning" || state.status === "error") && (
+                            <AnalysisResult {...state} />
+                          )}
+                        </div>
+                        {state.status === "pending" && (
+                          <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => simulateUpload(key, i)}>
+                            <UploadCloud className="w-3.5 h-3.5" /> Subir archivo
+                          </Button>
+                        )}
+                        {(state.status === "uploading" || state.status === "analyzing") && (
+                          <div className="shrink-0 w-20">
+                            <Progress value={state.status === "uploading" ? 40 : 80} className="h-1.5" />
+                          </div>
+                        )}
                       </div>
-                      {!isUploaded && (
-                        <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => toggleBaseDoc(i)}>
-                          <UploadCloud className="w-3.5 h-3.5" /> Subir
-                        </Button>
-                      )}
                     </div>
                   );
                 })}
               </CardContent>
             </Card>
 
-            {selectedConfig.conditionalDocs && selectedConfig.conditionalDocs.length > 0 && (
-              <Card className={cn("shadow-sm overflow-hidden transition-all", showConditional ? "border-amber-300 bg-amber-50/20" : "border-[#E5E7EB]")}>
-                <CardContent className="p-0">
-                  <button
-                    onClick={() => setShowConditional(!showConditional)}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-5 h-5 rounded border-2 flex items-center justify-center transition-all", showConditional ? "bg-amber-500 border-amber-500 text-white" : "border-slate-300")}>
-                        {showConditional && <CheckCircle2 className="w-3 h-3" />}
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-[#1B2B4B]">{selectedConfig.conditionQuestion}</span>
-                        <p className="text-xs text-slate-500 mt-0.5">Si aplica, se agregan {selectedConfig.conditionalDocs.length} documentos adicionales</p>
-                      </div>
-                    </div>
-                    <ChevronRight className={cn("w-4 h-4 text-slate-400 transition-transform", showConditional && "rotate-90")} />
-                  </button>
-
-                  {showConditional && (
-                    <div className="border-t border-amber-200 divide-y divide-amber-100">
-                      <div className="px-5 py-2 bg-amber-50 border-b border-amber-100">
-                        <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">{selectedConfig.conditionalLabel}</span>
-                      </div>
-                      {conditionalDocs.map((doc, i) => {
-                        const isUploaded = uploadedConditional.has(i);
-                        return (
-                          <div key={i} className={cn("flex items-start gap-4 px-5 py-4 transition-colors", isUploaded && "bg-emerald-50/30")}>
-                            <button
-                              onClick={() => toggleCondDoc(i)}
-                              className={cn(
-                                "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
-                                isUploaded ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 hover:border-[#2563EB]",
-                              )}
-                            >
-                              {isUploaded && <CheckCircle2 className="w-3 h-3" />}
-                            </button>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-0.5">
-                                <span className={cn("text-sm font-medium", isUploaded ? "text-emerald-700 line-through decoration-emerald-300" : "text-[#1B2B4B]")}>{doc.name}</span>
-                                <AiBadgeLabel type={doc.ai} />
-                              </div>
-                              <p className="text-xs text-slate-500 leading-relaxed">{doc.detail}</p>
+            {additionalDocs.length > 0 && (
+              <Card className="border-amber-300 bg-amber-50/20 shadow-sm overflow-hidden">
+                <CardHeader className="bg-amber-50 border-b border-amber-200 py-3 px-5">
+                  <CardTitle className="text-sm font-semibold text-amber-800 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-amber-600" />
+                    Documentos adicionales detectados
+                    <span className="text-xs font-normal text-amber-600 ml-1">({additionalDocs.length} documentos)</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 divide-y divide-amber-100">
+                  {additionalDocs.map((doc, i) => {
+                    const globalIndex = selectedConfig.baseDocs.length + i;
+                    const key = `doc-${globalIndex}`;
+                    const state = docStates[key] || { status: "pending" as DocStatus };
+                    const isApproved = state.status === "approved";
+                    return (
+                      <div key={i} className={cn("px-5 py-4 transition-colors", isApproved && "bg-emerald-50/30")}>
+                        <div className="flex items-start gap-4">
+                          <div className={cn(
+                            "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
+                            isApproved ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-200 bg-slate-50",
+                          )}>
+                            {isApproved && <CheckCircle2 className="w-3 h-3" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                              <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : "text-[#1B2B4B]")}>{doc.name}</span>
+                              <AiBadgeLabel type={doc.ai} />
                             </div>
-                            {!isUploaded && (
-                              <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => toggleCondDoc(i)}>
-                                <UploadCloud className="w-3.5 h-3.5" /> Subir
-                              </Button>
+                            <p className="text-xs text-slate-500 leading-relaxed mb-1">{doc.detail}</p>
+                            <StatusLabel status={state.status} message={state.message} />
+                            {(state.status === "approved" || state.status === "warning" || state.status === "error") && (
+                              <AnalysisResult {...state} />
                             )}
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                          {state.status === "pending" && (
+                            <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => simulateUpload(key, globalIndex)}>
+                              <UploadCloud className="w-3.5 h-3.5" /> Subir archivo
+                            </Button>
+                          )}
+                          {(state.status === "uploading" || state.status === "analyzing") && (
+                            <div className="shrink-0 w-20">
+                              <Progress value={state.status === "uploading" ? 40 : 80} className="h-1.5" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </CardContent>
               </Card>
             )}
+
+            <div className="flex items-center justify-center">
+              <Button
+                onClick={simulateAnalyzeAll}
+                disabled={uploadedCount === 0 || isAnalyzingAll}
+                variant="outline"
+                className="gap-2 border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5"
+              >
+                {isAnalyzingAll ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" />Analizando documentos... Cruzando datos entre documentos...</>
+                ) : (
+                  <><BrainCircuit className="w-4 h-4" />Analizar proyecto completo</>
+                )}
+              </Button>
+            </div>
 
             <Card className="border-[#2563EB]/30 bg-[#2563EB]/5 shadow-sm">
               <CardContent className="p-4">
@@ -506,19 +857,29 @@ export default function NuevoPermiso() {
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Proyecto</span>
-                        <span className="font-medium text-[#1B2B4B]">{nombre}</span>
+                        <span className="font-medium text-[#1B2B4B]">{nombre || "—"}</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
-                        <span className="text-slate-500">Tipo</span>
-                        <span className="font-medium text-[#1B2B4B]">{selectedConfig.label}</span>
+                        <span className="text-slate-500">Tipo de permiso</span>
+                        <span className="font-medium text-[#1B2B4B]">{selectedConfig.emoji} {selectedConfig.label}</span>
                       </div>
+                      <div className="flex justify-between py-1.5 border-b border-slate-50">
+                        <span className="text-slate-500">Tipo de obra</span>
+                        <span className="font-medium text-[#1B2B4B]">{tiposObra.find(t => t.id === tipoObra)?.label || "—"}</span>
+                      </div>
+                      {tipoPermiso === "comercial" && rubro && (
+                        <div className="flex justify-between py-1.5 border-b border-slate-50">
+                          <span className="text-slate-500">Rubro</span>
+                          <span className="font-medium text-[#1B2B4B]">{rubro}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Municipio</span>
-                        <span className="font-medium text-[#1B2B4B] flex items-center gap-1"><MapPin className="w-3 h-3" />{municipioLabel}</span>
+                        <span className="font-medium text-[#1B2B4B] flex items-center gap-1"><MapPin className="w-3 h-3" />{municipioLabel || "—"}</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Dirección</span>
-                        <span className="font-medium text-[#1B2B4B]">{direccion}</span>
+                        <span className="font-medium text-[#1B2B4B]">{direccion || "—"}</span>
                       </div>
                       {segundaCalle && (
                         <div className="flex justify-between py-1.5 border-b border-slate-50">
@@ -532,46 +893,52 @@ export default function NuevoPermiso() {
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Superficie</span>
-                        <span className="font-medium text-[#1B2B4B]">{superficie} m²</span>
+                        <span className="font-medium text-[#1B2B4B]">{superficie || "—"} m²</span>
                       </div>
-                      <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">Pisos</span>
-                        <span className="font-medium text-[#1B2B4B]">{pisos}</span>
-                      </div>
+                      {showPisos && (
+                        <div className="flex justify-between py-1.5">
+                          <span className="text-slate-500">Pisos</span>
+                          <span className="font-medium text-[#1B2B4B]">{pisos}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   <div className="space-y-4">
                     <h3 className="text-sm font-semibold text-[#1B2B4B] flex items-center gap-2">
                       <FileText className="w-4 h-4 text-[#2563EB]" />
-                      Documentos
+                      Estado del expediente
                     </h3>
                     <div className="flex items-center gap-3 bg-slate-50 rounded-lg px-4 py-3 mb-3">
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-slate-500">Completitud</span>
-                          <span className={cn("text-sm font-bold", docProgress === 100 ? "text-emerald-600" : docProgress >= 50 ? "text-[#2563EB]" : "text-amber-600")}>{docProgress}%</span>
+                          <span className="text-xs font-medium text-slate-500">Aprobados</span>
+                          <span className={cn("text-sm font-bold", docProgress === 100 ? "text-emerald-600" : docProgress >= 50 ? "text-[#2563EB]" : "text-amber-600")}>{approvedCount}/{totalDocs}</span>
                         </div>
                         <Progress value={docProgress} className="h-2" />
                       </div>
-                      <span className="text-xs text-slate-500">{uploadedCount}/{totalDocs}</span>
                     </div>
                     <div className="space-y-1.5 max-h-[240px] overflow-y-auto">
                       {allDocs.map((doc, i) => {
-                        const isUploaded = uploadedDocs.has(`base-${i}`);
+                        const state = docStates[`doc-${i}`];
+                        const status = state?.status || "pending";
                         return (
                           <div key={i} className="flex items-center gap-2 text-xs py-1">
-                            {isUploaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                            <span className={cn(isUploaded ? "text-slate-600" : "text-amber-700")}>{doc.name}</span>
-                          </div>
-                        );
-                      })}
-                      {showConditional && conditionalDocs.map((doc, i) => {
-                        const isUploaded = uploadedConditional.has(i);
-                        return (
-                          <div key={`c-${i}`} className="flex items-center gap-2 text-xs py-1">
-                            {isUploaded ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> : <ShieldAlert className="w-3.5 h-3.5 text-red-500 shrink-0" />}
-                            <span className={cn(isUploaded ? "text-slate-600" : "text-red-700")}>{doc.name}</span>
+                            {status === "approved" && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                            {status === "warning" && <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                            {status === "error" && <XCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />}
+                            {(status === "pending" || status === "uploading" || status === "analyzing") && (
+                              <div className="w-3.5 h-3.5 rounded-full border border-amber-400 shrink-0" />
+                            )}
+                            <span className={cn(
+                              status === "approved" ? "text-slate-600" :
+                              status === "error" ? "text-red-700" :
+                              status === "warning" ? "text-amber-700" :
+                              "text-amber-600"
+                            )}>{doc.name}</span>
+                            {doc.ai === "critical" && status !== "approved" && (
+                              <span className="text-[10px] text-red-500 font-medium ml-auto">🔴 Crítico</span>
+                            )}
                           </div>
                         );
                       })}
@@ -583,25 +950,61 @@ export default function NuevoPermiso() {
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
                     <Clock className="w-4 h-4 text-[#2563EB] mx-auto mb-1" />
                     <p className="text-xs text-slate-500">Tiempo estimado</p>
-                    <p className="text-sm font-bold text-[#1B2B4B]">~5 días hábiles</p>
+                    <p className="text-sm font-bold text-[#1B2B4B]">~{estimatedDays} días hábiles</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
                     <DollarSign className="w-4 h-4 text-[#2563EB] mx-auto mb-1" />
                     <p className="text-xs text-slate-500">Tasa estimada</p>
-                    <p className="text-sm font-bold text-[#1B2B4B]">Gs. 850.000</p>
+                    <p className="text-sm font-bold text-[#1B2B4B]">Gs. {estimatedCost}</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center col-span-2 md:col-span-1">
                     <BrainCircuit className="w-4 h-4 text-[#2563EB] mx-auto mb-1" />
                     <p className="text-xs text-slate-500">Prob. aprobación</p>
-                    <p className="text-sm font-bold text-emerald-600">{docProgress >= 80 ? "91%" : docProgress >= 50 ? "72%" : "45%"}</p>
+                    {allAnalyzed ? (
+                      <p className="text-sm font-bold text-emerald-600">91%</p>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 leading-tight mt-1">Completá el expediente para ver la probabilidad</p>
+                    )}
                   </div>
                 </div>
+
+                {criticalMissing.length > 0 && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 flex items-start gap-2">
+                    <ShieldAlert className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                    <p className="text-xs text-red-700">
+                      Falta {criticalMissing.length} documento{criticalMissing.length > 1 ? "s" : ""} crítico{criticalMissing.length > 1 ? "s" : ""} para enviar: {criticalMissing.map(c => c.doc.name).join(", ")}
+                    </p>
+                  </div>
+                )}
+
+                {criticalMissing.length === 0 && analyzedCount < totalDocs && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-700">
+                      Podés enviar pero te recomendamos completar todos los documentos primero ({totalDocs - analyzedCount} pendiente{totalDocs - analyzedCount > 1 ? "s" : ""})
+                    </p>
+                  </div>
+                )}
               </CardContent>
-              <CardFooter className="bg-slate-50 border-t border-[#E5E7EB] p-6 flex items-center justify-between">
-                <Button variant="ghost" onClick={goBack} className="text-slate-600 hover:text-[#1B2B4B]">
-                  <ArrowLeft className="w-4 h-4 mr-1" /> Volver a documentos
-                </Button>
-                <Button className="bg-[#2563EB] hover:bg-[#2563EB]/90 text-white font-medium px-6 gap-2">
+              <CardFooter className="bg-slate-50 border-t border-[#E5E7EB] p-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <Button variant="ghost" onClick={goBack} className="text-slate-600 hover:text-[#1B2B4B]">
+                    <ArrowLeft className="w-4 h-4 mr-1" /> Volver a documentos
+                  </Button>
+                  <Button variant="outline" className="text-slate-600 gap-2">
+                    <Download className="w-4 h-4" /> Exportar checklist PDF
+                  </Button>
+                </div>
+                <Button
+                  disabled={criticalMissing.length > 0}
+                  className={cn(
+                    "font-medium px-6 gap-2",
+                    criticalMissing.length > 0
+                      ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                      : "bg-[#2563EB] hover:bg-[#2563EB]/90 text-white"
+                  )}
+                  title={criticalMissing.length > 0 ? `Falta ${criticalMissing.length} documento(s) crítico(s) para enviar` : undefined}
+                >
                   <Send className="w-4 h-4" /> Enviar expediente
                 </Button>
               </CardFooter>

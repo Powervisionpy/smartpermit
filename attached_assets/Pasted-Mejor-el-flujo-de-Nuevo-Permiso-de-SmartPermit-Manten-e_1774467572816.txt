@@ -1,0 +1,193 @@
+Mejorá el flujo de "Nuevo Permiso" de SmartPermit. Mantené el diseño actual (navbar lateral, stepper de 3 pasos, estilo limpio con navy #1B2B4B y blue #2563EB) pero aplicá todas las mejoras detalladas abajo en cada paso.
+
+---
+
+PASO 1 — DATOS DEL PROYECTO (mejorar formulario + mapa)
+
+CAMPO: Nombre del proyecto
+- Input text, placeholder: "Ej: Torre Residencial San Martín"
+- Obligatorio
+
+CAMPO: Municipio
+- Dropdown con: Asunción, Luque, San Lorenzo, Fernando de la Mora
+- Al seleccionar, mostrar debajo un small text en gris: "Base de regulaciones actualizada — SATI 2025"
+- Obligatorio
+
+CAMPO: Tipo de permiso
+- Dropdown con íconos:
+  🏠 Vivienda familiar nueva
+  🏢 Edificio / Proyecto mayor
+  🏪 Habilitación comercial
+  🔨 Ampliación o refacción
+  🏗️ Demolición
+- Al seleccionar "Habilitación comercial" mostrar un campo adicional que aparece con animación suave:
+  CAMPO: Rubro del negocio
+  - Dropdown: Restaurante/Gastronomía, Farmacia, Gimnasio/Fitness, Oficina profesional, Comercio minorista, Depósito/Logística, Educación/Instituto, Salud/Consultorio, Otro
+  - Este campo es importante porque cambia los requisitos de PCI y uso de suelo
+
+CAMPO: Superficie total (m²)
+- Input numérico
+- Al perder foco: mostrar debajo automáticamente un chip de contexto:
+  - Si < 300m²: chip gris "Sin requisitos especiales de PCI"
+  - Si >= 300m²: chip amarillo ⚠️ "Requiere planos PCI obligatorios (Ord. 468/14)"
+  - Si >= 1000m²: chip rojo 🔴 "Requiere estudio de impacto de tráfico (Ord. 146/00)"
+
+CAMPO: Tipo de obra (nuevo campo que falta)
+- Radio buttons con íconos, no dropdown:
+  🆕 Obra nueva
+  📐 Ampliación de obra existente
+  🔧 Refacción / Reforma interior
+  📋 Solo habilitación (local ya construido)
+- Mostrar siempre, no esconder
+
+CAMPO: Dirección del proyecto
+- Input text CON AUTOCOMPLETE de Google Maps o Leaflet/OpenStreetMap
+- Al escribir, mostrar sugerencias de calles de Paraguay
+- Al seleccionar una sugerencia: el mapa se centra y pone el pin automáticamente
+- El usuario NO necesita hacer clic en el mapa — el pin se pone solo desde la dirección
+- Placeholder: "Ej: Av. Mariscal López 1520"
+
+CAMPO: Segunda calle / Intersección
+- Input text opcional
+- Placeholder: "Ej: esq. Calle Palma"
+
+CAMPO: Pisos / Niveles
+- Input numérico, default 1
+- Solo mostrar si tipo de permiso NO es "Habilitación comercial" ni "Demolición"
+
+MAPA:
+- Mostrar siempre debajo del formulario
+- Centrado en Asunción por default (lat: -25.2867, lng: -57.6470, zoom: 13)
+- El pin se mueve automáticamente cuando el usuario escribe la dirección
+- El usuario puede también hacer clic en el mapa para ajustar el pin manualmente
+- Mostrar debajo del mapa: coordenadas del pin en gris pequeño
+- Usar Leaflet.js con tiles de OpenStreetMap (gratuito, no requiere API key de Google)
+
+BOTÓN AL FINAL:
+- Texto: "Continuar → Generar checklist"
+- Color: navy #1B2B4B, texto blanco, full width, altura 48px
+- Al hacer clic: animación de loading con texto "Consultando regulaciones municipales..."
+- Duración del loading: 1.5 segundos simulados
+- Luego navegar al Paso 2
+
+---
+
+PASO 2 — DOCUMENTOS REQUERIDOS (rediseño completo)
+
+BANNER SUPERIOR (mejorar):
+Reemplazar el banner actual por este diseño de 2 columnas:
+
+Columna izquierda:
+- Ícono de SmartPermit IA
+- Texto: "La IA generó tu checklist para [Tipo de permiso]"
+- Subtexto gris: "[Municipio] — Regulaciones SATI 2025"
+
+Columna derecha (3 métricas en chips):
+- ⏱ Tiempo estimado: ~[X] días hábiles
+- 💰 Tasas municipales: ~Gs. [X]
+- 📋 [N] documentos requeridos
+
+BARRA DE PROGRESO:
+- Mostrar: "Progreso del expediente: X% — N de M documentos analizados"
+- La barra se llena en verde a medida que se suben y aprueban documentos
+- Nunca mostrar porcentaje de "probabilidad de aprobación" hasta que haya al menos 1 documento analizado
+
+LISTA DE DOCUMENTOS (rediseño por ítem):
+Cada documento tiene esta estructura:
+
+[Checkbox deshabilitado — solo la IA lo marca] [Nombre documento] [Badge: Auto/Manual/Crítico]
+[Descripción breve en gris — qué es y para qué sirve]
+[Estado actual: "Pendiente de subir" / "Analizando..." / "✓ Aprobado" / "⚠ Observación" / "✗ Error crítico"]
+[Botón "Subir archivo" a la derecha — solo visible si estado es Pendiente]
+
+IMPORTANTE sobre el checkbox:
+- El checkbox NO es clickeable por el usuario
+- Se marca solo automáticamente cuando la IA aprueba el documento
+- Esto evita que el usuario "haga trampa" marcando como listo algo que no analizó
+
+IMPORTANTE sobre el botón Subir:
+- Al subir un archivo, mostrar inmediatamente: barra de progreso de upload + texto "Analizando con IA..."
+- Duración del análisis simulado: 2-3 segundos
+- Después mostrar el resultado del análisis inline debajo del documento:
+  Si ok: fondo verde claro, texto "✓ Documento válido — [dato extraído, ej: Padrón 15.234-B verificado]"
+  Si advertencia: fondo amarillo claro, texto "⚠ [descripción del problema] — [cómo resolverlo]"
+  Si error: fondo rojo claro, texto "✗ [descripción del error crítico]"
+  
+SECCIÓN DE DOCUMENTOS ADICIONALES (nueva sección al final de la lista):
+- Título: "Documentos adicionales detectados"
+- Solo aparece si el análisis de los datos del proyecto activa requisitos extras
+- Ejemplo: si superficie >= 300m², aparece automáticamente "Planos de PCI" con badge Crítico
+- Ejemplo: si está en zona patrimonial, aparece "Certificado de bien cultural"
+- Cada uno tiene botón "Subir archivo" igual que los otros
+
+BOTÓN ANALIZAR:
+- Texto: "Analizar proyecto completo"
+- Solo habilitado cuando hay al menos 1 documento subido
+- Al hacer clic: analiza todos los documentos subidos en conjunto (validación cruzada)
+- Muestra loading: "Analizando documentos... Cruzando datos entre documentos..."
+
+LEYENDA INFERIOR (mantener pero mejorar):
+- Auto — la IA lee, extrae datos y valida automáticamente
+- Manual — el usuario confirma o completa un dato (1 click)  
+- Crítico — sin este documento el expediente se rechaza siempre
+
+---
+
+PASO 3 — REVISIÓN Y ENVÍO (mejorar lógica)
+
+SECCIÓN IZQUIERDA "Datos del proyecto":
+- Mantener igual pero agregar el campo "Tipo de obra" que falta
+- Si tipo de permiso es Habilitación comercial: mostrar también "Rubro: [valor seleccionado]"
+
+SECCIÓN DERECHA "Documentos":
+- Cambiar el título "Completitud" por "Estado del expediente"
+- La barra de progreso solo muestra % real (documentos aprobados / total requeridos)
+- NO mostrar "45% probabilidad de aprobación" si no hay documentos analizados
+- Mostrar probabilidad de aprobación SOLO cuando todos los documentos están subidos y analizados
+- Los íconos de advertencia: usar 3 colores según criticidad:
+  🔴 Crítico — bloquea el expediente
+  🟡 Pendiente — falta subir
+  ✅ Aprobado — sin problemas
+
+SECCIÓN DE MÉTRICAS (3 cards debajo de los datos):
+- Tiempo estimado: ~5 días hábiles (dato del RAG municipal)
+- Tasa estimada: Gs. [X] (calculada según tipo y superficie)
+- Prob. de aprobación: Solo mostrar si todos los documentos están analizados. Si no: mostrar "Completá el expediente para ver la probabilidad"
+
+BOTÓN "ENVIAR EXPEDIENTE":
+- Si hay documentos críticos sin subir: botón deshabilitado (gris) + tooltip "Falta 1 documento crítico para enviar"
+- Si todos los críticos están ok pero hay pendientes opcionales: botón habilitado + warning amarillo arriba "Podés enviar pero te recomendamos completar todos los documentos primero"
+- Si todo está ok: botón azul navy habilitado
+
+BOTÓN ADICIONAL:
+- Agregar botón secundario "Exportar checklist PDF" — descarga un PDF con el estado actual del expediente
+- Útil para que el arquitecto lleve impreso a la municipalidad
+
+---
+
+SIDEBAR IZQUIERDO (mejorar):
+- "Municipios frecuentes" está bien pero cada municipio debe mostrar el número de trámites activos (no totales)
+- Agregar debajo de los municipios una sección "Estado de la base regulatoria":
+  🟢 Asunción — actualizada hoy
+  🟢 Luque — actualizada hace 3 días  
+  🟡 San Lorenzo — actualizada hace 8 días
+
+---
+
+CONSIDERACIONES TÉCNICAS:
+- Usar Leaflet.js para el mapa (ya disponible via CDN en cdnjs.cloudflare.com)
+- El autocomplete de direcciones puede ser con Nominatim (OpenStreetMap, gratuito) o simplemente un campo de texto libre que al perder foco intenta geocodificar
+- Las animaciones de análisis de documentos son simuladas en el frontend (setTimeout) — el backend real viene después
+- Todos los estados del documento (Pendiente/Analizando/Aprobado/Error) deben ser manejados con React state
+- El progreso de la barra se actualiza reactivamente cuando cambia el estado de cualquier documento
+- Mantener el diseño responsive — funcionar bien en tablet (768px) aunque no sea prioridad mobile aún
+
+---
+
+LO QUE NO CAMBIAR:
+- El nombre SmartPermit y el logo
+- La paleta de colores (navy + blue)
+- La estructura del sidebar con Dashboard, Nuevo Permiso, Mis Trámites
+- El stepper de 3 pasos en la parte superior
+- El perfil de usuario abajo a la izquierda (Arq. María González, Premium Plan)
+- La búsqueda arriba a la derecha
