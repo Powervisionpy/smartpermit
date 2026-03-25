@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   UploadCloud,
   CheckCircle2,
@@ -24,6 +24,7 @@ import {
   ClipboardList,
   Download,
   XCircle,
+  Info,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -213,6 +214,13 @@ const tiposObra = [
   { id: "habilitacion", label: "Solo habilitación (local ya construido)", emoji: "📋" },
 ];
 
+const usosInmueble = [
+  { id: "baldio", label: "Terreno baldío", emoji: "🏜️" },
+  { id: "mantener", label: "Construcción existente a mantener", emoji: "🏠" },
+  { id: "demoler_parcial", label: "Construcción existente a demoler parcialmente", emoji: "🔨" },
+  { id: "demoler_total", label: "Construcción existente a demoler totalmente", emoji: "🏗️" },
+];
+
 const addressSuggestions = [
   { address: "Av. Mariscal López 1520", lat: -25.2867, lng: -57.6470 },
   { address: "Av. Mariscal López 2200", lat: -25.2900, lng: -57.6400 },
@@ -295,6 +303,11 @@ export default function NuevoPermiso() {
   const [mapPosition, setMapPosition] = useState<[number, number]>([-25.2867, -57.6470]);
   const [rubro, setRubro] = useState("");
   const [tipoObra, setTipoObra] = useState("nueva");
+  const [usoInmueble, setUsoInmueble] = useState("baldio");
+  const [padronCatastral, setPadronCatastral] = useState("");
+  const [showPadronTooltip, setShowPadronTooltip] = useState(false);
+  const [matriculaCAP, setMatriculaCAP] = useState("");
+  const [matriculaStatus, setMatriculaStatus] = useState<"idle" | "validating" | "vigente" | "vencida">("idle");
   const [superficieTouched, setSuperficieTouched] = useState(false);
   const [isLoadingStep, setIsLoadingStep] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -392,6 +405,29 @@ export default function NuevoPermiso() {
     if (val >= 300) return { color: "bg-amber-50 text-amber-700 border-amber-200", text: "⚠️ Requiere planos PCI obligatorios (Ord. 468/14)" };
     return { color: "bg-slate-50 text-slate-500 border-slate-200", text: "Sin requisitos especiales de PCI" };
   }, [superficie, superficieTouched]);
+
+  const matriculaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (matriculaTimerRef.current) clearTimeout(matriculaTimerRef.current);
+    };
+  }, []);
+
+  const handleMatriculaChange = useCallback((value: string) => {
+    setMatriculaCAP(value);
+    if (matriculaTimerRef.current) clearTimeout(matriculaTimerRef.current);
+    if (value.length >= 5) {
+      setMatriculaStatus("validating");
+      const captured = value;
+      matriculaTimerRef.current = setTimeout(() => {
+        const isValid = !captured.includes("999");
+        setMatriculaStatus(isValid ? "vigente" : "vencida");
+      }, 1200);
+    } else {
+      setMatriculaStatus("idle");
+    }
+  }, []);
 
   const simulateUpload = useCallback((docKey: string, docIndex: number) => {
     setDocStates(prev => ({ ...prev, [docKey]: { status: "uploading" } }));
@@ -530,6 +566,36 @@ export default function NuevoPermiso() {
                     </div>
                   )}
                 </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5">
+                    <Label htmlFor="padron" className="text-sm font-medium text-slate-700">Número de padrón catastral</Label>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onMouseEnter={() => setShowPadronTooltip(true)}
+                        onMouseLeave={() => setShowPadronTooltip(false)}
+                        onClick={() => setShowPadronTooltip(!showPadronTooltip)}
+                        className="text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                      {showPadronTooltip && (
+                        <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-[#1B2B4B] text-white text-[11px] rounded-lg shadow-lg whitespace-nowrap">
+                          Lo encontrás en la escritura del inmueble
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-[#1B2B4B]" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <Input
+                    id="padron"
+                    value={padronCatastral}
+                    onChange={(e) => setPadronCatastral(e.target.value)}
+                    placeholder="Ej: 14-0502-04"
+                    className="border-[#E5E7EB] focus-visible:ring-[#2563EB]"
+                  />
+                </div>
               </div>
 
               {tipoPermiso === "comercial" && (
@@ -565,6 +631,27 @@ export default function NuevoPermiso() {
                     >
                       <span className="text-xl">{to.emoji}</span>
                       <span className="text-xs font-medium leading-tight">{to.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label className="text-sm font-medium text-slate-700">Uso actual del inmueble</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {usosInmueble.map((uso) => (
+                    <button
+                      key={uso.id}
+                      onClick={() => setUsoInmueble(uso.id)}
+                      className={cn(
+                        "flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all",
+                        usoInmueble === uso.id
+                          ? "border-[#2563EB] bg-[#2563EB]/5 text-[#1B2B4B]"
+                          : "border-[#E5E7EB] bg-white text-slate-500 hover:border-slate-300"
+                      )}
+                    >
+                      <span className="text-xl">{uso.emoji}</span>
+                      <span className="text-xs font-medium leading-tight">{uso.label}</span>
                     </button>
                   ))}
                 </div>
@@ -611,6 +698,38 @@ export default function NuevoPermiso() {
                     <Input id="pisos" type="number" value={pisos} onChange={(e) => setPisos(e.target.value)} className="border-[#E5E7EB] focus-visible:ring-[#2563EB]" />
                   </div>
                 )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="matriculaCAP" className="text-sm font-medium text-slate-700">Matrícula CAP del arquitecto responsable</Label>
+                <div className="flex items-center gap-3">
+                  <Input
+                    id="matriculaCAP"
+                    value={matriculaCAP}
+                    onChange={(e) => handleMatriculaChange(e.target.value)}
+                    placeholder="Ej: CAP-12345"
+                    className="border-[#E5E7EB] focus-visible:ring-[#2563EB] max-w-xs"
+                  />
+                  {matriculaStatus === "validating" && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-blue-500">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Validando...
+                    </span>
+                  )}
+                  {matriculaStatus === "vigente" && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-3 py-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Matrícula vigente
+                    </span>
+                  )}
+                  {matriculaStatus === "vencida" && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 rounded-full px-3 py-1">
+                      <XCircle className="w-3.5 h-3.5" />
+                      Matrícula vencida
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-400">Opcional — si lo completás ahora validamos la vigencia automáticamente</p>
               </div>
 
               <div className="space-y-2">
@@ -895,6 +1014,26 @@ export default function NuevoPermiso() {
                         <span className="text-slate-500">Superficie</span>
                         <span className="font-medium text-[#1B2B4B]">{superficie || "—"} m²</span>
                       </div>
+                      {padronCatastral && (
+                        <div className="flex justify-between py-1.5 border-b border-slate-50">
+                          <span className="text-slate-500">Padrón catastral</span>
+                          <span className="font-medium text-[#1B2B4B]">{padronCatastral}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between py-1.5 border-b border-slate-50">
+                        <span className="text-slate-500">Uso del inmueble</span>
+                        <span className="font-medium text-[#1B2B4B]">{usosInmueble.find(u => u.id === usoInmueble)?.label || "—"}</span>
+                      </div>
+                      {matriculaCAP && (
+                        <div className="flex justify-between py-1.5 border-b border-slate-50">
+                          <span className="text-slate-500">Matrícula CAP</span>
+                          <span className="font-medium text-[#1B2B4B] flex items-center gap-1.5">
+                            {matriculaCAP}
+                            {matriculaStatus === "vigente" && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                            {matriculaStatus === "vencida" && <XCircle className="w-3 h-3 text-red-500" />}
+                          </span>
+                        </div>
+                      )}
                       {showPisos && (
                         <div className="flex justify-between py-1.5">
                           <span className="text-slate-500">Pisos</span>
