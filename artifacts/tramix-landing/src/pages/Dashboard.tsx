@@ -94,7 +94,7 @@ export default function Dashboard() {
               </div>
             </CardContent>
           </Card>
-          <StatCard title="Horas ahorradas" value="35 hs" icon={<Clock className="h-5 w-5 text-[#1B2B4B]" />} trend="Gracias a IA de Tramix" />
+          <StatCard title="Horas ahorradas" value="35 hs" icon={<Clock className="h-5 w-5 text-[#1B2B4B]" />} trend="Gracias a IA de Smartpermit" />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -94,16 +94,16 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/tramix-landing` (`@workspace/tramix-landing`)
 
-Tramix platform — landing page + app screens for AI-powered construction permit management targeting LATAM (Paraguay, Mexico, Colombia).
+**Smartpermit** platform — landing page + app screens for AI-powered construction permit management targeting LATAM (Paraguay, Mexico, Colombia). Brand name: **Smartpermit** (renamed from Tramix).
 
-- **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React + Wouter (routing)
+- **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React + Wouter (routing) + Leaflet/react-leaflet (maps)
 - **Type**: Static frontend only — no backend, no database
 - **Design**: Deep navy (#1B2B4B) + electric blue (#2563EB) accent, Inter font, clean minimal style
 - **All copy in Spanish**
 - **Routes**:
-  - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, How It Works, Pricing, FAQ, CTA, Footer
+  - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, "¿Por qué Smartpermit?" section, How It Works, Pricing, FAQ, CTA, Footer
   - `/dashboard` — Dashboard (`src/pages/Dashboard.tsx`): Stats, active permits table, alerts, quick actions
-  - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 3-step wizard (Datos del proyecto → Documentos requeridos → Revisión y envío). Step 2 dynamically generates document checklist based on project type with AI analysis badges and conditional requirements.
+  - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 3-step wizard (Datos del proyecto → Documentos requeridos → Revisión y envío). Step 1 includes intersection field + interactive Leaflet map. Step 2 dynamically generates document checklist based on project type with AI analysis badges and conditional requirements.
   - `/seguimiento` — Permit tracking (`src/pages/Seguimiento.tsx`): Timeline view with status tracking
 - **Sidebar nav**: Dashboard, Nuevo Permiso, Mis Trámites (3 items)
 - **Shared layout**: `src/components/AppLayout.tsx` — sidebar navigation + top bar used by all app screens

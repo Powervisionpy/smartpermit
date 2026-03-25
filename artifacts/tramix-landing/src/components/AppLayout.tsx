@@ -80,7 +80,7 @@ export default function AppLayout({
               <Building className="h-5 w-5 text-white" />
             </div>
             <span className="text-xl font-bold tracking-tight text-[#1B2B4B]">
-              Tramix
+              Smartpermit
             </span>
           </Link>
         </div>

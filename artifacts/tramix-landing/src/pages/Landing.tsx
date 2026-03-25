@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Check, Clock, XCircle, Map, Menu, X, ArrowRight } from "lucide-react";
+import { Check, Clock, XCircle, Map, Menu, X, ArrowRight, Zap, TrendingUp, DollarSign, Cog, BrainCircuit } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,7 @@ export default function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    document.title = "Tramix";
+    document.title = "Smartpermit";
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -53,10 +53,11 @@ export default function Landing() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo("hero")}>
-            <span className="font-bold text-xl tracking-tight text-[#1B2B4B]">Tramix</span>
+            <span className="font-bold text-xl tracking-tight text-[#1B2B4B]">Smartpermit</span>
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
+            <button onClick={() => scrollTo("por-que")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Por qué Smartpermit</button>
             <button onClick={() => scrollTo("como-funciona")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Cómo funciona</button>
             <button onClick={() => scrollTo("precios")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Precios</button>
             <button onClick={() => scrollTo("faq")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">FAQ</button>
@@ -250,7 +251,60 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="precios" className="py-24 bg-white">
+      <section id="por-que" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FadeIn className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">¿Por Qué Smartpermit?</span>
+            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight mb-6">
+              Flujos de trabajo más rápidos, mejores resultados.
+            </h2>
+            <p className="text-lg text-[#6B7280]">
+              Potencie sus operaciones con agentes de IA que automatizan lo tedioso y liberan su equipo para lo que realmente importa.
+            </p>
+          </FadeIn>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              {
+                icon: <Zap className="w-7 h-7" />,
+                title: "Acelerar los plazos del proyecto",
+                desc: "Reduzca semanas de gestión burocrática a minutos. Nuestros agentes de IA procesan requisitos, completan formularios y verifican documentación al instante.",
+                gradient: "from-blue-500 to-blue-600",
+              },
+              {
+                icon: <TrendingUp className="w-7 h-7" />,
+                title: "Incrementar los ingresos y la rentabilidad",
+                desc: "Gestione más permisos simultáneamente sin aumentar personal. Cada hora ahorrada en burocracia es una hora invertida en nuevos proyectos.",
+                gradient: "from-emerald-500 to-emerald-600",
+              },
+              {
+                icon: <DollarSign className="w-7 h-7" />,
+                title: "Menores gastos generales operativos",
+                desc: "Elimine la duplicación de esfuerzos, los rechazos costosos y el seguimiento manual. Reduzca sus costos operativos hasta en un 60%.",
+                gradient: "from-amber-500 to-orange-500",
+              },
+              {
+                icon: <BrainCircuit className="w-7 h-7" />,
+                title: "Potencie sus operaciones con agentes de IA",
+                desc: "Agentes inteligentes que aprenden de cada trámite, anticipan problemas y optimizan el flujo de trabajo de su equipo de forma continua.",
+                gradient: "from-violet-500 to-purple-600",
+              },
+            ].map((item, i) => (
+              <FadeIn key={i} delay={i * 0.1}>
+                <Card className="p-6 h-full rounded-xl border border-[#E5E7EB] bg-white shadow-none hover:shadow-md transition-shadow group">
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${item.gradient} text-white mb-5 group-hover:scale-110 transition-transform`}>
+                    {item.icon}
+                  </div>
+                  <h3 className="text-lg font-bold text-[#1B2B4B] mb-3">{item.title}</h3>
+                  <p className="text-[#6B7280] leading-relaxed text-[15px]">{item.desc}</p>
+                </Card>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="precios" className="py-24 bg-[#F8F9FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeIn className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">Precios</span>
@@ -444,7 +498,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-4 items-center border-b border-white/10 pb-8 mb-8">
             <div className="flex flex-col items-center md:items-start">
-              <span className="font-bold text-lg text-white">Tramix</span>
+              <span className="font-bold text-lg text-white">Smartpermit</span>
               <p className="text-sm mt-1">Permisos municipales con IA</p>
             </div>
 
@@ -461,7 +515,7 @@ export default function Landing() {
           </div>
 
           <div className="text-center text-sm opacity-70">
-            © 2025 Tramix. Todos los derechos reservados.
+            © 2025 Smartpermit. Todos los derechos reservados.
           </div>
         </div>
       </footer>
