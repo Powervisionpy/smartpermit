@@ -1,13 +1,20 @@
+import { useState } from "react";
 import {
   PlusCircle,
   ChevronRight,
-  Upload,
-  Clock,
   CheckCircle2,
   AlertTriangle,
   FileText,
-  Activity,
   MapPin,
+  FolderOpen,
+  BarChart3,
+  Archive,
+  Clock,
+  ArrowRight,
+  CircleDot,
+  MessageSquare,
+  Package,
+  ClipboardList,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,15 +32,56 @@ import { cn } from "@/lib/utils";
 import AppLayout from "@/components/AppLayout";
 import { Link } from "wouter";
 
-const activePermits = [
+type ProjectStatus =
+  | "borrador"
+  | "en_preparacion"
+  | "listo"
+  | "presentado"
+  | "en_tramite"
+  | "observado"
+  | "aprobado"
+  | "rechazado";
+
+interface ProjectItem {
+  id: string;
+  project: string;
+  municipality: string;
+  type: string;
+  status: ProjectStatus;
+  progress: number;
+  date: string;
+}
+
+const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColor: string }> = {
+  borrador: { label: "Borrador", color: "text-slate-600", bgColor: "bg-slate-100 text-slate-600 border-slate-200" },
+  en_preparacion: { label: "En preparación", color: "text-[#2563EB]", bgColor: "bg-[#2563EB]/10 text-[#1D4ED8] border-[#2563EB]/20" },
+  listo: { label: "Listo para presentar", color: "text-emerald-600", bgColor: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  presentado: { label: "Presentado", color: "text-[#1B2B4B]", bgColor: "bg-[#1B2B4B]/10 text-[#1B2B4B] border-[#1B2B4B]/20" },
+  en_tramite: { label: "En trámite", color: "text-violet-600", bgColor: "bg-violet-50 text-violet-700 border-violet-200" },
+  observado: { label: "Observado", color: "text-orange-600", bgColor: "bg-orange-50 text-orange-700 border-orange-200" },
+  aprobado: { label: "Aprobado", color: "text-emerald-700", bgColor: "bg-emerald-100 text-emerald-800 border-emerald-300" },
+  rechazado: { label: "Rechazado", color: "text-red-600", bgColor: "bg-red-50 text-red-700 border-red-200" },
+};
+
+const actionLabels: Record<ProjectStatus, string> = {
+  borrador: "Completar checklist",
+  en_preparacion: "Ver documentos",
+  listo: "Descargar expediente",
+  presentado: "Actualizar estado",
+  en_tramite: "Ver seguimiento",
+  observado: "Ver observaciones",
+  aprobado: "Ver historial",
+  rechazado: "Ver detalle",
+};
+
+const activePermits: ProjectItem[] = [
   {
     id: "TRM-001",
     project: "Edificio Palma 340",
     municipality: "Asunción",
     type: "Construcción",
-    status: "En revisión",
-    statusColor: "warning" as const,
-    progress: 65,
+    status: "en_tramite",
+    progress: 100,
     date: "15 Mar 2025",
   },
   {
@@ -41,32 +89,107 @@ const activePermits = [
     project: "Local Comercial Luque",
     municipality: "Luque",
     type: "Habilitación",
-    status: "Checklist listo",
-    statusColor: "info" as const,
-    progress: 40,
+    status: "en_preparacion",
+    progress: 45,
     date: "18 Mar 2025",
-  },
-  {
-    id: "TRM-003",
-    project: "Casa Flia. Benítez",
-    municipality: "Fernando de la Mora",
-    type: "Ampliación",
-    status: "Aprobado",
-    statusColor: "success" as const,
-    progress: 100,
-    date: "10 Mar 2025",
   },
   {
     id: "TRM-004",
     project: "Depósito Industrial Norte",
     municipality: "San Lorenzo",
     type: "Construcción",
-    status: "Observado",
-    statusColor: "destructive" as const,
-    progress: 25,
+    status: "observado",
+    progress: 100,
     date: "05 Mar 2025",
   },
+  {
+    id: "TRM-005",
+    project: "Casa Rodríguez",
+    municipality: "Asunción",
+    type: "Ampliación",
+    status: "listo",
+    progress: 100,
+    date: "22 Mar 2025",
+  },
+  {
+    id: "TRM-006",
+    project: "Oficina Central Lambaré",
+    municipality: "Asunción",
+    type: "Habilitación",
+    status: "borrador",
+    progress: 0,
+    date: "24 Mar 2025",
+  },
 ];
+
+const actionItems = [
+  {
+    color: "bg-orange-500",
+    project: "Depósito Industrial Norte",
+    action: "Subí las observaciones de la municipalidad",
+    status: "observado" as ProjectStatus,
+  },
+  {
+    color: "bg-amber-400",
+    project: "Local Comercial Luque",
+    action: "El ESSAP vence en 5 días, renovalo antes de presentar",
+    status: "en_preparacion" as ProjectStatus,
+  },
+  {
+    color: "bg-[#2563EB]",
+    project: "Edificio Palma 340",
+    action: "¿Recibiste respuesta? Actualizá el estado",
+    status: "en_tramite" as ProjectStatus,
+  },
+];
+
+interface AlertItem {
+  type: "vencimiento" | "inactividad" | "sin_actualizar" | "slot" | "regulacion";
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  time: string;
+  borderColor: string;
+  bgColor: string;
+}
+
+const alerts: AlertItem[] = [
+  {
+    type: "vencimiento",
+    icon: <AlertTriangle className="h-4 w-4 text-amber-500" />,
+    title: "Vence pronto: ESSAP en Local Comercial Luque",
+    subtitle: "Vence el 30 Mar 2025 — renovalo antes de presentar",
+    time: "hace 2 horas",
+    borderColor: "border-amber-200",
+    bgColor: "bg-amber-50",
+  },
+  {
+    type: "regulacion",
+    icon: <ClipboardList className="h-4 w-4 text-[#2563EB]" />,
+    title: "Municipalidad de Luque actualizó formulario A-12",
+    subtitle: "Revisá tus proyectos activos en ese municipio",
+    time: "hace 1 día",
+    borderColor: "border-blue-200",
+    bgColor: "bg-blue-50",
+  },
+  {
+    type: "sin_actualizar",
+    icon: <Clock className="h-4 w-4 text-violet-500" />,
+    title: "Edificio Palma 340 lleva 35 días presentado",
+    subtitle: "¿Hubo novedades? Actualizá el estado",
+    time: "hace 3 días",
+    borderColor: "border-violet-200",
+    bgColor: "bg-violet-50",
+  },
+];
+
+const projectsActive = activePermits.filter(p =>
+  ["borrador", "en_preparacion", "listo", "presentado", "en_tramite", "observado"].includes(p.status)
+).length;
+const approvedThisMonth = 7;
+const totalPresented = 32;
+const approvalRate = Math.round((approvedThisMonth / totalPresented) * 100);
+const completedTotal = 24;
 
 export default function Dashboard() {
   return (
@@ -74,27 +197,42 @@ export default function Dashboard() {
       <div className="flex-1 space-y-6 p-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#1B2B4B]">Buenos días, María</h1>
-          <p className="text-slate-500 mt-1">Tenés 3 trámites activos y 1 alerta pendiente</p>
+          <p className="text-slate-500 mt-1">Tenés {projectsActive} proyectos activos y {actionItems.length} acciones pendientes</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Trámites Activos" value="3" icon={<Activity className="h-5 w-5 text-[#2563EB]" />} trend="+1 este mes" />
-          <StatCard title="Aprobados este mes" value="7" icon={<CheckCircle2 className="h-5 w-5 text-[#10B981]" />} trend="↑ 12% vs mes anterior" />
+          <StatCard
+            title="Proyectos activos"
+            value={String(projectsActive)}
+            icon={<FolderOpen className="h-5 w-5 text-[#2563EB]" />}
+            trend="+1 este mes"
+          />
+          <StatCard
+            title="Aprobados este mes"
+            value={String(approvedThisMonth)}
+            icon={<CheckCircle2 className="h-5 w-5 text-[#10B981]" />}
+            trend="↑ 12% vs mes anterior"
+          />
           <Card className="border-[#E5E7EB] shadow-sm rounded-xl">
             <CardContent className="p-5 flex flex-col justify-between h-full">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-medium text-slate-500">Tasa de aprobación</span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#10B981]/10">
-                  <FileText className="h-5 w-5 text-[#10B981]" />
+                  <BarChart3 className="h-5 w-5 text-[#10B981]" />
                 </div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-[#1B2B4B] mb-2">94%</div>
-                <Progress value={94} className="h-1.5 bg-slate-100" />
+                <div className="text-2xl font-bold text-[#1B2B4B] mb-2">{approvalRate}%</div>
+                <Progress value={approvalRate} className="h-1.5 bg-slate-100" />
               </div>
             </CardContent>
           </Card>
-          <StatCard title="Horas ahorradas" value="35 hs" icon={<Clock className="h-5 w-5 text-[#1B2B4B]" />} trend="Gracias a IA de Smartpermit" />
+          <StatCard
+            title="Proyectos completados"
+            value={String(completedTotal)}
+            icon={<Archive className="h-5 w-5 text-[#1B2B4B]" />}
+            trend="Total desde que empezaste"
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -106,9 +244,11 @@ export default function Dashboard() {
                     <CardTitle className="text-lg font-semibold text-[#1B2B4B]">Trámites en curso</CardTitle>
                     <CardDescription>Seguimiento en tiempo real de tus gestiones</CardDescription>
                   </div>
-                  <Button variant="outline" size="sm" className="h-8 text-[#2563EB] border-[#2563EB]/20 bg-[#2563EB]/5 hover:bg-[#2563EB]/10">
-                    Ver todos
-                  </Button>
+                  <Link href="/seguimiento">
+                    <Button variant="outline" size="sm" className="h-8 text-[#2563EB] border-[#2563EB]/20 bg-[#2563EB]/5 hover:bg-[#2563EB]/10">
+                      Ver todos
+                    </Button>
+                  </Link>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -124,40 +264,46 @@ export default function Dashboard() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {activePermits.map((permit) => (
-                      <TableRow key={permit.id} className="border-b-slate-100 hover:bg-slate-50/50">
-                        <TableCell className="py-4">
-                          <div className="font-medium text-[#1B2B4B]">{permit.project}</div>
-                          <div className="text-xs text-slate-500">{permit.id} • {permit.date}</div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                            {permit.municipality}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-sm text-slate-600">{permit.type}</TableCell>
-                        <TableCell>
-                          <StatusBadge status={permit.status} color={permit.statusColor} />
-                        </TableCell>
-                        <TableCell className="w-[140px]">
-                          <div className="flex items-center gap-2">
-                            <Progress
-                              value={permit.progress}
-                              className="h-1.5 flex-1 bg-slate-100"
-                            />
-                            <span className="text-xs font-medium text-slate-500 w-8">{permit.progress}%</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Link href="/seguimiento">
-                            <Button variant="ghost" size="sm" className="text-[#2563EB] hover:text-[#1d4ed8] hover:bg-blue-50 h-8 px-2 font-medium">
-                              Ver detalle <ChevronRight className="ml-1 h-3.5 w-3.5" />
-                            </Button>
-                          </Link>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {activePermits.map((permit) => {
+                      const config = statusConfig[permit.status];
+                      const action = actionLabels[permit.status];
+                      return (
+                        <TableRow key={permit.id} className="border-b-slate-100 hover:bg-slate-50/50">
+                          <TableCell className="py-4">
+                            <div className="font-medium text-[#1B2B4B]">{permit.project}</div>
+                            <div className="text-xs text-slate-500">{permit.id} · {permit.date}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 text-sm text-slate-600">
+                              <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                              {permit.municipality}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm text-slate-600">{permit.type}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={cn("font-medium text-xs", config.bgColor)}>
+                              {config.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="w-[140px]">
+                            <div className="flex items-center gap-2">
+                              <Progress
+                                value={permit.progress}
+                                className="h-1.5 flex-1 bg-slate-100"
+                              />
+                              <span className="text-xs font-medium text-slate-500 w-8">{permit.progress}%</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Link href={permit.status === "borrador" ? "/nuevo-permiso" : "/seguimiento"}>
+                              <Button variant="ghost" size="sm" className="text-[#2563EB] hover:text-[#1d4ed8] hover:bg-blue-50 h-8 px-2 font-medium text-xs">
+                                {action} <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                              </Button>
+                            </Link>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>
@@ -167,41 +313,60 @@ export default function Dashboard() {
           <div className="space-y-6">
             <Card className="border-[#E5E7EB] shadow-sm rounded-xl">
               <CardHeader className="pb-3 px-5 pt-5">
-                <CardTitle className="text-base font-semibold text-[#1B2B4B]">Acciones Rápidas</CardTitle>
+                <CardTitle className="text-base font-semibold text-[#1B2B4B]">Requieren acción</CardTitle>
               </CardHeader>
-              <CardContent className="px-5 pb-5 flex flex-col gap-3">
-                <Link href="/nuevo-permiso">
-                  <Button className="w-full justify-start bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-medium shadow-sm">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Nuevo trámite
-                  </Button>
-                </Link>
-                <Button variant="outline" className="w-full justify-start border-slate-200 text-[#1B2B4B] hover:bg-slate-50">
-                  <Upload className="mr-2 h-4 w-4" /> Subir documento
-                </Button>
+              <CardContent className="px-5 pb-5">
+                <div className="flex flex-col gap-3">
+                  {actionItems.map((item, i) => (
+                    <div key={i} className="rounded-lg border border-slate-200 p-3 flex flex-col gap-2 hover:bg-slate-50/50 transition-colors">
+                      <div className="flex items-start gap-2.5">
+                        <div className={cn("w-2.5 h-2.5 rounded-full mt-1 shrink-0", item.color)} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[#1B2B4B] leading-tight">{item.project}</p>
+                          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{item.action}</p>
+                        </div>
+                      </div>
+                      <Link href="/seguimiento">
+                        <Button variant="ghost" size="sm" className="h-7 text-xs text-[#2563EB] hover:bg-blue-50 w-full justify-start px-2">
+                          Ir al proyecto <ArrowRight className="w-3 h-3 ml-1" />
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+
+                  <Link href="/nuevo-permiso" className="mt-1">
+                    <Button variant="outline" className="w-full justify-start border-dashed border-slate-300 text-slate-500 hover:text-[#1B2B4B] hover:border-slate-400 h-9">
+                      <PlusCircle className="mr-2 h-4 w-4" /> Nuevo proyecto
+                    </Button>
+                  </Link>
+                </div>
               </CardContent>
             </Card>
 
             <Card className="border-[#E5E7EB] shadow-sm rounded-xl">
               <CardHeader className="pb-3 px-5 pt-5 flex flex-row items-center justify-between">
-                <CardTitle className="text-base font-semibold text-[#1B2B4B]">Alertas</CardTitle>
-                <Badge variant="secondary" className="bg-red-100 text-red-700 hover:bg-red-100 border-transparent px-1.5 font-bold">1</Badge>
+                <CardTitle className="text-base font-semibold text-[#1B2B4B]">Alertas recientes</CardTitle>
+                <Badge variant="secondary" className="bg-red-100 text-red-700 hover:bg-red-100 border-transparent px-1.5 font-bold text-xs">{alerts.length}</Badge>
               </CardHeader>
               <CardContent className="px-5 pb-5">
                 <div className="flex flex-col gap-3">
-                  <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/5 p-3 flex gap-3 items-start">
-                    <AlertTriangle className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-[#92400e]">Vence plazo: Edificio Palma 340</p>
-                      <p className="text-xs text-[#b45309] mt-1">Presentar plano sanitario antes del 28 Mar</p>
+                  {alerts.map((alert, i) => (
+                    <div key={i} className={cn("rounded-lg border p-3 flex flex-col gap-1.5", alert.borderColor, alert.bgColor)}>
+                      <div className="flex items-start gap-2.5">
+                        <div className="shrink-0 mt-0.5">{alert.icon}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[#1B2B4B] leading-tight">{alert.title}</p>
+                          <p className="text-xs text-slate-600 mt-0.5">{alert.subtitle}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between pl-6">
+                        <span className="text-[11px] text-slate-400">{alert.time}</span>
+                        <Button variant="ghost" size="sm" className="h-6 text-[10px] text-slate-500 hover:text-[#1B2B4B] px-2">
+                          Entendido
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="rounded-lg border border-[#2563EB]/20 bg-[#2563EB]/5 p-3 flex gap-3 items-start">
-                    <FileText className="h-5 w-5 text-[#2563EB] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-[#1e40af]">Nuevo requisito</p>
-                      <p className="text-xs text-[#3b82f6] mt-1">Municipalidad de Luque actualizó formulario A-12</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -226,19 +391,5 @@ function StatCard({ title, value, icon, trend }: { title: string; value: string;
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function StatusBadge({ status, color }: { status: string; color: "success" | "warning" | "destructive" | "info" }) {
-  const variants = {
-    success: "bg-[#10B981]/15 text-[#047857] hover:bg-[#10B981]/15 border-transparent",
-    warning: "bg-[#F59E0B]/15 text-[#B45309] hover:bg-[#F59E0B]/15 border-transparent",
-    destructive: "bg-[#EF4444]/15 text-[#B91C1C] hover:bg-[#EF4444]/15 border-transparent",
-    info: "bg-[#2563EB]/10 text-[#1D4ED8] hover:bg-[#2563EB]/10 border-transparent",
-  };
-  return (
-    <Badge variant="outline" className={cn("font-medium", variants[color])}>
-      {status}
-    </Badge>
   );
 }

@@ -102,9 +102,9 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 - **All copy in Spanish**
 - **Routes**:
   - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, "¿Por qué Smartpermit?" section, How It Works, Pricing, FAQ, CTA, Footer
-  - `/dashboard` — Dashboard (`src/pages/Dashboard.tsx`): Stats, active permits table, alerts, quick actions
+  - `/dashboard` — Dashboard (`src/pages/Dashboard.tsx`): 4 metric cards (Proyectos activos, Aprobados este mes, Tasa de aprobación with progress bar, Proyectos completados). Table with 8-state system (Borrador, En preparación, Listo para presentar, Presentado, En trámite, Observado, Aprobado, Rechazado) and contextual action buttons. "Requieren acción" panel with actionable project items. "Alertas recientes" panel with 5 alert types (vencimiento, inactividad, sin_actualizar, slot, regulación).
   - `/nuevo-permiso` — New Permit wizard (`src/pages/NuevoPermiso.tsx`): 3-step wizard (Datos del proyecto → Documentos requeridos → Revisión y envío). Step 1 has project type dropdown with emojis (5 types), tipo de obra radio buttons, conditional rubro field for commercial, superficie chips (PCI warnings), address autocomplete, conditional pisos visibility, Leaflet map. Step 2 has non-clickable AI checkboxes, simulated upload+analysis flow with inline results (approved/warning/error), additional docs section based on superficie, analyze-all button. Step 3 has conditional approval probability, export PDF button, submit gated on critical docs.
-  - `/seguimiento` — Permit tracking (`src/pages/Seguimiento.tsx`): Timeline view with status tracking
+  - `/seguimiento` — Mis Trámites (`src/pages/Seguimiento.tsx`): Two tabs (Activos/Historial). Activos shows active projects table with contextual actions. Historial shows approved/rejected projects with delete option. Detail view for each project: status-aware timeline, observations panel for "Observado" status with AI suggestions, approval confirmation modal with date/resolution fields, next actions panel with valid state transitions only.
 - **Sidebar nav**: Dashboard, Nuevo Permiso, Mis Trámites (3 items)
 - **Shared layout**: `src/components/AppLayout.tsx` — sidebar navigation + top bar used by all app screens
 - Served at root path `/`

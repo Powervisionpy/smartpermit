@@ -1,0 +1,232 @@
+Rediseñá el Dashboard de SmartPermit aplicando todos los cambios detallados abajo. Mantené el diseño actual (sidebar izquierdo, navbar, colores navy #1B2B4B y blue #2563EB, tipografía Inter) pero reemplazá la lógica y los componentes según estas especificaciones.
+
+---
+
+SECCIÓN 1 — MÉTRICAS SUPERIORES (4 cards)
+
+Reemplazar las 4 cards actuales por estas:
+
+Card 1 — Proyectos activos
+- Número grande: cantidad de proyectos en estados: En preparación + Listo para presentar + Presentado + En trámite + Observado
+- Subtexto: "+1 este mes"
+- Ícono: carpeta con punto azul
+
+Card 2 — Aprobados este mes
+- Número grande: proyectos marcados como Aprobado en los últimos 30 días
+- Subtexto: "↑ 12% vs mes anterior" (comparación automática)
+- Ícono: check verde
+
+Card 3 — Tasa de aprobación
+- Porcentaje: (aprobados / total presentados) × 100
+- Solo cuenta proyectos que llegaron al estado Presentado o posterior
+- Barra de progreso debajo del número
+- Ícono: gráfico
+
+Card 4 — REEMPLAZAR "Horas ahorradas" por "Proyectos completados"
+- Número grande: total de proyectos en estado Aprobado o Rechazado (historial)
+- Subtexto: "Total desde que empezaste"
+- Ícono: archivo
+- ELIMINAR la card de "Horas ahorradas" — no se puede calcular con precisión real
+- Si el equipo insiste en mostrar eficiencia, mostrar: "~[N × 5] hs estimadas" con tooltip "Estimación basada en promedio de 5 hs por proyecto según encuesta a arquitectos paraguayos"
+
+---
+
+SECCIÓN 2 — TABLA "TRÁMITES EN CURSO" (rediseño completo de estados)
+
+ESTADOS VÁLIDOS — solo estos 8, con sus colores y lógica:
+
+1. BORRADOR — gris
+   - Estado automático al crear el proyecto
+   - El arquitecto todavía no subió ningún documento
+   - Progreso: 0%
+
+2. EN PREPARACIÓN — azul
+   - El arquitecto está subiendo documentos y la IA está analizando
+   - Progreso: % de documentos críticos aprobados / total documentos críticos
+   - El arquitecto puede cambiar documentos y re-analizar libremente
+
+3. LISTO PARA PRESENTAR — verde claro
+   - Todos los documentos críticos están aprobados por la IA
+   - El expediente está armado y puede descargarse
+   - Progreso: 100%
+   - Este estado lo asigna automáticamente la plataforma cuando se cumplen las condiciones
+
+4. PRESENTADO — azul oscuro
+   - El arquitecto marcó manualmente que entregó el expediente en la municipalidad
+   - Campo opcional: número de expediente asignado por la municipalidad
+   - Fecha de presentación registrada automáticamente
+   - Progreso: 100% (ya está en manos de la municipalidad)
+
+5. EN TRÁMITE — violeta/gris
+   - El arquitecto confirmó que está esperando respuesta de la municipalidad
+   - Estado pasivo — no hay acción requerida del arquitecto
+   - Si pasan más de 30 días sin actualización: alerta automática "¿Hubo novedades? Actualizá el estado"
+
+6. OBSERVADO — naranja
+   - La municipalidad hizo observaciones y el arquitecto las cargó en la plataforma
+   - Permite que el arquitecto ingrese el texto de las observaciones recibidas
+   - La IA analiza las observaciones y sugiere qué documentos corregir
+   - El proyecto puede volver a "En preparación" para corregir y re-presentar
+
+7. APROBADO — verde oscuro
+   - El arquitecto marca manualmente que recibió la aprobación municipal
+   - Al marcar como Aprobado: el proyecto se mueve al historial Y libera 1 slot del plan mensual
+   - Mostrar mensaje de confirmación: "¡Proyecto aprobado! Se liberó 1 slot en tu plan."
+   - En el historial queda con fecha de aprobación y opción de eliminar definitivamente
+
+8. RECHAZADO — rojo
+   - La municipalidad rechazó el permiso
+   - El arquitecto carga el motivo del rechazo
+   - Opciones: Archivar en historial / Reabrir y corregir (vuelve a En preparación)
+
+TRANSICIONES VÁLIDAS entre estados:
+Borrador → En preparación (automático al subir primer documento)
+En preparación → Listo para presentar (automático al aprobar todos los críticos)
+Listo para presentar → Presentado (acción manual del arquitecto)
+Presentado → En trámite (acción manual del arquitecto)
+En trámite → Observado (acción manual — el arquitecto recibió observaciones)
+En trámite → Aprobado (acción manual — el arquitecto recibió aprobación)
+En trámite → Rechazado (acción manual)
+Observado → En preparación (acción manual — va a corregir)
+
+NO permitir saltar estados arbitrariamente.
+
+COLUMNAS DE LA TABLA:
+Proyecto (nombre + código TRM-XXX + fecha de creación)
+Municipio (con ícono de pin)
+Tipo (Construcción / Habilitación / Ampliación / Demolición)
+Estado (badge con color según el estado)
+Progreso (barra de progreso + porcentaje)
+Acción (botón contextual según el estado — ver abajo)
+
+BOTÓN DE ACCIÓN CONTEXTUAL (cambia según el estado):
+- Borrador → "Completar checklist"
+- En preparación → "Ver documentos"
+- Listo para presentar → "Descargar expediente"
+- Presentado → "Actualizar estado"
+- En trámite → "Ver seguimiento"
+- Observado → "Ver observaciones"
+- Aprobado → solo "Ver historial" (el proyecto está en el historial)
+- Rechazado → "Ver detalle" con opción de reabrir
+
+---
+
+SECCIÓN 3 — PANEL DERECHO (rediseño completo)
+
+ELIMINAR completamente:
+- "Acciones Rápidas" con "Nuevo trámite" y "Subir documento"
+Razón: "Subir documento" sin contexto de proyecto no tiene sentido
+
+REEMPLAZAR con:
+
+Bloque A — "Proyectos que requieren acción"
+- Lista de proyectos que tienen una acción pendiente específica
+- Cada item muestra:
+  [Ícono de estado] [Nombre del proyecto]
+  [Acción específica requerida en texto claro]
+  [Botón pequeño "Ir al proyecto"]
+- Ejemplos de lo que aparece aquí:
+  🟠 Depósito Industrial Norte — "Subí las observaciones de la municipalidad"
+  🟡 Local Comercial Luque — "El ESSAP vence en 5 días, renovalo antes de presentar"
+  🔵 Edificio Palma 340 — "¿Recibiste respuesta? Actualizá el estado"
+- Si no hay acciones pendientes: mostrar "✓ Todo al día por ahora"
+- El botón "Nuevo proyecto" va ACÁ, al final de esta lista, como botón secundario
+
+Bloque B — "Alertas recientes"
+- Mantener el panel de alertas pero con alertas específicas y útiles (ver sección de alertas abajo)
+- Máximo 3 alertas visibles, con "Ver todas" si hay más
+
+---
+
+SECCIÓN 4 — SISTEMA DE ALERTAS (definición completa)
+
+ALERTAS QUE EL SISTEMA GENERA AUTOMÁTICAMENTE:
+
+Tipo 1 — Documento por vencer (amarillo ⚠️)
+Trigger: Un documento con fecha de vencimiento está a menos de 15 días de vencer
+Texto: "Vence pronto: [nombre documento] en el proyecto [nombre proyecto] — vence el [fecha]"
+Canal: aparece en panel + WhatsApp si está configurado
+
+Tipo 2 — Proyecto sin actividad (gris 💤)
+Trigger: Un proyecto en estado "En preparación" no tuvo actividad en más de 10 días
+Texto: "[Nombre proyecto] no tiene actividad hace [N] días. ¿Seguís trabajando en él?"
+Canal: solo en panel (no WhatsApp — no es urgente)
+
+Tipo 3 — Proyecto presentado sin actualizar (azul 🕐)
+Trigger: Un proyecto en estado "Presentado" o "En trámite" lleva más de 30 días sin cambio de estado
+Texto: "[Nombre proyecto] lleva [N] días presentado. ¿Hubo novedades? Actualizá el estado."
+Canal: aparece en panel + WhatsApp
+
+Tipo 4 — Slot próximo a agotarse (naranja 📦)
+Trigger: El usuario tiene N proyectos activos y le queda 1 solo slot disponible en su plan
+Texto: "Te queda 1 slot disponible en tu plan [Starter/Pro]. Cuando aprueben un proyecto se libera automáticamente."
+Canal: solo en panel
+
+Tipo 5 — Regulación municipal actualizada (azul 📋)
+Trigger: Administrador actualiza la base regulatoria de un municipio
+Texto: "Municipalidad de [nombre] actualizó el formulario [nombre]. Revisá tus proyectos activos en ese municipio."
+Canal: aparece en panel + WhatsApp si tiene proyectos activos en ese municipio
+
+ESTRUCTURA DE CADA ALERTA EN EL PANEL:
+[Ícono de tipo] [Título de la alerta en negrita]
+[Subtexto explicativo en gris]
+[Tiempo: "hace 2 horas" / "hace 1 día"]
+[Botón pequeño: "Ir al proyecto" / "Entendido" para descartar]
+
+---
+
+SECCIÓN 5 — SIDEBAR IZQUIERDO (ajustes)
+
+BASE REGULATORIA — mantener pero ajustar indicadores:
+🟢 Verde: actualizada en los últimos 7 días
+🟡 Amarillo: actualizada entre 8 y 30 días
+🔴 Rojo: hace más de 30 días sin actualizar
+- Asunción — actualizada hoy
+- Luque — actualizada hace 3 días
+- San Lorenzo — actualizada hace 8 días (cambiar el punto a 🟡)
+
+Los números al lado de cada municipio muestran proyectos ACTIVOS en ese municipio (no total histórico).
+
+---
+
+SECCIÓN 6 — HISTORIAL DE PROYECTOS (nueva vista accesible desde "Mis Trámites")
+
+Separar "Mis Trámites" en dos tabs:
+Tab 1: "Activos" — proyectos en cualquier estado excepto Aprobado y Rechazado
+Tab 2: "Historial" — proyectos en estado Aprobado o Rechazado
+
+En el Historial, cada proyecto muestra:
+- Nombre, tipo, municipio
+- Estado final (Aprobado ✓ / Rechazado ✗)
+- Fecha de creación y fecha de cierre
+- Botón "Ver detalle" — muestra todos los documentos y el historial de análisis
+- Botón "Eliminar" — con confirmación "¿Estás seguro? Esta acción no se puede deshacer"
+- NO mostrar botón "Duplicar" todavía — lo podemos agregar en v2
+
+---
+
+CONSIDERACIONES DE UX IMPORTANTES:
+
+1. El cambio de estado de "En trámite" → "Aprobado" debe tener un modal de confirmación especial:
+   Título: "¡Felicitaciones! 🎉"
+   Texto: "Marcaste este proyecto como aprobado. Se liberará 1 slot en tu plan [Starter/Pro] y el proyecto pasará al historial."
+   Campos opcionales del modal:
+   - Fecha de aprobación (date picker, default hoy)
+   - Número de resolución municipal (text input opcional)
+   Botones: "Confirmar aprobación" (verde) / "Cancelar"
+
+2. El cambio de estado SIEMPRE lo hace el arquitecto manualmente (excepto Borrador→En preparación y En preparación→Listo para presentar que son automáticos)
+
+3. No hay integración automática con la municipalidad — toda actualización de estado post-presentación es manual
+
+4. El tooltip del botón "Enviar expediente" debe decir claramente: "Descargá el expediente para presentarlo personalmente en la municipalidad" — aclarar que no se envía digitalmente
+
+---
+
+LO QUE NO CAMBIAR:
+- Nombre SmartPermit y logo
+- Paleta de colores navy #1B2B4B y blue #2563EB
+- Estructura del sidebar con los 3 municipios
+- Perfil Arq. María González, Premium Plan
+- Barra de búsqueda superior derecha
+- Campana de notificaciones con badge numérico
