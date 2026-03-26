@@ -1,0 +1,226 @@
+Mejorá el Paso 2 (Documentos) y el Paso 3 (que se renombra) de SmartPermit. El diseño general se mantiene igual. Aplicá todos los cambios detallados abajo.
+
+---
+
+PASO 2 — DOCUMENTOS REQUERIDOS (rediseño completo del flujo)
+
+LÓGICA CENTRAL QUE CAMBIA:
+- Cada documento tiene su propio análisis individual inmediato al subir
+- El arquitecto NO necesita subir todo para analizar — puede subir de a uno
+- El botón "Analizar proyecto completo" existe pero sirve solo para análisis CRUZADO entre documentos
+- El re-análisis de cualquier documento es ilimitado y no consume crédito
+
+BANNER SUPERIOR (mantener pero mejorar):
+Dos columnas:
+- Izquierda: "La IA generó tu checklist — [N] documentos requeridos para [Tipo de permiso] en [Municipio]"
+- Derecha: 3 chips en una fila:
+  ⏱ ~[X] días hábiles
+  💰 ~Gs. [X] en tasas
+  📋 [N] documentos
+
+BARRA DE PROGRESO:
+- Título: "Progreso del expediente"
+- Formato: "[N] de [M] documentos aprobados"
+- La barra se llena en verde a medida que la IA aprueba documentos
+- El porcentaje solo cuenta documentos APROBADOS por la IA — no documentos subidos
+
+DISEÑO DE CADA DOCUMENTO (rediseño):
+Cada ítem de la lista tiene esta estructura de 3 zonas:
+
+ZONA SUPERIOR (siempre visible):
+[Radio deshabilitado] [Nombre del documento] [Badge Auto/Manual/Crítico]
+[Descripción en gris — qué es, quién lo emite, para qué sirve]
+
+ZONA MEDIA (cambia según el estado):
+Estado 1 — PENDIENTE:
+  Texto gris italic: "Pendiente de subir"
+  Botón azul a la derecha: "↑ Subir archivo"
+
+Estado 2 — SUBIENDO:
+  Barra de progreso de upload animada
+  Texto: "Subiendo archivo..."
+
+Estado 3 — ANALIZANDO:
+  Spinner animado + texto: "Analizando con IA..."
+  Duración: 2-3 segundos (simulado en frontend)
+
+Estado 4 — APROBADO (fondo verde muy claro):
+  ✓ verde + texto verde: "Documento válido"
+  Subtexto gris: dato extraído por la IA. Ejemplos:
+    - Escritura: "Padrón 14-0502-04 coincide · Propietario: Juan García"
+    - ESSAP: "Emitido el 10/03/2025 · Vigente por 5 días más"
+    - Matrícula CAP: "CAP-12345 · Vigente hasta dic 2025 · Coincide con firmante"
+  Botón pequeño secundario a la derecha: "Reemplazar"
+
+Estado 5 — OBSERVACIÓN (fondo amarillo muy claro):
+  ⚠ amarillo + texto: "[Descripción del problema]"
+  Subtexto azul clickeable: "Cómo resolverlo →" que expande un texto con instrucciones
+  Botón a la derecha: "Subir versión corregida"
+
+Estado 6 — ERROR CRÍTICO (fondo rojo muy claro):
+  ✗ rojo + texto rojo: "[Descripción del error crítico]"
+  Subtexto: "[Instrucción específica de cómo resolverlo]"
+  Botón a la derecha: "Subir documento correcto"
+  Badge adicional: [Crítico] — este badge aparece solo cuando hay un error en un documento crítico
+
+ZONA INFERIOR (solo visible cuando hay resultado de análisis):
+Separador sutil + texto pequeño gris: "Analizado [hace X minutos]"
+
+IMPORTANTE sobre el radio button:
+- NO es clickeable por el usuario
+- Se marca solo cuando la IA aprueba el documento (estado APROBADO)
+- Esto evita que el usuario marque manualmente como listo
+
+DOCUMENTOS QUE TIENEN FUNCIONALIDAD ESPECIAL:
+
+Memoria descriptiva del proyecto:
+- Además del botón "Subir archivo" mostrar un segundo botón: "✨ Generar con IA"
+- Al hacer clic en "Generar con IA": loading 3 segundos + aparece el documento generado como preview de texto
+- Debajo del preview: botón "Descargar .docx" y botón "Usar este documento"
+- Si el arquitecto sube el suyo propio, la opción de generar desaparece
+
+Declaración Jurada SATI:
+- Botón especial: "Pre-llenar formulario"
+- Al hacer clic: abre un modal con el formulario SATI pre-llenado con los datos del proyecto
+- El arquitecto revisa, corrige si hace falta, y descarga el PDF listo
+
+BOTÓN "ANALIZAR PROYECTO COMPLETO":
+- Posición: al final de la lista de documentos, centrado
+- Estado deshabilitado (gris): cuando hay 0 documentos subidos
+- Estado habilitado (navy): cuando hay al menos 2 documentos subidos
+- Tooltip cuando está deshabilitado: "Subí al menos 2 documentos para el análisis cruzado"
+- Al hacer clic: analiza TODOS los documentos en conjunto buscando inconsistencias entre ellos
+- Loading: "Cruzando datos entre documentos..."  ~3 segundos
+- Resultado: aparece un panel resumen ARRIBA de la lista con las inconsistencias encontradas:
+  Ejemplo: "⚠ El padrón en la escritura (14-0502-04) no coincide con el del IBI (14-0520-04)"
+  Ejemplo: "⚠ El nombre del propietario en la escritura (Juan García Ruiz) difiere del IBI (Juan García)"
+  Ejemplo: "✓ Todos los datos cruzados son consistentes"
+- Este análisis es ilimitado — puede correr cuantas veces quiera
+
+LEYENDA INFERIOR (mantener):
+Auto — la IA lee, extrae datos y valida automáticamente
+Manual — el usuario confirma o completa un dato (1 click)
+Crítico — sin este documento el expediente se rechaza siempre
+
+BOTÓN DE NAVEGACIÓN:
+- Cambiar "Siguiente →" por "Ver resumen del expediente →"
+- Solo cambia el texto, el comportamiento es igual
+
+---
+
+PASO 3 — RENOMBRAR Y REDISEÑAR COMPLETAMENTE
+
+CAMBIOS DE NAMING (muy importante):
+- Nombre del paso en el stepper: cambiar "Revisión y envío" → "Resumen del expediente"
+- Subtítulo de la página: cambiar "Verificá los datos antes de enviar a la municipalidad" → "Estado de tu carpeta para presentar en la municipalidad"
+- Botón principal: cambiar "Enviar expediente" → "Descargar carpeta completa"
+- Botón secundario: cambiar "Exportar checklist PDF" → "Descargar checklist"
+
+RAZÓN DEL CAMBIO: La plataforma NO envía nada a la municipalidad. Ayuda al arquitecto a armar la carpeta. El lenguaje debe reflejarlo claramente.
+
+SECCIÓN IZQUIERDA "Datos del proyecto" (mantener pero completar):
+Mostrar todos los datos del paso 1 que el arquitecto ingresó:
+- Proyecto: [nombre]
+- Tipo de permiso: [valor con ícono]
+- Tipo de obra: [valor]
+- Municipio: [valor]
+- Dirección: [valor]
+- Coordenadas: [lat, lng]
+- Superficie: [valor] m²
+- Padrón catastral: [valor] — si no se ingresó mostrar "—" en gris
+- Uso del inmueble: [valor]
+- Pisos: [valor]
+- Matrícula CAP: [valor] — si no se ingresó mostrar "—" en gris
+- Si es habilitación comercial: Rubro: [valor]
+
+SECCIÓN DERECHA "Estado del expediente" (rediseño):
+Cambiar título de "Estado del expediente" — mantener igual
+
+Barra de progreso:
+- Label: "Documentos aprobados"  
+- Formato: "[N] de [M]" en azul/naranja según completitud
+- Solo cuenta documentos APROBADOS por la IA (no subidos)
+
+Lista de documentos:
+- Verde con ✓: documentos aprobados
+- Naranja con ⚠: documentos subidos pero con observación
+- Gris con ○: documentos pendientes de subir
+- Rojo con ✗: documentos con error crítico
+- NO usar solo amarillo para todo — usar los colores correctos según el estado real
+
+CARDS DE MÉTRICAS (3 cards abajo):
+Card 1: Tiempo estimado → mantener "~10 días hábiles"
+Card 2: Tasa estimada → mantener "Gs. 850.000"
+Card 3: Prob. de aprobación → 
+  - Si hay documentos críticos sin subir: "Completá los documentos críticos primero"
+  - Si todos los críticos están ok pero hay pendientes: mostrar porcentaje estimado con tooltip "Basado en documentos aprobados hasta ahora"
+  - Si todo está completo y aprobado: mostrar porcentaje con color verde
+
+PANEL DE OBSERVACIONES DE LA IA (nuevo — agregar entre las métricas y los botones):
+Solo aparece si la IA encontró problemas en el análisis cruzado o en documentos individuales.
+Título: "Recomendaciones de la IA antes de presentar"
+Lista de items, cada uno con:
+  [Ícono color] [Descripción del problema o recomendación]
+  [Botón pequeño "Ir al documento →" que lleva de vuelta al paso 2]
+Ejemplos:
+  ⚠ "El certificado ESSAP vence en 5 días — considerá renovarlo antes de presentar"
+  ✗ "Falta la firma digital en los planos de arquitectura"  
+  ⚠ "El padrón en la escritura no coincide con el del IBI — verificá antes de presentar"
+Si no hay problemas: panel verde "✓ La IA no detectó problemas. Tu expediente está en orden."
+
+WARNING GENERAL (rediseñar el que ya existe):
+Actual: "Podés enviar pero te recomendamos completar todos los documentos primero (8 pendientes)"
+Reemplazar por lógica en 3 niveles:
+
+Nivel 1 — documentos críticos faltantes (rojo):
+"✗ Faltan [N] documentos críticos. Sin ellos la municipalidad rechaza el expediente automáticamente."
+Botón: "Volver a completar documentos"
+
+Nivel 2 — documentos no críticos faltantes (amarillo):
+"⚠ Podés presentar pero te recomendamos completar [N] documentos adicionales para aumentar las chances de aprobación."
+
+Nivel 3 — todo completo (verde):
+"✓ Tu expediente está completo. Podés descargar la carpeta y presentarla en la municipalidad."
+
+BOTONES INFERIORES (rediseñar los 3):
+Botón 1 (izquierda): "← Volver a documentos"
+Botón 2 (centro): "↓ Descargar checklist" — descarga PDF con lista de documentos y su estado actual
+Botón 3 (derecha, principal): "↓ Descargar carpeta completa"
+
+Al hacer clic en "Descargar carpeta completa":
+Mostrar modal con opciones de descarga:
+  Título: "¿Qué querés descargar?"
+  
+  Opción 1 (siempre disponible):
+  📋 Checklist del expediente — PDF con la lista de documentos y su estado
+  
+  Opción 2 (disponible si la IA generó la memoria descriptiva):
+  📄 Memoria descriptiva generada por IA — .docx listo para imprimir
+  
+  Opción 3 (disponible si hay formularios pre-llenados):
+  📝 Declaración Jurada SATI pre-llenada — PDF con datos del proyecto
+  
+  Opción 4 (siempre disponible):
+  📦 Todo junto (.zip) — incluye checklist + formularios + resumen
+
+  Botón: "Descargar seleccionados" (navy)
+  Botón: "Cancelar" (outline)
+
+NOTA ACLARATORIA (agregar debajo de los botones, texto pequeño gris):
+"SmartPermit te ayuda a preparar tu expediente. La presentación en la municipalidad la realizás personalmente o a través de tu gestor de confianza."
+Esta nota es importante para que quede MUY claro que no hay envío automático.
+
+---
+
+STEPPER SUPERIOR (actualizar los 3 nombres):
+Paso 1: "Datos del proyecto" — sin cambio
+Paso 2: "Documentos requeridos" — sin cambio  
+Paso 3: Cambiar "Revisión y envío" → "Resumen del expediente"
+
+---
+
+LO QUE NO CAMBIAR:
+- Diseño visual general, colores, tipografía
+- Sidebar izquierdo con municipios
+- Perfil de usuario abajo a la izquierda
+- Barra de búsqueda superior

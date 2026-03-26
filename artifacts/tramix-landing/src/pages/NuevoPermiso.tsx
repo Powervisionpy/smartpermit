@@ -25,6 +25,10 @@ import {
   Download,
   XCircle,
   Info,
+  Package,
+  X,
+  RefreshCw,
+  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -313,11 +317,20 @@ export default function NuevoPermiso() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [docStates, setDocStates] = useState<Record<string, DocState>>({});
   const [isAnalyzingAll, setIsAnalyzingAll] = useState(false);
+  const [crossAnalysisResults, setCrossAnalysisResults] = useState<{ type: "ok" | "warning"; text: string }[]>([]);
+  const [showCrossAnalysis, setShowCrossAnalysis] = useState(false);
+  const [memoriaGenerada, setMemoriaGenerada] = useState(false);
+  const [generandoMemoria, setGenerandoMemoria] = useState(false);
+  const [showSatiModal, setShowSatiModal] = useState(false);
+  const [satiPreFilled, setSatiPreFilled] = useState(false);
+  const [memoriaUsed, setMemoriaUsed] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [expandedHowToFix, setExpandedHowToFix] = useState<Record<string, boolean>>({});
 
   const steps = [
     { id: 1, name: "Datos del proyecto" },
     { id: 2, name: "Documentos requeridos" },
-    { id: 3, name: "Revisión y envío" },
+    { id: 3, name: "Resumen del expediente" },
   ];
 
   const selectedConfig = projectTypes.find((pt) => pt.selectValue === tipoPermiso) || projectTypes[0];
@@ -371,11 +384,49 @@ export default function NuevoPermiso() {
   const criticalMissing = useMemo(() => {
     return criticalDocs.filter(({ index }) => {
       const state = docStates[`doc-${index}`];
-      return !state || state.status === "pending";
+      return !state || state.status === "pending" || state.status === "error";
     });
   }, [criticalDocs, docStates]);
 
+  const warningCount = useMemo(() => {
+    return allDocs.filter((_, i) => {
+      const state = docStates[`doc-${i}`];
+      return state && state.status === "warning";
+    }).length;
+  }, [allDocs, docStates]);
+
+  const errorCount = useMemo(() => {
+    return allDocs.filter((_, i) => {
+      const state = docStates[`doc-${i}`];
+      return state && state.status === "error";
+    }).length;
+  }, [allDocs, docStates]);
+
+  const pendingCount = totalDocs - analyzedCount;
+
+  const satiDocIndex = useMemo(() => allDocs.findIndex(d => d.name === "Declaración Jurada SATI"), [allDocs]);
+  const memoriaDocIndex = useMemo(() => allDocs.findIndex(d => d.name === "Memoria descriptiva del proyecto"), [allDocs]);
+
   const allAnalyzed = analyzedCount === totalDocs && totalDocs > 0;
+
+  const aiRecommendations = useMemo(() => {
+    const recs: { type: "warning" | "error"; text: string; docIndex: number }[] = [];
+    allDocs.forEach((doc, i) => {
+      const state = docStates[`doc-${i}`];
+      if (state?.status === "warning" && state.message) {
+        recs.push({ type: "warning", text: state.message, docIndex: i });
+      }
+      if (state?.status === "error" && state.message) {
+        recs.push({ type: "error", text: state.message, docIndex: i });
+      }
+    });
+    crossAnalysisResults.forEach((r) => {
+      if (r.type === "warning") {
+        recs.push({ type: "warning", text: r.text, docIndex: -1 });
+      }
+    });
+    return recs;
+  }, [allDocs, docStates, crossAnalysisResults]);
 
   const stepProgress = useMemo(() => {
     if (activeStep === 1) return 0;
@@ -445,16 +496,24 @@ export default function NuevoPermiso() {
 
   const simulateAnalyzeAll = useCallback(() => {
     setIsAnalyzingAll(true);
-    const unanalyzed = allDocs
-      .map((_, i) => ({ key: `doc-${i}`, index: i }))
-      .filter(({ key }) => {
-        const state = docStates[key];
-        return state && (state.status === "approved" || state.status === "warning" || state.status === "error");
-      });
     setTimeout(() => {
       setIsAnalyzingAll(false);
-    }, 2500);
-  }, [allDocs, docStates]);
+      setShowCrossAnalysis(true);
+      setCrossAnalysisResults([
+        { type: "warning", text: "El padrón en la escritura (14-0502-04) no coincide con el del IBI (14-0520-04)" },
+        { type: "warning", text: "El nombre del propietario en la escritura (Juan García Ruiz) difiere del IBI (Juan García)" },
+        { type: "ok", text: "Matrícula del arquitecto vigente y coincide con firmante de planos" },
+      ]);
+    }, 3000);
+  }, []);
+
+  const simulateGenerateMemoria = useCallback(() => {
+    setGenerandoMemoria(true);
+    setTimeout(() => {
+      setGenerandoMemoria(false);
+      setMemoriaGenerada(true);
+    }, 3000);
+  }, []);
 
   const goToStep2 = () => {
     setIsLoadingStep(true);
@@ -785,9 +844,8 @@ export default function NuevoPermiso() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-[#1B2B4B]">
-                      La IA generó tu checklist para <span className="text-[#2563EB]">{selectedConfig.label}</span>
+                      La IA generó tu checklist — <span className="text-[#2563EB]">{totalDocs} documentos</span> requeridos para {selectedConfig.label} en {municipioLabel || "Municipio"}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">{municipioLabel || "Municipio"} — Regulaciones SATI 2025</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -810,28 +868,47 @@ export default function NuevoPermiso() {
             <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-lg px-4 py-3 shadow-sm">
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-medium text-slate-500">Progreso del expediente: {analyzedCount} de {totalDocs} documentos analizados</span>
+                  <span className="text-xs font-medium text-slate-500">Progreso del expediente: {approvedCount} de {totalDocs} documentos aprobados</span>
                   <span className={cn("text-sm font-bold", docProgress === 100 ? "text-emerald-600" : "text-[#2563EB]")}>{docProgress}%</span>
                 </div>
                 <Progress value={docProgress} className="h-2" />
               </div>
             </div>
 
+            {showCrossAnalysis && crossAnalysisResults.length > 0 && (
+              <div className="bg-white border border-[#2563EB]/30 rounded-xl p-4 shadow-sm space-y-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <BrainCircuit className="w-4 h-4 text-[#2563EB]" />
+                  <span className="text-sm font-semibold text-[#1B2B4B]">Resultado del análisis cruzado</span>
+                </div>
+                {crossAnalysisResults.map((r, ri) => (
+                  <div key={ri} className={cn("flex items-start gap-2 text-xs py-1", r.type === "ok" ? "text-emerald-700" : "text-amber-700")}>
+                    {r.type === "ok" ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                    <span>{r.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <Card className="border-[#E5E7EB] shadow-sm overflow-hidden">
-              <CardHeader className="bg-slate-50 border-b border-slate-100 py-3 px-5">
-                <CardTitle className="text-sm font-semibold text-[#1B2B4B] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#2563EB]" />
-                  Documentos requeridos
-                  <span className="text-xs font-normal text-slate-400 ml-1">({selectedConfig.baseDocs.length} documentos)</span>
-                </CardTitle>
-              </CardHeader>
               <CardContent className="p-0 divide-y divide-slate-100">
-                {selectedConfig.baseDocs.map((doc, i) => {
+                {allDocs.map((doc, i) => {
                   const key = `doc-${i}`;
                   const state = docStates[key] || { status: "pending" as DocStatus };
                   const isApproved = state.status === "approved";
+                  const isWarning = state.status === "warning";
+                  const isError = state.status === "error";
+                  const isMemoria = doc.name === "Memoria descriptiva del proyecto";
+                  const isSATI = doc.name === "Declaración Jurada SATI";
+                  const hasResult = isApproved || isWarning || isError;
+
                   return (
-                    <div key={i} className={cn("px-5 py-4 transition-colors", isApproved && "bg-emerald-50/30")}>
+                    <div key={i} className={cn(
+                      "px-5 py-4 transition-colors",
+                      isApproved && "bg-emerald-50/30",
+                      isWarning && "bg-amber-50/30",
+                      isError && "bg-red-50/20"
+                    )}>
                       <div className="flex items-start gap-4">
                         <div className={cn(
                           "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
@@ -843,23 +920,133 @@ export default function NuevoPermiso() {
                           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                             <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : "text-[#1B2B4B]")}>{doc.name}</span>
                             <AiBadgeLabel type={doc.ai} />
+                            {isError && doc.ai === "critical" && (
+                              <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full border bg-red-50 text-red-700 border-red-200">Crítico</span>
+                            )}
                           </div>
-                          <p className="text-xs text-slate-500 leading-relaxed mb-1">{doc.detail}</p>
-                          <StatusLabel status={state.status} message={state.message} />
-                          {(state.status === "approved" || state.status === "warning" || state.status === "error") && (
-                            <AnalysisResult {...state} />
+                          <p className="text-xs text-slate-500 leading-relaxed mb-2">{doc.detail}</p>
+
+                          {state.status === "pending" && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-slate-400 italic">Pendiente de subir</span>
+                              <div className="ml-auto flex gap-2">
+                                {isMemoria && !memoriaGenerada && (
+                                  <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5 border-[#2563EB] text-[#2563EB]" onClick={simulateGenerateMemoria} disabled={generandoMemoria}>
+                                    {generandoMemoria ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Generando...</> : <><Sparkles className="w-3.5 h-3.5" /> Generar con IA</>}
+                                  </Button>
+                                )}
+                                {isSATI && (
+                                  <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5 border-[#2563EB] text-[#2563EB]" onClick={() => setShowSatiModal(true)}>
+                                    <ClipboardList className="w-3.5 h-3.5" /> Pre-llenar formulario
+                                  </Button>
+                                )}
+                                <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => simulateUpload(key, i)}>
+                                  <UploadCloud className="w-3.5 h-3.5" /> Subir archivo
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+
+                          {state.status === "uploading" && (
+                            <div className="flex items-center gap-3">
+                              <div className="flex-1 max-w-xs">
+                                <Progress value={55} className="h-1.5" />
+                              </div>
+                              <span className="text-xs text-blue-500">Subiendo archivo...</span>
+                            </div>
+                          )}
+
+                          {state.status === "analyzing" && (
+                            <div className="flex items-center gap-2">
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+                              <span className="text-xs text-blue-500">Analizando con IA...</span>
+                            </div>
+                          )}
+
+                          {isApproved && (
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <div className="flex items-center gap-1.5 text-xs text-emerald-600">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span className="font-medium">Documento válido</span>
+                                </div>
+                                {state.extractedData && (
+                                  <p className="text-[11px] text-slate-500 mt-0.5 ml-5">{state.extractedData}</p>
+                                )}
+                              </div>
+                              <Button variant="ghost" size="sm" className="shrink-0 text-xs h-7 text-slate-400 hover:text-slate-600" onClick={() => simulateUpload(key, i)}>
+                                <RefreshCw className="w-3 h-3 mr-1" /> Reemplazar
+                              </Button>
+                            </div>
+                          )}
+
+                          {isWarning && (
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-1.5 text-xs text-amber-600">
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  <span className="font-medium">{state.message}</span>
+                                </div>
+                                <button
+                                  className="text-[11px] text-[#2563EB] hover:underline mt-1 ml-5 flex items-center gap-1"
+                                  onClick={() => setExpandedHowToFix(prev => ({ ...prev, [key]: !prev[key] }))}
+                                >
+                                  Cómo resolverlo →
+                                </button>
+                                {expandedHowToFix[key] && (
+                                  <div className="ml-5 mt-1.5 text-[11px] text-slate-600 bg-amber-50 rounded-lg px-3 py-2 border border-amber-100">
+                                    Revisá el documento y corregí la sección indicada. Volvé a subir el archivo actualizado para que la IA lo analice nuevamente.
+                                  </div>
+                                )}
+                              </div>
+                              <Button variant="outline" size="sm" className="shrink-0 text-xs h-7 gap-1 text-amber-600 border-amber-300" onClick={() => simulateUpload(key, i)}>
+                                <UploadCloud className="w-3 h-3" /> Subir versión corregida
+                              </Button>
+                            </div>
+                          )}
+
+                          {isError && (
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-1.5 text-xs text-red-600">
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  <span className="font-medium">{state.message}</span>
+                                </div>
+                                <p className="text-[11px] text-slate-500 mt-0.5 ml-5">Corregí el documento y volvé a subirlo para continuar.</p>
+                              </div>
+                              <Button variant="outline" size="sm" className="shrink-0 text-xs h-7 gap-1 text-red-600 border-red-300" onClick={() => simulateUpload(key, i)}>
+                                <UploadCloud className="w-3 h-3" /> Subir documento correcto
+                              </Button>
+                            </div>
+                          )}
+
+                          {isMemoria && memoriaGenerada && state.status === "pending" && (
+                            <div className="mt-3 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                              <p className="text-xs font-medium text-[#1B2B4B]">Memoria descriptiva generada por IA</p>
+                              <div className="text-[11px] text-slate-600 leading-relaxed bg-white rounded border border-slate-100 p-2.5 max-h-24 overflow-y-auto">
+                                Se trata de un proyecto de {selectedConfig.label.toLowerCase()} ubicado en {direccion || "dirección del proyecto"}, {municipioLabel || "municipio"}. La superficie total del terreno es de {superficie || "—"} m². El proyecto contempla la construcción de {pisos || "1"} nivel(es)...
+                              </div>
+                              <div className="flex gap-2">
+                                <Button variant="outline" size="sm" className="text-xs h-7 gap-1">
+                                  <Download className="w-3 h-3" /> Descargar .docx
+                                </Button>
+                                <Button size="sm" className="text-xs h-7 gap-1 bg-[#2563EB]" onClick={() => {
+                                  simulateUpload(key, i);
+                                  setMemoriaGenerada(false);
+                                  setMemoriaUsed(true);
+                                }}>
+                                  <CheckCircle2 className="w-3 h-3" /> Usar este documento
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+
+                          {hasResult && (
+                            <div className="mt-2 pt-2 border-t border-slate-100">
+                              <span className="text-[10px] text-slate-400">Analizado hace {Math.floor(Math.random() * 10) + 1} minutos</span>
+                            </div>
                           )}
                         </div>
-                        {state.status === "pending" && (
-                          <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => simulateUpload(key, i)}>
-                            <UploadCloud className="w-3.5 h-3.5" /> Subir archivo
-                          </Button>
-                        )}
-                        {(state.status === "uploading" || state.status === "analyzing") && (
-                          <div className="shrink-0 w-20">
-                            <Progress value={state.status === "uploading" ? 40 : 80} className="h-1.5" />
-                          </div>
-                        )}
                       </div>
                     </div>
                   );
@@ -867,68 +1054,19 @@ export default function NuevoPermiso() {
               </CardContent>
             </Card>
 
-            {additionalDocs.length > 0 && (
-              <Card className="border-amber-300 bg-amber-50/20 shadow-sm overflow-hidden">
-                <CardHeader className="bg-amber-50 border-b border-amber-200 py-3 px-5">
-                  <CardTitle className="text-sm font-semibold text-amber-800 flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-amber-600" />
-                    Documentos adicionales detectados
-                    <span className="text-xs font-normal text-amber-600 ml-1">({additionalDocs.length} documentos)</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-0 divide-y divide-amber-100">
-                  {additionalDocs.map((doc, i) => {
-                    const globalIndex = selectedConfig.baseDocs.length + i;
-                    const key = `doc-${globalIndex}`;
-                    const state = docStates[key] || { status: "pending" as DocStatus };
-                    const isApproved = state.status === "approved";
-                    return (
-                      <div key={i} className={cn("px-5 py-4 transition-colors", isApproved && "bg-emerald-50/30")}>
-                        <div className="flex items-start gap-4">
-                          <div className={cn(
-                            "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
-                            isApproved ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-200 bg-slate-50",
-                          )}>
-                            {isApproved && <CheckCircle2 className="w-3 h-3" />}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                              <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : "text-[#1B2B4B]")}>{doc.name}</span>
-                              <AiBadgeLabel type={doc.ai} />
-                            </div>
-                            <p className="text-xs text-slate-500 leading-relaxed mb-1">{doc.detail}</p>
-                            <StatusLabel status={state.status} message={state.message} />
-                            {(state.status === "approved" || state.status === "warning" || state.status === "error") && (
-                              <AnalysisResult {...state} />
-                            )}
-                          </div>
-                          {state.status === "pending" && (
-                            <Button variant="outline" size="sm" className="shrink-0 text-xs h-8 gap-1.5" onClick={() => simulateUpload(key, globalIndex)}>
-                              <UploadCloud className="w-3.5 h-3.5" /> Subir archivo
-                            </Button>
-                          )}
-                          {(state.status === "uploading" || state.status === "analyzing") && (
-                            <div className="shrink-0 w-20">
-                              <Progress value={state.status === "uploading" ? 40 : 80} className="h-1.5" />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center" title={uploadedCount < 2 ? "Subí al menos 2 documentos para el análisis cruzado" : undefined}>
               <Button
                 onClick={simulateAnalyzeAll}
-                disabled={uploadedCount === 0 || isAnalyzingAll}
-                variant="outline"
-                className="gap-2 border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5"
+                disabled={uploadedCount < 2 || isAnalyzingAll}
+                className={cn(
+                  "gap-2",
+                  uploadedCount < 2
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed hover:bg-slate-200"
+                    : "bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 text-white"
+                )}
               >
                 {isAnalyzingAll ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" />Analizando documentos... Cruzando datos entre documentos...</>
+                  <><Loader2 className="w-4 h-4 animate-spin" />Cruzando datos entre documentos...</>
                 ) : (
                   <><BrainCircuit className="w-4 h-4" />Analizar proyecto completo</>
                 )}
@@ -953,9 +1091,55 @@ export default function NuevoPermiso() {
                 <ArrowLeft className="w-4 h-4 mr-1" /> Volver
               </Button>
               <Button onClick={goNext} className="bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 text-white font-medium px-6">
-                Siguiente <ChevronRight className="w-4 h-4 ml-1" />
+                Ver resumen del expediente <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
+
+            {showSatiModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+                  <div className="flex items-center justify-between p-5 border-b border-slate-100">
+                    <h3 className="text-lg font-bold text-[#1B2B4B]">Declaración Jurada SATI — Pre-llenada</h3>
+                    <button onClick={() => setShowSatiModal(false)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+                  </div>
+                  <div className="p-5 space-y-4">
+                    <p className="text-xs text-slate-500">Los datos fueron pre-llenados con la información del proyecto. Revisá y corregí si es necesario.</p>
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Nombre del proyecto</Label>
+                        <Input value={nombre || "—"} className="bg-slate-50 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Tipo de obra</Label>
+                        <Input value={selectedConfig.label} className="bg-slate-50 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Dirección</Label>
+                        <Input value={direccion || "—"} className="bg-slate-50 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Superficie (m²)</Label>
+                        <Input value={superficie || "—"} className="bg-slate-50 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Padrón catastral</Label>
+                        <Input value={padronCatastral || "—"} className="bg-slate-50 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-slate-600">Municipio</Label>
+                        <Input value={municipioLabel || "—"} className="bg-slate-50 text-sm" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 p-5 border-t border-slate-100">
+                    <Button variant="outline" onClick={() => setShowSatiModal(false)}>Cancelar</Button>
+                    <Button className="bg-[#1B2B4B] text-white gap-2" onClick={() => { setShowSatiModal(false); setSatiPreFilled(true); if (satiDocIndex >= 0) simulateUpload(`doc-${satiDocIndex}`, satiDocIndex); }}>
+                      <Download className="w-4 h-4" /> Descargar PDF y usar
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -963,8 +1147,8 @@ export default function NuevoPermiso() {
           <div className="space-y-6">
             <Card className="border-[#E5E7EB] shadow-sm rounded-xl overflow-hidden bg-white">
               <CardHeader className="bg-white border-b border-[#E5E7EB] pb-5">
-                <CardTitle className="text-lg font-bold text-[#1B2B4B]">Revisión del expediente</CardTitle>
-                <CardDescription>Verificá los datos antes de enviar a la municipalidad</CardDescription>
+                <CardTitle className="text-lg font-bold text-[#1B2B4B]">Resumen del expediente</CardTitle>
+                <CardDescription>Estado de tu carpeta para presentar en la municipalidad</CardDescription>
               </CardHeader>
               <CardContent className="p-6 md:p-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -986,10 +1170,10 @@ export default function NuevoPermiso() {
                         <span className="text-slate-500">Tipo de obra</span>
                         <span className="font-medium text-[#1B2B4B]">{tiposObra.find(t => t.id === tipoObra)?.label || "—"}</span>
                       </div>
-                      {tipoPermiso === "comercial" && rubro && (
+                      {tipoPermiso === "comercial" && (
                         <div className="flex justify-between py-1.5 border-b border-slate-50">
                           <span className="text-slate-500">Rubro</span>
-                          <span className="font-medium text-[#1B2B4B]">{rubro}</span>
+                          <span className="font-medium text-[#1B2B4B]">{rubro || <span className="text-slate-300">—</span>}</span>
                         </div>
                       )}
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
@@ -1000,12 +1184,6 @@ export default function NuevoPermiso() {
                         <span className="text-slate-500">Dirección</span>
                         <span className="font-medium text-[#1B2B4B]">{direccion || "—"}</span>
                       </div>
-                      {segundaCalle && (
-                        <div className="flex justify-between py-1.5 border-b border-slate-50">
-                          <span className="text-slate-500">Intersección</span>
-                          <span className="font-medium text-[#1B2B4B]">{segundaCalle}</span>
-                        </div>
-                      )}
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Coordenadas</span>
                         <span className="font-medium text-[#1B2B4B] flex items-center gap-1"><Navigation className="w-3 h-3" />{mapPosition[0].toFixed(4)}, {mapPosition[1].toFixed(4)}</span>
@@ -1014,32 +1192,28 @@ export default function NuevoPermiso() {
                         <span className="text-slate-500">Superficie</span>
                         <span className="font-medium text-[#1B2B4B]">{superficie || "—"} m²</span>
                       </div>
-                      {padronCatastral && (
-                        <div className="flex justify-between py-1.5 border-b border-slate-50">
-                          <span className="text-slate-500">Padrón catastral</span>
-                          <span className="font-medium text-[#1B2B4B]">{padronCatastral}</span>
-                        </div>
-                      )}
+                      <div className="flex justify-between py-1.5 border-b border-slate-50">
+                        <span className="text-slate-500">Padrón catastral</span>
+                        <span className={cn("font-medium", padronCatastral ? "text-[#1B2B4B]" : "text-slate-300")}>{padronCatastral || "—"}</span>
+                      </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
                         <span className="text-slate-500">Uso del inmueble</span>
                         <span className="font-medium text-[#1B2B4B]">{usosInmueble.find(u => u.id === usoInmueble)?.label || "—"}</span>
                       </div>
-                      {matriculaCAP && (
-                        <div className="flex justify-between py-1.5 border-b border-slate-50">
-                          <span className="text-slate-500">Matrícula CAP</span>
-                          <span className="font-medium text-[#1B2B4B] flex items-center gap-1.5">
-                            {matriculaCAP}
-                            {matriculaStatus === "vigente" && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
-                            {matriculaStatus === "vencida" && <XCircle className="w-3 h-3 text-red-500" />}
-                          </span>
-                        </div>
-                      )}
                       {showPisos && (
-                        <div className="flex justify-between py-1.5">
+                        <div className="flex justify-between py-1.5 border-b border-slate-50">
                           <span className="text-slate-500">Pisos</span>
                           <span className="font-medium text-[#1B2B4B]">{pisos}</span>
                         </div>
                       )}
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">Matrícula CAP</span>
+                        <span className={cn("font-medium flex items-center gap-1.5", matriculaCAP ? "text-[#1B2B4B]" : "text-slate-300")}>
+                          {matriculaCAP || "—"}
+                          {matriculaStatus === "vigente" && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                          {matriculaStatus === "vencida" && <XCircle className="w-3 h-3 text-red-500" />}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -1051,13 +1225,13 @@ export default function NuevoPermiso() {
                     <div className="flex items-center gap-3 bg-slate-50 rounded-lg px-4 py-3 mb-3">
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-slate-500">Aprobados</span>
+                          <span className="text-xs font-medium text-slate-500">Documentos aprobados</span>
                           <span className={cn("text-sm font-bold", docProgress === 100 ? "text-emerald-600" : docProgress >= 50 ? "text-[#2563EB]" : "text-amber-600")}>{approvedCount}/{totalDocs}</span>
                         </div>
                         <Progress value={docProgress} className="h-2" />
                       </div>
                     </div>
-                    <div className="space-y-1.5 max-h-[240px] overflow-y-auto">
+                    <div className="space-y-1.5 max-h-[280px] overflow-y-auto">
                       {allDocs.map((doc, i) => {
                         const state = docStates[`doc-${i}`];
                         const status = state?.status || "pending";
@@ -1067,16 +1241,16 @@ export default function NuevoPermiso() {
                             {status === "warning" && <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
                             {status === "error" && <XCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />}
                             {(status === "pending" || status === "uploading" || status === "analyzing") && (
-                              <div className="w-3.5 h-3.5 rounded-full border border-amber-400 shrink-0" />
+                              <div className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />
                             )}
                             <span className={cn(
                               status === "approved" ? "text-slate-600" :
                               status === "error" ? "text-red-700" :
                               status === "warning" ? "text-amber-700" :
-                              "text-amber-600"
+                              "text-slate-400"
                             )}>{doc.name}</span>
                             {doc.ai === "critical" && status !== "approved" && (
-                              <span className="text-[10px] text-red-500 font-medium ml-auto">🔴 Crítico</span>
+                              <span className="text-[10px] text-red-500 font-medium ml-auto">Crítico</span>
                             )}
                           </div>
                         );
@@ -1099,55 +1273,151 @@ export default function NuevoPermiso() {
                   <div className="bg-slate-50 rounded-lg p-3 text-center col-span-2 md:col-span-1">
                     <BrainCircuit className="w-4 h-4 text-[#2563EB] mx-auto mb-1" />
                     <p className="text-xs text-slate-500">Prob. aprobación</p>
-                    {allAnalyzed ? (
+                    {criticalMissing.length > 0 ? (
+                      <p className="text-[11px] text-red-500 leading-tight mt-1">Completá los documentos críticos primero</p>
+                    ) : approvedCount === totalDocs && totalDocs > 0 ? (
                       <p className="text-sm font-bold text-emerald-600">91%</p>
+                    ) : approvedCount > 0 ? (
+                      <p className="text-sm font-bold text-amber-600" title="Basado en documentos aprobados hasta ahora">{Math.min(Math.round((approvedCount / totalDocs) * 91), 89)}%</p>
                     ) : (
                       <p className="text-[11px] text-slate-400 leading-tight mt-1">Completá el expediente para ver la probabilidad</p>
                     )}
                   </div>
                 </div>
 
+                {aiRecommendations.length > 0 && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-2">
+                    <h4 className="text-sm font-semibold text-[#1B2B4B] flex items-center gap-2">
+                      <BrainCircuit className="w-4 h-4 text-amber-600" />
+                      Recomendaciones de la IA antes de presentar
+                    </h4>
+                    {aiRecommendations.map((rec, ri) => (
+                      <div key={ri} className="flex items-start justify-between gap-2 py-1">
+                        <div className={cn("flex items-start gap-2 text-xs", rec.type === "error" ? "text-red-700" : "text-amber-700")}>
+                          {rec.type === "error" ? <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                          <span>{rec.text}</span>
+                        </div>
+                        {rec.docIndex >= 0 && (
+                          <button className="text-[11px] text-[#2563EB] hover:underline whitespace-nowrap shrink-0" onClick={() => setActiveStep(2)}>
+                            Ir al documento →
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {aiRecommendations.length === 0 && analyzedCount > 0 && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="text-sm text-emerald-700">La IA no detectó problemas. Tu expediente está en orden.</span>
+                  </div>
+                )}
+
                 {criticalMissing.length > 0 && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 flex items-start gap-2">
-                    <ShieldAlert className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <p className="text-xs text-red-700">
-                      Falta {criticalMissing.length} documento{criticalMissing.length > 1 ? "s" : ""} crítico{criticalMissing.length > 1 ? "s" : ""} para enviar: {criticalMissing.map(c => c.doc.name).join(", ")}
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-4 flex items-start gap-3">
+                    <ShieldAlert className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-red-700">
+                        Faltan {criticalMissing.length} documento{criticalMissing.length > 1 ? "s" : ""} crítico{criticalMissing.length > 1 ? "s" : ""}. Sin ellos la municipalidad rechaza el expediente automáticamente.
+                      </p>
+                      <Button variant="outline" size="sm" className="mt-2 text-xs text-red-600 border-red-300" onClick={() => setActiveStep(2)}>
+                        Volver a completar documentos
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {criticalMissing.length === 0 && pendingCount > 0 && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-700">
+                      Podés presentar pero te recomendamos completar {pendingCount} documento{pendingCount > 1 ? "s" : ""} adicional{pendingCount > 1 ? "es" : ""} para aumentar las chances de aprobación.
                     </p>
                   </div>
                 )}
 
-                {criticalMissing.length === 0 && analyzedCount < totalDocs && (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                    <p className="text-xs text-amber-700">
-                      Podés enviar pero te recomendamos completar todos los documentos primero ({totalDocs - analyzedCount} pendiente{totalDocs - analyzedCount > 1 ? "s" : ""})
+                {criticalMissing.length === 0 && pendingCount === 0 && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <p className="text-xs text-emerald-700">
+                      Tu expediente está completo. Podés descargar la carpeta y presentarla en la municipalidad.
                     </p>
                   </div>
                 )}
               </CardContent>
               <CardFooter className="bg-slate-50 border-t border-[#E5E7EB] p-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <Button variant="ghost" onClick={goBack} className="text-slate-600 hover:text-[#1B2B4B]">
+                  <ArrowLeft className="w-4 h-4 mr-1" /> Volver a documentos
+                </Button>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" onClick={goBack} className="text-slate-600 hover:text-[#1B2B4B]">
-                    <ArrowLeft className="w-4 h-4 mr-1" /> Volver a documentos
-                  </Button>
                   <Button variant="outline" className="text-slate-600 gap-2">
-                    <Download className="w-4 h-4" /> Exportar checklist PDF
+                    <Download className="w-4 h-4" /> Descargar checklist
+                  </Button>
+                  <Button
+                    onClick={() => setShowDownloadModal(true)}
+                    className="bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 text-white font-medium px-6 gap-2"
+                  >
+                    <Download className="w-4 h-4" /> Descargar carpeta completa
                   </Button>
                 </div>
-                <Button
-                  disabled={criticalMissing.length > 0}
-                  className={cn(
-                    "font-medium px-6 gap-2",
-                    criticalMissing.length > 0
-                      ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                      : "bg-[#2563EB] hover:bg-[#2563EB]/90 text-white"
-                  )}
-                  title={criticalMissing.length > 0 ? `Falta ${criticalMissing.length} documento(s) crítico(s) para enviar` : undefined}
-                >
-                  <Send className="w-4 h-4" /> Enviar expediente
-                </Button>
               </CardFooter>
             </Card>
+
+            <p className="text-center text-xs text-slate-400 px-4">
+              SmartPermit te ayuda a preparar tu expediente. La presentación en la municipalidad la realizás personalmente o a través de tu gestor de confianza.
+            </p>
+
+            {showDownloadModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                <div className="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4">
+                  <div className="flex items-center justify-between p-5 border-b border-slate-100">
+                    <h3 className="text-lg font-bold text-[#1B2B4B]">¿Qué querés descargar?</h3>
+                    <button onClick={() => setShowDownloadModal(false)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                      <input type="checkbox" defaultChecked className="mt-1 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                      <div>
+                        <p className="text-sm font-medium text-[#1B2B4B]">📋 Checklist del expediente</p>
+                        <p className="text-xs text-slate-500">PDF con la lista de documentos y su estado</p>
+                      </div>
+                    </label>
+                    {(memoriaGenerada || memoriaUsed) && (
+                      <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" defaultChecked className="mt-1 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                        <div>
+                          <p className="text-sm font-medium text-[#1B2B4B]">📄 Memoria descriptiva generada por IA</p>
+                          <p className="text-xs text-slate-500">.docx listo para imprimir</p>
+                        </div>
+                      </label>
+                    )}
+                    {satiPreFilled && (
+                      <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" defaultChecked className="mt-1 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                        <div>
+                          <p className="text-sm font-medium text-[#1B2B4B]">📝 Declaración Jurada SATI pre-llenada</p>
+                          <p className="text-xs text-slate-500">PDF con datos del proyecto</p>
+                        </div>
+                      </label>
+                    )}
+                    <label className="flex items-start gap-3 p-3 rounded-lg border border-[#2563EB]/30 bg-[#2563EB]/5 hover:bg-[#2563EB]/10 cursor-pointer transition-colors">
+                      <input type="checkbox" defaultChecked className="mt-1 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                      <div>
+                        <p className="text-sm font-medium text-[#1B2B4B]">📦 Todo junto (.zip)</p>
+                        <p className="text-xs text-slate-500">Incluye checklist + formularios + resumen</p>
+                      </div>
+                    </label>
+                  </div>
+                  <div className="flex justify-end gap-2 p-5 border-t border-slate-100">
+                    <Button variant="outline" onClick={() => setShowDownloadModal(false)}>Cancelar</Button>
+                    <Button className="bg-[#1B2B4B] text-white gap-2" onClick={() => setShowDownloadModal(false)}>
+                      <Download className="w-4 h-4" /> Descargar seleccionados
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
