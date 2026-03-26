@@ -326,6 +326,7 @@ export default function NuevoPermiso() {
   const [memoriaUsed, setMemoriaUsed] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [expandedHowToFix, setExpandedHowToFix] = useState<Record<string, boolean>>({});
+  const [docUploadAttempts, setDocUploadAttempts] = useState<Record<string, number>>({});
 
   const steps = [
     { id: 1, name: "Datos del proyecto" },
@@ -481,15 +482,41 @@ export default function NuevoPermiso() {
   }, []);
 
   const simulateUpload = useCallback((docKey: string, docIndex: number) => {
+    let isReupload = false;
+    setDocUploadAttempts(prev => {
+      const next = (prev[docKey] || 0) + 1;
+      isReupload = next > 1;
+      return { ...prev, [docKey]: next };
+    });
     setDocStates(prev => ({ ...prev, [docKey]: { status: "uploading" } }));
     setTimeout(() => {
       setDocStates(prev => ({ ...prev, [docKey]: { status: "analyzing" } }));
       setTimeout(() => {
-        const result = analysisResults[docIndex % analysisResults.length];
-        setDocStates(prev => ({
-          ...prev,
-          [docKey]: { status: result.status, message: result.message, extractedData: result.extractedData },
-        }));
+        setDocUploadAttempts(current => {
+          const currentAttempts = current[docKey] || 1;
+          if (currentAttempts > 1) {
+            const correctedData = [
+              "Documento corregido — verificado correctamente",
+              "Información actualizada — datos consistentes",
+              "Versión corregida aprobada — cumple requisitos",
+            ];
+            setDocStates(prev => ({
+              ...prev,
+              [docKey]: {
+                status: "approved",
+                extractedData: correctedData[docIndex % correctedData.length],
+                message: undefined,
+              },
+            }));
+          } else {
+            const result = analysisResults[docIndex % analysisResults.length];
+            setDocStates(prev => ({
+              ...prev,
+              [docKey]: { status: result.status, message: result.message, extractedData: result.extractedData },
+            }));
+          }
+          return current;
+        });
       }, 1500 + Math.random() * 1500);
     }, 800);
   }, []);
@@ -594,7 +621,7 @@ export default function NuevoPermiso() {
 
                 <div className="space-y-2">
                   <Label htmlFor="tipo" className="text-sm font-medium text-slate-700">Tipo de permiso *</Label>
-                  <Select value={tipoPermiso} onValueChange={(v) => { setTipoPermiso(v); setDocStates({}); }}>
+                  <Select value={tipoPermiso} onValueChange={(v) => { setTipoPermiso(v); setDocStates({}); setDocUploadAttempts({}); setExpandedHowToFix({}); }}>
                     <SelectTrigger id="tipo" className="border-[#E5E7EB] focus:ring-[#2563EB]">
                       <SelectValue placeholder="Seleccionar tipo" />
                     </SelectTrigger>
@@ -907,21 +934,29 @@ export default function NuevoPermiso() {
                       "px-5 py-4 transition-colors",
                       isApproved && "bg-emerald-50/30",
                       isWarning && "bg-amber-50/30",
-                      isError && "bg-red-50/20"
+                      isError && "bg-red-50/40"
                     )}>
                       <div className="flex items-start gap-4">
                         <div className={cn(
                           "mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
-                          isApproved ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-200 bg-slate-50",
+                          isApproved ? "bg-emerald-500 border-emerald-500 text-white" :
+                          isError ? "bg-red-500 border-red-500 text-white" :
+                          isWarning ? "bg-amber-500 border-amber-500 text-white" :
+                          "border-slate-200 bg-slate-50",
                         )}>
                           {isApproved && <CheckCircle2 className="w-3 h-3" />}
+                          {isError && <XCircle className="w-3 h-3" />}
+                          {isWarning && <AlertTriangle className="w-3 h-3" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                            <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : "text-[#1B2B4B]")}>{doc.name}</span>
+                            <span className={cn("text-sm font-medium", isApproved ? "text-emerald-700" : isError ? "text-red-700" : isWarning ? "text-amber-700" : "text-[#1B2B4B]")}>{doc.name}</span>
                             <AiBadgeLabel type={doc.ai} />
                             {isError && doc.ai === "critical" && (
                               <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full border bg-red-50 text-red-700 border-red-200">Crítico</span>
+                            )}
+                            {isApproved && (docUploadAttempts[key] || 0) > 1 && (
+                              <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Corregido ✓</span>
                             )}
                           </div>
                           <p className="text-xs text-slate-500 leading-relaxed mb-2">{doc.detail}</p>
@@ -959,7 +994,9 @@ export default function NuevoPermiso() {
                           {state.status === "analyzing" && (
                             <div className="flex items-center gap-2">
                               <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
-                              <span className="text-xs text-blue-500">Analizando con IA...</span>
+                              <span className="text-xs text-blue-500">
+                                {(docUploadAttempts[key] || 0) > 1 ? "Re-analizando documento corregido..." : "Analizando con IA..."}
+                              </span>
                             </div>
                           )}
 
@@ -981,42 +1018,67 @@ export default function NuevoPermiso() {
                           )}
 
                           {isWarning && (
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-1.5 text-xs text-amber-600">
-                                  <AlertTriangle className="w-3.5 h-3.5" />
-                                  <span className="font-medium">{state.message}</span>
+                            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
+                              <div className="flex items-start gap-2">
+                                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                  <p className="text-xs font-semibold text-amber-700">Observación detectada por la IA</p>
+                                  <p className="text-xs text-amber-600 mt-0.5">{state.message}</p>
                                 </div>
+                              </div>
+                              <div className="ml-6 space-y-1.5">
                                 <button
-                                  className="text-[11px] text-[#2563EB] hover:underline mt-1 ml-5 flex items-center gap-1"
+                                  className="text-[11px] text-[#2563EB] hover:underline flex items-center gap-1"
                                   onClick={() => setExpandedHowToFix(prev => ({ ...prev, [key]: !prev[key] }))}
                                 >
-                                  Cómo resolverlo →
+                                  {expandedHowToFix[key] ? "Ocultar instrucciones ↑" : "Cómo resolverlo →"}
                                 </button>
                                 {expandedHowToFix[key] && (
-                                  <div className="ml-5 mt-1.5 text-[11px] text-slate-600 bg-amber-50 rounded-lg px-3 py-2 border border-amber-100">
+                                  <div className="text-[11px] text-slate-700 bg-white rounded-lg px-3 py-2 border border-amber-100 leading-relaxed">
                                     Revisá el documento y corregí la sección indicada. Volvé a subir el archivo actualizado para que la IA lo analice nuevamente.
                                   </div>
                                 )}
                               </div>
-                              <Button variant="outline" size="sm" className="shrink-0 text-xs h-7 gap-1 text-amber-600 border-amber-300" onClick={() => simulateUpload(key, i)}>
-                                <UploadCloud className="w-3 h-3" /> Subir versión corregida
-                              </Button>
+                              <div className="flex justify-end pt-1">
+                                <Button size="sm" className="text-xs h-8 gap-1.5 bg-amber-600 hover:bg-amber-700 text-white" onClick={() => simulateUpload(key, i)}>
+                                  <UploadCloud className="w-3.5 h-3.5" /> Subir versión corregida
+                                </Button>
+                              </div>
                             </div>
                           )}
 
                           {isError && (
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-1.5 text-xs text-red-600">
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  <span className="font-medium">{state.message}</span>
+                            <div className="rounded-lg border border-red-200 bg-red-50 p-3 space-y-2">
+                              <div className="flex items-start gap-2">
+                                <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                  <p className="text-xs font-semibold text-red-700">Error detectado por la IA</p>
+                                  <p className="text-xs text-red-600 mt-0.5">{state.message}</p>
                                 </div>
-                                <p className="text-[11px] text-slate-500 mt-0.5 ml-5">Corregí el documento y volvé a subirlo para continuar.</p>
                               </div>
-                              <Button variant="outline" size="sm" className="shrink-0 text-xs h-7 gap-1 text-red-600 border-red-300" onClick={() => simulateUpload(key, i)}>
-                                <UploadCloud className="w-3 h-3" /> Subir documento correcto
-                              </Button>
+                              <div className="ml-6 space-y-1.5">
+                                <button
+                                  className="text-[11px] text-[#2563EB] hover:underline flex items-center gap-1"
+                                  onClick={() => setExpandedHowToFix(prev => ({ ...prev, [key]: !prev[key] }))}
+                                >
+                                  {expandedHowToFix[key] ? "Ocultar instrucciones ↑" : "¿Cómo corregirlo? →"}
+                                </button>
+                                {expandedHowToFix[key] && (
+                                  <div className="text-[11px] text-slate-700 bg-white rounded-lg px-3 py-2 border border-red-100 leading-relaxed">
+                                    <p className="font-medium mb-1">Para corregir este error:</p>
+                                    <ol className="list-decimal list-inside space-y-0.5 text-slate-600">
+                                      <li>Revisá el documento original y corregí el problema indicado</li>
+                                      <li>Guardá el documento actualizado en tu computadora</li>
+                                      <li>Hacé clic en "Subir versión corregida" para que la IA lo analice nuevamente</li>
+                                    </ol>
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex justify-end pt-1">
+                                <Button size="sm" className="text-xs h-8 gap-1.5 bg-red-600 hover:bg-red-700 text-white" onClick={() => simulateUpload(key, i)}>
+                                  <UploadCloud className="w-3.5 h-3.5" /> Subir versión corregida
+                                </Button>
+                              </div>
                             </div>
                           )}
 
