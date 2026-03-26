@@ -111,9 +111,10 @@ export default function Landing() {
             transition={{ duration: 0.8 }}
             className="max-w-xl w-full"
           >
-            <Badge className="bg-[#1B2B4B] text-white rounded-full px-4 py-1.5 mb-8 hover:bg-[#1B2B4B] whitespace-normal text-center h-auto leading-relaxed text-xs">
+            <Badge className="bg-[#1B2B4B] text-white rounded-full px-4 py-1.5 mb-4 hover:bg-[#1B2B4B] whitespace-normal text-center h-auto leading-relaxed text-xs">
               Disponible en Paraguay · Próximamente México y Colombia
             </Badge>
+            <p className="text-sm font-medium text-[#2563EB] tracking-wide uppercase mb-4">La forma inteligente de gestionar permisos municipales</p>
             <h1 className="text-4xl sm:text-[44px] lg:text-[52px] font-bold text-[#1B2B4B] leading-[1.1] mb-6 tracking-tight">
               Permisos municipales sin vueltas. Con inteligencia artificial.
             </h1>
