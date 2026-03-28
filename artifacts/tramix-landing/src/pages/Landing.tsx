@@ -48,27 +48,27 @@ export default function Landing() {
         className={`fixed top-0 w-full z-50 transition-all duration-300 ${
           isScrolled
             ? "bg-white/80 backdrop-blur-md border-b border-[#E5E7EB] shadow-sm"
-            : "bg-white border-b border-transparent"
+            : "bg-transparent border-b border-transparent"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo("hero")}>
-            <span className="font-bold text-xl tracking-tight text-[#1B2B4B]">Smartpermit</span>
+            <span className={`font-bold text-xl tracking-tight transition-colors duration-300 ${isScrolled ? "text-[#1B2B4B]" : "text-white"}`}>Smartpermit</span>
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
-            <button onClick={() => scrollTo("por-que")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Por qué Smartpermit</button>
-            <button onClick={() => scrollTo("como-funciona")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Cómo funciona</button>
-            <button onClick={() => scrollTo("precios")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">Precios</button>
-            <button onClick={() => scrollTo("faq")} className="text-sm font-medium text-[#6B7280] hover:text-[#1B2B4B] transition-colors">FAQ</button>
+            <button onClick={() => scrollTo("por-que")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Por qué Smartpermit</button>
+            <button onClick={() => scrollTo("como-funciona")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Cómo funciona</button>
+            <button onClick={() => scrollTo("precios")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Precios</button>
+            <button onClick={() => scrollTo("faq")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>FAQ</button>
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/dashboard"><Button variant="ghost" className="font-medium text-[#1B2B4B]">Iniciar sesión</Button></Link>
-            <Link href="/dashboard"><Button className="rounded-lg font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">Empezar gratis</Button></Link>
+            <Link href="/dashboard"><Button variant="ghost" className={`font-medium transition-colors ${isScrolled ? "text-[#1B2B4B]" : "text-white hover:text-white/80 hover:bg-white/10"}`}>Iniciar sesión</Button></Link>
+            <Link href="/dashboard"><Button className={`rounded-lg font-semibold transition-colors ${isScrolled ? "bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90" : "bg-white text-[#1B2B4B] hover:bg-white/90"}`}>Empezar gratis</Button></Link>
           </div>
 
-          <button className="md:hidden p-2 text-[#1B2B4B]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <button className={`md:hidden p-2 transition-colors ${isScrolled ? "text-[#1B2B4B]" : "text-white"}`} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
         </div>
@@ -85,60 +85,47 @@ export default function Landing() {
         )}
       </header>
 
-      <section id="hero" className="pt-20 lg:pt-0 min-h-screen flex flex-col lg:flex-row items-center lg:items-stretch">
-        <div className="w-full h-[240px] p-4 pb-0 lg:hidden block">
-          <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-lg">
-            <video autoPlay loop muted playsInline poster={`${import.meta.env.BASE_URL}hero-poster.jpg`} className="absolute inset-0 w-full h-full object-cover">
-              <source src={`${import.meta.env.BASE_URL}hero-video.mp4`} type="video/mp4" />
-            </video>
-            <div className="absolute inset-0" style={{ backgroundColor: "rgba(27, 43, 75, 0.15)" }} />
-          </div>
-        </div>
+      <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <video autoPlay loop muted playsInline poster={`${import.meta.env.BASE_URL}hero-poster.jpg`} className="absolute inset-0 w-full h-full object-cover z-0">
+          <source src={`${import.meta.env.BASE_URL}hero-video.mp4`} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-[#1B2B4B]/65 z-[1]" />
 
-        <div className="hidden lg:block w-1/2 p-6 pr-0 h-screen sticky top-0 py-6">
-          <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl">
-            <video autoPlay loop muted playsInline poster={`${import.meta.env.BASE_URL}hero-poster.jpg`} className="absolute inset-0 w-full h-full object-cover">
-              <source src={`${import.meta.env.BASE_URL}hero-video.mp4`} type="video/mp4" />
-            </video>
-            <div className="absolute inset-0" style={{ backgroundColor: "rgba(27, 43, 75, 0.15)" }} />
-          </div>
-        </div>
-
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 lg:p-20">
+        <div className="relative z-[2] w-full flex items-center justify-center p-6 sm:p-12 lg:p-20 pt-24 lg:pt-20">
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="max-w-xl w-full"
+            className="max-w-3xl w-full text-center"
           >
-            <Badge className="bg-[#1B2B4B] text-white rounded-full px-4 py-1.5 mb-4 hover:bg-[#1B2B4B] whitespace-normal text-center h-auto leading-relaxed text-xs">
+            <Badge className="bg-white/15 text-white rounded-full px-4 py-1.5 mb-6 hover:bg-white/20 whitespace-normal text-center h-auto leading-relaxed text-xs border border-white/20 backdrop-blur-sm">
               Disponible en Paraguay · Próximamente México y Colombia
             </Badge>
-            <p className="text-sm font-medium text-[#2563EB] tracking-wide uppercase mb-4">La forma inteligente de gestionar permisos municipales</p>
-            <h1 className="text-4xl sm:text-[44px] lg:text-[52px] font-bold text-[#1B2B4B] leading-[1.1] mb-6 tracking-tight">
+            <p className="text-sm font-medium text-[#60A5FA] tracking-wide uppercase mb-4">La forma inteligente de gestionar permisos municipales</p>
+            <h1 className="text-4xl sm:text-[48px] lg:text-[60px] font-bold text-white leading-[1.1] mb-6 tracking-tight">
               Permisos municipales sin vueltas. Con inteligencia artificial.
             </h1>
-            <p className="text-lg text-[#6B7280] mb-10 leading-relaxed max-w-[480px]">
+            <p className="text-lg text-white/75 mb-10 leading-relaxed max-w-[560px] mx-auto">
               Generamos el checklist exacto para tu municipio, detectamos errores antes de presentar y hacemos seguimiento de tus trámites en tiempo real. Lo que hoy te lleva 5 horas, con nosotros son 20 minutos.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
+            <div className="flex flex-col sm:flex-row gap-4 mb-10 justify-center">
               <Link href="/dashboard">
-                <Button className="rounded-lg text-base py-3 px-6 h-auto font-semibold bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90">
+                <Button className="rounded-lg text-base py-3.5 px-8 h-auto font-semibold bg-white text-[#1B2B4B] hover:bg-white/90 shadow-lg">
                   Empezar gratis
                 </Button>
               </Link>
               <Button
                 variant="outline"
-                className="rounded-lg text-base py-3 px-6 h-auto font-semibold bg-white border-[#1B2B4B] text-[#1B2B4B] hover:bg-gray-50"
+                className="rounded-lg text-base py-3.5 px-8 h-auto font-semibold bg-transparent border-white/40 text-white hover:bg-white/10"
                 onClick={() => scrollTo("como-funciona")}
               >
                 Ver cómo funciona
               </Button>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#6B7280]">
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#2563EB]" /> Sin tarjeta de crédito</span>
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#2563EB]" /> Setup en 5 minutos</span>
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#2563EB]" /> Datos municipales verificados</span>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/60 justify-center">
+              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Sin tarjeta de crédito</span>
+              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Setup en 5 minutos</span>
+              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Datos municipales verificados</span>
             </div>
           </motion.div>
         </div>
