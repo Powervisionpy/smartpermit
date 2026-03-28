@@ -98,7 +98,7 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 - **Stack**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion + Lucide React + Wouter (routing) + Leaflet/react-leaflet (maps)
 - **Type**: Static frontend only — no backend, no database
-- **Design**: Deep navy (#1B2B4B) + electric blue (#2563EB) accent, Inter font, clean minimal style
+- **Design**: ClickUp-inspired SaaS style — white background (#FFFFFF) + purple accent (#7B68EE) + gradient text (purple→pink→blue) + dark buttons (#202020, rounded-[15px]), glassmorphism cards (backdrop-blur), Plus Jakarta Sans + Inter fonts, fade-in scroll animations via Framer Motion
 - **All copy in Spanish**
 - **Routes**:
   - `/` — Landing page (`src/pages/Landing.tsx`): Hero with video, Social Proof, Problem, "¿Por qué Smartpermit?" section, How It Works, Pricing, FAQ, CTA, Footer
