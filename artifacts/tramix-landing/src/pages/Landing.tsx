@@ -187,140 +187,126 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-28 bg-white">
-        <div className="max-w-[980px] mx-auto px-6">
-          <FadeIn className="text-center mb-6">
-            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">El problema</p>
-            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
-              Gestionar permisos es un proceso<br className="hidden sm:block" /> roto que nadie resolvió. Hasta ahora.
-            </h2>
-          </FadeIn>
-          <FadeIn className="text-center mb-20">
-            <p className="text-lg text-[#86868b] max-w-[600px] mx-auto font-light leading-relaxed">
-              Los arquitectos pierden semanas en burocracia que podría automatizarse.
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                title: "5 a 15 horas perdidas",
-                desc: "Cada permiso consume horas investigando requisitos, completando formularios a mano y haciendo seguimiento por teléfono.",
-                gradient: "from-[#FF6B6B] to-[#FF8E53]",
-              },
-              {
-                title: "Rechazos evitables",
-                desc: "El 40% de los expedientes se presentan con errores. Cada rechazo cuesta 2 a 4 semanas de demora.",
-                gradient: "from-[#667EEA] to-[#764BA2]",
-              },
-              {
-                title: "Cada municipio es diferente",
-                desc: "Los requisitos cambian por municipio, por tipo de permiso y sin aviso. Mantenerse actualizado es imposible.",
-                gradient: "from-[#11998E] to-[#38EF7D]",
-              },
-            ].map((item, i) => (
-              <ScaleIn key={i} delay={i * 0.1}>
-                <div className="group relative bg-[#f5f5f7] rounded-2xl p-8 h-full hover:bg-[#e8e8ed] transition-colors duration-500">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} mb-6 opacity-80`} />
-                  <h3 className="text-xl font-semibold text-[#1d1d1f] mb-3 tracking-tight">{item.title}</h3>
-                  <p className="text-[15px] text-[#86868b] leading-relaxed">{item.desc}</p>
+      <section id="como-funciona" className="py-4 bg-[#f5f5f7]">
+        <div className="max-w-[1120px] mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <ScaleIn>
+              <div className="relative bg-white rounded-3xl overflow-hidden group h-[520px] flex flex-col">
+                <div className="text-center pt-12 px-8 pb-6 z-10">
+                  <h3 className="text-[32px] font-semibold text-[#1d1d1f] tracking-tight leading-[1.1] mb-3">Checklist inteligente</h3>
+                  <p className="text-[17px] text-[#86868b] leading-relaxed max-w-[360px] mx-auto mb-2">
+                    La IA genera el checklist exacto para tu municipio y tipo de permiso. Sin investigar.
+                  </p>
+                  <Link href="/dashboard">
+                    <button className="text-[#0066CC] hover:text-[#0055B3] text-base font-medium inline-flex items-center gap-1 transition-colors mt-2">
+                      Empezar <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </Link>
                 </div>
-              </ScaleIn>
-            ))}
+                <div className="flex-1 relative overflow-hidden">
+                  <img
+                    src={`${import.meta.env.BASE_URL}section-ai-checklist.png`}
+                    alt="Checklist inteligente con IA"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              </div>
+            </ScaleIn>
+
+            <ScaleIn delay={0.1}>
+              <div className="relative bg-white rounded-3xl overflow-hidden group h-[520px] flex flex-col">
+                <div className="text-center pt-12 px-8 pb-6 z-10">
+                  <h3 className="text-[32px] font-semibold text-[#1d1d1f] tracking-tight leading-[1.1] mb-3">Detección de errores</h3>
+                  <p className="text-[17px] text-[#86868b] leading-relaxed max-w-[360px] mx-auto mb-2">
+                    Analizamos tu documentación antes de presentar. Evitá rechazos costosos.
+                  </p>
+                  <Link href="/nuevo-permiso">
+                    <button className="text-[#0066CC] hover:text-[#0055B3] text-base font-medium inline-flex items-center gap-1 transition-colors mt-2">
+                      Ver cómo funciona <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </Link>
+                </div>
+                <div className="flex-1 relative overflow-hidden">
+                  <img
+                    src={`${import.meta.env.BASE_URL}section-error-detection.png`}
+                    alt="Detección de errores con IA"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              </div>
+            </ScaleIn>
           </div>
-        </div>
-      </section>
 
-      <section id="como-funciona" className="py-28 bg-[#f5f5f7]">
-        <div className="max-w-[680px] mx-auto px-6">
-          <FadeIn className="text-center mb-20">
-            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">Cómo funciona</p>
-            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
-              De 5 horas a 20 minutos.<br />En 4 pasos simples.
-            </h2>
-          </FadeIn>
-
-          <div className="space-y-16">
-            {[
-              {
-                num: "01",
-                title: "Ingresás tu proyecto",
-                desc: "Seleccionás el municipio, el tipo de permiso y la superficie. Podés subir tu anteproyecto en PDF si ya lo tenés.",
-              },
-              {
-                num: "02",
-                title: "La IA analiza los requisitos",
-                desc: "Consultamos nuestra base de datos municipal actualizada y generamos el checklist exacto para tu caso específico.",
-              },
-              {
-                num: "03",
-                title: "Detectamos errores antes",
-                desc: "Analizamos tu proyecto contra el código de edificación municipal. Te avisamos si algo va a causar un rechazo.",
-              },
-              {
-                num: "04",
-                title: "Seguimiento en tiempo real",
-                desc: "Una vez presentado, el dashboard muestra el estado actualizado de cada trámite con alertas automáticas.",
-              },
-            ].map((step, i) => (
-              <FadeIn key={i} delay={i * 0.08}>
-                <div className="flex gap-8 items-start">
-                  <span className="text-[56px] font-semibold text-[#d2d2d7] leading-none tracking-tighter shrink-0">{step.num}</span>
-                  <div className="pt-2">
-                    <h3 className="text-xl font-semibold text-[#1d1d1f] mb-2 tracking-tight">{step.title}</h3>
-                    <p className="text-[15px] text-[#86868b] leading-relaxed">{step.desc}</p>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ScaleIn delay={0.15}>
+              <div className="relative bg-[#1d1d1f] rounded-3xl overflow-hidden group h-[520px] flex flex-col">
+                <div className="text-center pt-12 px-8 pb-6 z-10">
+                  <h3 className="text-[32px] font-semibold text-white tracking-tight leading-[1.1] mb-3">Seguimiento en tiempo real</h3>
+                  <p className="text-[17px] text-white/50 leading-relaxed max-w-[360px] mx-auto mb-2">
+                    Dashboard con el estado de cada trámite. Alertas automáticas de vencimientos.
+                  </p>
+                  <Link href="/seguimiento">
+                    <button className="text-[#2997FF] hover:text-[#6CB8FF] text-base font-medium inline-flex items-center gap-1 transition-colors mt-2">
+                      Ver seguimiento <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </Link>
                 </div>
-              </FadeIn>
-            ))}
+                <div className="flex-1 relative overflow-hidden">
+                  <img
+                    src={`${import.meta.env.BASE_URL}section-tracking.png`}
+                    alt="Seguimiento de trámites"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              </div>
+            </ScaleIn>
+
+            <ScaleIn delay={0.2}>
+              <div className="relative bg-[#f5f5f7] rounded-3xl overflow-hidden group h-[520px] flex flex-col border border-black/5">
+                <div className="text-center pt-12 px-8 pb-6 z-10">
+                  <h3 className="text-[32px] font-semibold text-[#1d1d1f] tracking-tight leading-[1.1] mb-3">Hecho para equipos</h3>
+                  <p className="text-[17px] text-[#86868b] leading-relaxed max-w-[360px] mx-auto mb-2">
+                    Gestioná múltiples permisos con tu equipo. Cada hora ahorrada es un proyecto nuevo.
+                  </p>
+                  <button onClick={() => scrollTo("precios")} className="text-[#0066CC] hover:text-[#0055B3] text-base font-medium inline-flex items-center gap-1 transition-colors mt-2">
+                    Ver planes <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex-1 relative overflow-hidden">
+                  <img
+                    src={`${import.meta.env.BASE_URL}section-team.png`}
+                    alt="Equipos de arquitectura"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              </div>
+            </ScaleIn>
           </div>
         </div>
       </section>
 
       <section id="por-que" className="py-28 bg-white">
         <div className="max-w-[980px] mx-auto px-6">
-          <FadeIn className="text-center mb-6">
-            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">Beneficios</p>
-            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
-              Diseñado para que trabajes<br className="hidden sm:block" /> en lo que importa.
+          <FadeIn className="text-center mb-20">
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em] mb-6">
+              De 5 horas a 20 minutos.<br />En 4 pasos simples.
             </h2>
           </FadeIn>
-          <FadeIn className="text-center mb-20">
-            <p className="text-lg text-[#86868b] max-w-[520px] mx-auto font-light leading-relaxed">
-              Agentes de IA que automatizan lo tedioso y liberan tu equipo para lo que realmente importa.
-            </p>
-          </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {[
-              {
-                title: "Acelerá los plazos",
-                desc: "Reducí semanas de gestión burocrática a minutos. Nuestros agentes procesan requisitos y verifican documentación al instante.",
-                gradient: "from-[#0066CC] to-[#5AC8FA]",
-              },
-              {
-                title: "Más ingresos, más rentabilidad",
-                desc: "Gestioná más permisos simultáneamente sin aumentar personal. Cada hora ahorrada es una hora invertida en nuevos proyectos.",
-                gradient: "from-[#34C759] to-[#30D158]",
-              },
-              {
-                title: "Menores costos operativos",
-                desc: "Eliminá la duplicación de esfuerzos, los rechazos costosos y el seguimiento manual. Reducí costos hasta en un 60%.",
-                gradient: "from-[#FF9500] to-[#FF6B00]",
-              },
-              {
-                title: "IA que aprende de cada trámite",
-                desc: "Agentes inteligentes que anticipan problemas y optimizan el flujo de trabajo de tu equipo de forma continua.",
-                gradient: "from-[#AF52DE] to-[#5856D6]",
-              },
-            ].map((item, i) => (
-              <ScaleIn key={i} delay={i * 0.08}>
-                <div className="group relative bg-[#f5f5f7] rounded-2xl p-10 h-full hover:bg-[#e8e8ed] transition-all duration-500">
-                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.gradient} mb-6`} />
-                  <h3 className="text-2xl font-semibold text-[#1d1d1f] mb-3 tracking-tight">{item.title}</h3>
-                  <p className="text-[15px] text-[#86868b] leading-[1.7]">{item.desc}</p>
+              { num: "01", title: "Ingresás tu proyecto", desc: "Seleccionás municipio, tipo de permiso y superficie." },
+              { num: "02", title: "La IA analiza", desc: "Generamos el checklist exacto para tu caso específico." },
+              { num: "03", title: "Detectamos errores", desc: "Te avisamos si algo va a causar un rechazo antes de presentar." },
+              { num: "04", title: "Seguimiento", desc: "Dashboard con estado actualizado y alertas automáticas." },
+            ].map((step, i) => (
+              <FadeIn key={i} delay={i * 0.1}>
+                <div className="text-center">
+                  <span className="text-[64px] font-semibold text-[#d2d2d7] leading-none tracking-tighter block mb-4">{step.num}</span>
+                  <h3 className="text-lg font-semibold text-[#1d1d1f] mb-2 tracking-tight">{step.title}</h3>
+                  <p className="text-sm text-[#86868b] leading-relaxed">{step.desc}</p>
                 </div>
-              </ScaleIn>
+              </FadeIn>
             ))}
           </div>
         </div>
