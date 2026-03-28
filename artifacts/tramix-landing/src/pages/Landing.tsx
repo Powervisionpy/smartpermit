@@ -1,10 +1,8 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Check, Clock, XCircle, Map, Menu, X, ArrowRight, Zap, TrendingUp, DollarSign, Cog, BrainCircuit } from "lucide-react";
+import { Check, Menu, X, ArrowRight, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
@@ -15,10 +13,24 @@ import {
 function FadeIn({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.7, delay, ease: [0.25, 0.4, 0.25, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function ScaleIn({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.7, delay, ease: [0.25, 0.4, 0.25, 1] }}
       className={className}
     >
       {children}
@@ -43,45 +55,72 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans text-foreground">
+    <div className="min-h-screen bg-white font-sans text-[#1d1d1f] antialiased">
       <header
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+        className={`fixed top-0 w-full z-50 transition-all duration-500 ${
           isScrolled
-            ? "bg-white/80 backdrop-blur-md border-b border-[#E5E7EB] shadow-sm"
-            : "bg-transparent border-b border-transparent"
+            ? "bg-white/80 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5"
+            : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo("hero")}>
-            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-14 transition-all duration-300" />
+        <div className="max-w-[980px] mx-auto px-6 h-12 flex items-center justify-between">
+          <div className="flex items-center cursor-pointer" onClick={() => scrollTo("hero")}>
+            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-10 transition-all duration-300" />
           </div>
 
-          <nav className="hidden md:flex items-center gap-8">
-            <button onClick={() => scrollTo("por-que")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Por qué Smartpermit</button>
-            <button onClick={() => scrollTo("como-funciona")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Cómo funciona</button>
-            <button onClick={() => scrollTo("precios")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>Precios</button>
-            <button onClick={() => scrollTo("faq")} className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#6B7280] hover:text-[#1B2B4B]" : "text-white/70 hover:text-white"}`}>FAQ</button>
+          <nav className="hidden md:flex items-center gap-7">
+            {[
+              { label: "Beneficios", id: "por-que" },
+              { label: "Cómo funciona", id: "como-funciona" },
+              { label: "Precios", id: "precios" },
+              { label: "FAQ", id: "faq" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => scrollTo(item.id)}
+                className={`text-xs font-normal transition-colors ${
+                  isScrolled
+                    ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-4">
-            <Link href="/dashboard"><Button variant="ghost" className={`font-medium transition-colors ${isScrolled ? "text-[#1B2B4B]" : "text-white hover:text-white/80 hover:bg-white/10"}`}>Iniciar sesión</Button></Link>
-            <Link href="/dashboard"><Button className={`rounded-lg font-semibold transition-colors ${isScrolled ? "bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90" : "bg-white text-[#1B2B4B] hover:bg-white/90"}`}>Empezar gratis</Button></Link>
+          <div className="hidden md:flex items-center gap-5">
+            <Link href="/dashboard">
+              <button className={`text-xs font-normal transition-colors ${isScrolled ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]" : "text-white/80 hover:text-white"}`}>
+                Iniciar sesión
+              </button>
+            </Link>
+            <Link href="/dashboard">
+              <button className={`text-xs font-medium rounded-full px-4 py-1.5 transition-all ${isScrolled ? "bg-[#0066CC] text-white hover:bg-[#0055B3]" : "bg-white/20 backdrop-blur-sm text-white hover:bg-white/30 border border-white/20"}`}>
+                Empezar gratis
+              </button>
+            </Link>
           </div>
 
-          <button className={`md:hidden p-2 transition-colors ${isScrolled ? "text-[#1B2B4B]" : "text-white"}`} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X /> : <Menu />}
+          <button className={`md:hidden p-1 transition-colors ${isScrolled ? "text-[#1d1d1f]" : "text-white"}`} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden absolute top-16 left-0 w-full bg-white border-b border-[#E5E7EB] shadow-lg flex flex-col p-4 gap-4">
-            <button onClick={() => scrollTo("como-funciona")} className="text-left py-2 font-medium text-[#6B7280]">Cómo funciona</button>
-            <button onClick={() => scrollTo("precios")} className="text-left py-2 font-medium text-[#6B7280]">Precios</button>
-            <button onClick={() => scrollTo("faq")} className="text-left py-2 font-medium text-[#6B7280]">FAQ</button>
-            <div className="h-px bg-[#E5E7EB] my-2" />
-            <Button variant="ghost" className="w-full justify-start text-[#1B2B4B]">Iniciar sesión</Button>
-            <Button className="w-full bg-[#1B2B4B] text-white">Empezar gratis</Button>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="md:hidden absolute top-12 left-0 w-full bg-white/95 backdrop-blur-xl border-b border-black/5 flex flex-col p-6 gap-4"
+          >
+            <button onClick={() => scrollTo("por-que")} className="text-left py-2 text-sm text-[#1d1d1f]/80">Beneficios</button>
+            <button onClick={() => scrollTo("como-funciona")} className="text-left py-2 text-sm text-[#1d1d1f]/80">Cómo funciona</button>
+            <button onClick={() => scrollTo("precios")} className="text-left py-2 text-sm text-[#1d1d1f]/80">Precios</button>
+            <button onClick={() => scrollTo("faq")} className="text-left py-2 text-sm text-[#1d1d1f]/80">FAQ</button>
+            <div className="h-px bg-black/5 my-1" />
+            <Link href="/dashboard"><button className="text-left py-2 text-sm text-[#0066CC]">Iniciar sesión</button></Link>
+            <Link href="/dashboard"><button className="w-full bg-[#0066CC] text-white rounded-full py-3 text-sm font-medium">Empezar gratis</button></Link>
+          </motion.div>
         )}
       </header>
 
@@ -89,364 +128,336 @@ export default function Landing() {
         <video autoPlay loop muted playsInline poster={`${import.meta.env.BASE_URL}hero-poster.jpg`} className="absolute inset-0 w-full h-full object-cover z-0">
           <source src={`${import.meta.env.BASE_URL}hero-video.mp4`} type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-[#1B2B4B]/65 z-[1]" />
+        <div className="absolute inset-0 bg-black/50 z-[1]" />
 
-        <div className="relative z-[2] w-full flex items-center justify-center p-6 sm:p-12 lg:p-20 pt-24 lg:pt-20">
+        <div className="relative z-[2] w-full flex items-center justify-center px-6 pt-20">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl w-full text-center"
+            transition={{ duration: 1, ease: [0.25, 0.4, 0.25, 1] }}
+            className="max-w-[680px] w-full text-center"
           >
-            <Badge className="bg-white/15 text-white rounded-full px-4 py-1.5 mb-6 hover:bg-white/20 whitespace-normal text-center h-auto leading-relaxed text-xs border border-white/20 backdrop-blur-sm">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="text-sm text-white/50 tracking-wide mb-6"
+            >
               Disponible en Paraguay · Próximamente México y Colombia
-            </Badge>
-            <p className="text-sm font-medium text-[#60A5FA] tracking-wide uppercase mb-4">La forma inteligente de gestionar permisos municipales</p>
-            <h1 className="text-4xl sm:text-[48px] lg:text-[60px] font-bold text-white leading-[1.1] mb-6 tracking-tight">
-              Permisos municipales sin vueltas. Con inteligencia artificial.
+            </motion.p>
+            <h1 className="text-[40px] sm:text-[56px] lg:text-[72px] font-semibold text-white leading-[1.05] mb-6 tracking-[-0.03em]">
+              Permisos municipales. Simplificados.
             </h1>
-            <p className="text-lg text-white/75 mb-10 leading-relaxed max-w-[560px] mx-auto">
-              Generamos el checklist exacto para tu municipio, detectamos errores antes de presentar y hacemos seguimiento de tus trámites en tiempo real. Lo que hoy te lleva 5 horas, con nosotros son 20 minutos.
+            <p className="text-lg sm:text-xl text-white/60 mb-10 leading-relaxed max-w-[500px] mx-auto font-light">
+              Inteligencia artificial que gestiona tus permisos de construcción de principio a fin.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mb-10 justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link href="/dashboard">
-                <Button className="rounded-lg text-base py-3.5 px-8 h-auto font-semibold bg-white text-[#1B2B4B] hover:bg-white/90 shadow-lg">
+                <button className="bg-[#0066CC] hover:bg-[#0055B3] text-white rounded-full text-base font-medium py-3.5 px-8 transition-all hover:scale-[1.02] active:scale-[0.98]">
                   Empezar gratis
-                </Button>
+                </button>
               </Link>
-              <Button
-                variant="outline"
-                className="rounded-lg text-base py-3.5 px-8 h-auto font-semibold bg-transparent border-white/40 text-white hover:bg-white/10"
+              <button
                 onClick={() => scrollTo("como-funciona")}
+                className="text-[#2997FF] hover:text-[#6CB8FF] text-base font-medium flex items-center gap-1 transition-colors"
               >
-                Ver cómo funciona
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/60 justify-center">
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Sin tarjeta de crédito</span>
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Setup en 5 minutos</span>
-              <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#60A5FA]" /> Datos municipales verificados</span>
+                Descubrí cómo funciona <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="bg-[#F8F9FA] py-8 border-y border-[#E5E7EB]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 bg-[#f5f5f7]">
+        <div className="max-w-[980px] mx-auto px-6">
           <FadeIn>
-            <p className="text-center text-sm font-medium text-[#6B7280] mb-8">
-              Usado por arquitectos y constructoras en Paraguay
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-              <div className="flex flex-col items-center">
-                <span className="text-4xl font-bold text-[#1B2B4B] mb-1">200+</span>
-                <span className="text-sm text-[#6B7280]">Permisos procesados</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-4xl font-bold text-[#1B2B4B] mb-1">94%</span>
-                <span className="text-sm text-[#6B7280]">Sin rechazo en primera presentación</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-4xl font-bold text-[#1B2B4B] mb-1">5 hs</span>
-                <span className="text-sm text-[#6B7280]">Ahorradas por permiso en promedio</span>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:divide-x divide-black/10">
+              {[
+                { value: "200+", label: "Permisos procesados" },
+                { value: "94%", label: "Aprobados sin observaciones" },
+                { value: "5 hs", label: "Ahorradas por permiso" },
+              ].map((stat, i) => (
+                <div key={i} className="text-center py-6 md:py-0">
+                  <span className="text-[48px] font-semibold text-[#1d1d1f] tracking-tight leading-none">{stat.value}</span>
+                  <p className="text-sm text-[#86868b] mt-2">{stat.label}</p>
+                </div>
+              ))}
             </div>
           </FadeIn>
         </div>
       </section>
 
-      <section id="problema" className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">El Problema</span>
-            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight mb-6">
-              El proceso de permisos es un caos que nadie resolvió
+      <section className="py-28 bg-white">
+        <div className="max-w-[980px] mx-auto px-6">
+          <FadeIn className="text-center mb-6">
+            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">El problema</p>
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
+              Gestionar permisos es un proceso<br className="hidden sm:block" /> roto que nadie resolvió. Hasta ahora.
             </h2>
-            <p className="text-lg text-[#6B7280]">
+          </FadeIn>
+          <FadeIn className="text-center mb-20">
+            <p className="text-lg text-[#86868b] max-w-[600px] mx-auto font-light leading-relaxed">
               Los arquitectos pierden semanas en burocracia que podría automatizarse.
             </p>
           </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FadeIn delay={0.1}>
-              <Card className="p-6 h-full rounded-xl border border-[#E5E7EB] bg-white shadow-none">
-                <Clock className="w-7 h-7 text-[#2563EB] mb-4" />
-                <h3 className="text-lg font-bold text-[#1B2B4B] mb-3">5 a 15 horas perdidas</h3>
-                <p className="text-[#6B7280] leading-relaxed text-[15px]">
-                  Cada permiso consume horas investigando qué documentos necesitás, completando formularios a mano y haciendo seguimiento por teléfono.
-                </p>
-              </Card>
-            </FadeIn>
-            <FadeIn delay={0.2}>
-              <Card className="p-6 h-full rounded-xl border border-[#E5E7EB] bg-white shadow-none">
-                <XCircle className="w-7 h-7 text-[#2563EB] mb-4" />
-                <h3 className="text-lg font-bold text-[#1B2B4B] mb-3">Rechazos evitables</h3>
-                <p className="text-[#6B7280] leading-relaxed text-[15px]">
-                  El 40% de los expedientes se presentan con errores. Cada rechazo cuesta 2 a 4 semanas de demora y estrés con el cliente.
-                </p>
-              </Card>
-            </FadeIn>
-            <FadeIn delay={0.3}>
-              <Card className="p-6 h-full rounded-xl border border-[#E5E7EB] bg-white shadow-none">
-                <Map className="w-7 h-7 text-[#2563EB] mb-4" />
-                <h3 className="text-lg font-bold text-[#1B2B4B] mb-3">Cada municipio es diferente</h3>
-                <p className="text-[#6B7280] leading-relaxed text-[15px]">
-                  Los requisitos cambian por municipio, por tipo de permiso y sin aviso. Mantenerse actualizado es imposible sin una herramienta dedicada.
-                </p>
-              </Card>
-            </FadeIn>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "5 a 15 horas perdidas",
+                desc: "Cada permiso consume horas investigando requisitos, completando formularios a mano y haciendo seguimiento por teléfono.",
+                gradient: "from-[#FF6B6B] to-[#FF8E53]",
+              },
+              {
+                title: "Rechazos evitables",
+                desc: "El 40% de los expedientes se presentan con errores. Cada rechazo cuesta 2 a 4 semanas de demora.",
+                gradient: "from-[#667EEA] to-[#764BA2]",
+              },
+              {
+                title: "Cada municipio es diferente",
+                desc: "Los requisitos cambian por municipio, por tipo de permiso y sin aviso. Mantenerse actualizado es imposible.",
+                gradient: "from-[#11998E] to-[#38EF7D]",
+              },
+            ].map((item, i) => (
+              <ScaleIn key={i} delay={i * 0.1}>
+                <div className="group relative bg-[#f5f5f7] rounded-2xl p-8 h-full hover:bg-[#e8e8ed] transition-colors duration-500">
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} mb-6 opacity-80`} />
+                  <h3 className="text-xl font-semibold text-[#1d1d1f] mb-3 tracking-tight">{item.title}</h3>
+                  <p className="text-[15px] text-[#86868b] leading-relaxed">{item.desc}</p>
+                </div>
+              </ScaleIn>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="como-funciona" className="py-24 bg-[#F8F9FA]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center mb-16">
-            <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">Cómo Funciona</span>
-            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight">
-              De 5 horas a 20 minutos. En 4 pasos simples.
+      <section id="como-funciona" className="py-28 bg-[#f5f5f7]">
+        <div className="max-w-[680px] mx-auto px-6">
+          <FadeIn className="text-center mb-20">
+            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">Cómo funciona</p>
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
+              De 5 horas a 20 minutos.<br />En 4 pasos simples.
             </h2>
           </FadeIn>
 
-          <div className="relative border-l-2 border-dashed border-[#E5E7EB] ml-4 md:ml-8 pl-8 md:pl-14 space-y-12">
+          <div className="space-y-16">
             {[
               {
+                num: "01",
                 title: "Ingresás tu proyecto",
                 desc: "Seleccionás el municipio, el tipo de permiso y la superficie. Podés subir tu anteproyecto en PDF si ya lo tenés.",
               },
               {
+                num: "02",
                 title: "La IA analiza los requisitos",
-                desc: "Consultamos nuestra base de datos municipal actualizada y generamos el checklist exacto para tu caso específico. No información genérica — lo que necesitás vos, para ese municipio, para ese permiso.",
+                desc: "Consultamos nuestra base de datos municipal actualizada y generamos el checklist exacto para tu caso específico.",
               },
               {
-                title: "Detectamos errores antes de presentar",
-                desc: "Analizamos tu proyecto contra el código de edificación municipal. Te avisamos si algo va a causar un rechazo antes de que pierdas semanas esperando.",
+                num: "03",
+                title: "Detectamos errores antes",
+                desc: "Analizamos tu proyecto contra el código de edificación municipal. Te avisamos si algo va a causar un rechazo.",
               },
               {
+                num: "04",
                 title: "Seguimiento en tiempo real",
-                desc: "Una vez presentado, el dashboard muestra el estado actualizado de cada trámite. Alertas automáticas si falta algo o vence un plazo.",
+                desc: "Una vez presentado, el dashboard muestra el estado actualizado de cada trámite con alertas automáticas.",
               },
             ].map((step, i) => (
-              <FadeIn key={i} delay={i * 0.1} className="relative">
-                <div className="absolute -left-[45px] md:-left-[73px] top-0 w-8 h-8 rounded-full bg-[#1B2B4B] text-white flex items-center justify-center font-bold text-sm">
-                  {i + 1}
+              <FadeIn key={i} delay={i * 0.08}>
+                <div className="flex gap-8 items-start">
+                  <span className="text-[56px] font-semibold text-[#d2d2d7] leading-none tracking-tighter shrink-0">{step.num}</span>
+                  <div className="pt-2">
+                    <h3 className="text-xl font-semibold text-[#1d1d1f] mb-2 tracking-tight">{step.title}</h3>
+                    <p className="text-[15px] text-[#86868b] leading-relaxed">{step.desc}</p>
+                  </div>
                 </div>
-                <h3 className="text-lg font-bold text-[#1B2B4B] mb-2">{step.title}</h3>
-                <p className="text-[#6B7280] text-[15px] leading-relaxed">{step.desc}</p>
               </FadeIn>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="por-que" className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">¿Por Qué Smartpermit?</span>
-            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight mb-6">
-              Flujos de trabajo más rápidos, mejores resultados.
+      <section id="por-que" className="py-28 bg-white">
+        <div className="max-w-[980px] mx-auto px-6">
+          <FadeIn className="text-center mb-6">
+            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">Beneficios</p>
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
+              Diseñado para que trabajes<br className="hidden sm:block" /> en lo que importa.
             </h2>
-            <p className="text-lg text-[#6B7280]">
-              Potencie sus operaciones con agentes de IA que automatizan lo tedioso y liberan su equipo para lo que realmente importa.
+          </FadeIn>
+          <FadeIn className="text-center mb-20">
+            <p className="text-lg text-[#86868b] max-w-[520px] mx-auto font-light leading-relaxed">
+              Agentes de IA que automatizan lo tedioso y liberan tu equipo para lo que realmente importa.
             </p>
           </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
-                icon: <Zap className="w-7 h-7" />,
-                title: "Acelerar los plazos del proyecto",
-                desc: "Reduzca semanas de gestión burocrática a minutos. Nuestros agentes de IA procesan requisitos, completan formularios y verifican documentación al instante.",
-                gradient: "from-blue-500 to-blue-600",
+                title: "Acelerá los plazos",
+                desc: "Reducí semanas de gestión burocrática a minutos. Nuestros agentes procesan requisitos y verifican documentación al instante.",
+                gradient: "from-[#0066CC] to-[#5AC8FA]",
               },
               {
-                icon: <TrendingUp className="w-7 h-7" />,
-                title: "Incrementar los ingresos y la rentabilidad",
-                desc: "Gestione más permisos simultáneamente sin aumentar personal. Cada hora ahorrada en burocracia es una hora invertida en nuevos proyectos.",
-                gradient: "from-emerald-500 to-emerald-600",
+                title: "Más ingresos, más rentabilidad",
+                desc: "Gestioná más permisos simultáneamente sin aumentar personal. Cada hora ahorrada es una hora invertida en nuevos proyectos.",
+                gradient: "from-[#34C759] to-[#30D158]",
               },
               {
-                icon: <DollarSign className="w-7 h-7" />,
-                title: "Menores gastos generales operativos",
-                desc: "Elimine la duplicación de esfuerzos, los rechazos costosos y el seguimiento manual. Reduzca sus costos operativos hasta en un 60%.",
-                gradient: "from-amber-500 to-orange-500",
+                title: "Menores costos operativos",
+                desc: "Eliminá la duplicación de esfuerzos, los rechazos costosos y el seguimiento manual. Reducí costos hasta en un 60%.",
+                gradient: "from-[#FF9500] to-[#FF6B00]",
               },
               {
-                icon: <BrainCircuit className="w-7 h-7" />,
-                title: "Potencie sus operaciones con agentes de IA",
-                desc: "Agentes inteligentes que aprenden de cada trámite, anticipan problemas y optimizan el flujo de trabajo de su equipo de forma continua.",
-                gradient: "from-violet-500 to-purple-600",
+                title: "IA que aprende de cada trámite",
+                desc: "Agentes inteligentes que anticipan problemas y optimizan el flujo de trabajo de tu equipo de forma continua.",
+                gradient: "from-[#AF52DE] to-[#5856D6]",
               },
             ].map((item, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <Card className="p-6 h-full rounded-xl border border-[#E5E7EB] bg-white shadow-none hover:shadow-md transition-shadow group">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${item.gradient} text-white mb-5 group-hover:scale-110 transition-transform`}>
-                    {item.icon}
-                  </div>
-                  <h3 className="text-lg font-bold text-[#1B2B4B] mb-3">{item.title}</h3>
-                  <p className="text-[#6B7280] leading-relaxed text-[15px]">{item.desc}</p>
-                </Card>
-              </FadeIn>
+              <ScaleIn key={i} delay={i * 0.08}>
+                <div className="group relative bg-[#f5f5f7] rounded-2xl p-10 h-full hover:bg-[#e8e8ed] transition-all duration-500">
+                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.gradient} mb-6`} />
+                  <h3 className="text-2xl font-semibold text-[#1d1d1f] mb-3 tracking-tight">{item.title}</h3>
+                  <p className="text-[15px] text-[#86868b] leading-[1.7]">{item.desc}</p>
+                </div>
+              </ScaleIn>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="precios" className="py-24 bg-[#F8F9FA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-[#2563EB] font-bold tracking-widest text-sm uppercase mb-4 block">Precios</span>
-            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight mb-6">
-              Simple y transparente. Sin sorpresas.
+      <section id="precios" className="py-28 bg-[#f5f5f7]">
+        <div className="max-w-[980px] mx-auto px-6">
+          <FadeIn className="text-center mb-6">
+            <p className="text-[#0066CC] text-sm font-medium tracking-wide mb-4">Precios</p>
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
+              Simple y transparente.
             </h2>
-            <p className="text-lg text-[#6B7280]">
+          </FadeIn>
+          <FadeIn className="text-center mb-16">
+            <p className="text-lg text-[#86868b] max-w-[480px] mx-auto font-light leading-relaxed">
               Empezá con precio de lanzamiento. Los primeros 20 clientes mantienen ese precio para siempre.
             </p>
           </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
-            <FadeIn delay={0.1}>
-              <Card className="p-8 rounded-xl border border-[#E5E7EB] bg-white shadow-none flex flex-col h-full">
-                <h3 className="text-xl font-bold text-[#1B2B4B] mb-1">Por permiso</h3>
-                <p className="text-sm text-[#6B7280] mb-1">pago único por trámite</p>
-                <p className="text-sm text-[#6B7280] mb-6">Para arquitectos con proyectos puntuales</p>
-                <div className="mb-6 flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-[#1B2B4B]">$29</span>
-                  <span className="text-lg text-[#6B7280] line-through">$59</span>
-                  <span className="text-sm text-[#6B7280]">USD</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px] mx-auto mb-10">
+            <ScaleIn delay={0.05}>
+              <div className="bg-white rounded-2xl p-8 flex flex-col h-full border border-black/5">
+                <p className="text-sm text-[#86868b] mb-1">Pago único</p>
+                <h3 className="text-xl font-semibold text-[#1d1d1f] mb-4">Por permiso</h3>
+                <div className="mb-6">
+                  <span className="text-[48px] font-semibold text-[#1d1d1f] tracking-tight leading-none">$29</span>
+                  <span className="text-lg text-[#86868b] line-through ml-2">$59</span>
+                  <span className="text-sm text-[#86868b] ml-1">USD</span>
                 </div>
+                <p className="text-sm text-[#86868b] mb-6">Para arquitectos con proyectos puntuales</p>
                 <div className="space-y-3 flex-1 mb-8">
-                  {[
-                    "Checklist personalizado por municipio",
-                    "Formularios pre-llenados",
-                    "Detección de errores",
-                    "Estimación de tiempos y costos",
-                  ].map((f, i) => (
-                    <div key={i} className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-                      <span className="text-sm text-[#1B2B4B]">{f}</span>
-                    </div>
-                  ))}
-                  {["Seguimiento del trámite", "Historial de proyectos"].map((f, i) => (
-                    <div key={i} className="flex items-start gap-2.5 opacity-40">
-                      <X className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" />
-                      <span className="text-sm text-[#6B7280]">{f}</span>
+                  {["Checklist por municipio", "Formularios pre-llenados", "Detección de errores", "Estimación de tiempos"].map((f, i) => (
+                    <div key={i} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#34C759] shrink-0" />
+                      <span className="text-sm text-[#1d1d1f]">{f}</span>
                     </div>
                   ))}
                 </div>
-                <Button variant="outline" className="w-full rounded-lg h-12 border-[#1B2B4B] text-[#1B2B4B] hover:bg-gray-50">
+                <button className="w-full rounded-full py-3 border border-[#0066CC] text-[#0066CC] text-sm font-medium hover:bg-[#0066CC] hover:text-white transition-all">
                   Empezar
-                </Button>
-              </Card>
-            </FadeIn>
+                </button>
+              </div>
+            </ScaleIn>
 
-            <FadeIn delay={0.2} className="relative">
-              <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2563EB] text-white hover:bg-[#2563EB] rounded-full px-4 py-1 z-10 text-xs">
-                Más elegido
-              </Badge>
-              <Card className="p-8 rounded-xl border-2 border-[#2563EB] bg-white shadow-lg flex flex-col h-full">
-                <h3 className="text-xl font-bold text-[#1B2B4B] mb-1 mt-2">Pro</h3>
-                <p className="text-sm text-[#6B7280] mb-1">por mes · hasta 5 permisos incluidos</p>
-                <p className="text-sm text-[#6B7280] mb-6">Para arquitectos activos y estudios</p>
-                <div className="mb-6 flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-[#1B2B4B]">$79</span>
-                  <span className="text-lg text-[#6B7280] line-through">$149</span>
-                  <span className="text-sm text-[#6B7280]">USD/mes</span>
+            <ScaleIn delay={0.15}>
+              <div className="relative bg-[#1d1d1f] rounded-2xl p-8 flex flex-col h-full text-white">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0066CC] text-white text-xs font-medium rounded-full px-4 py-1">
+                  Más elegido
+                </span>
+                <p className="text-sm text-white/50 mb-1 mt-1">Mensual</p>
+                <h3 className="text-xl font-semibold mb-4">Pro</h3>
+                <div className="mb-6">
+                  <span className="text-[48px] font-semibold tracking-tight leading-none">$79</span>
+                  <span className="text-lg text-white/40 line-through ml-2">$149</span>
+                  <span className="text-sm text-white/50 ml-1">USD/mes</span>
                 </div>
+                <p className="text-sm text-white/50 mb-6">Hasta 5 permisos incluidos</p>
                 <div className="space-y-3 flex-1 mb-8">
-                  {[
-                    "Todo lo del plan por permiso",
-                    "Seguimiento en tiempo real",
-                    "Historial de todos tus proyectos",
-                    "Alertas de vencimiento automáticas",
-                    "Soporte por WhatsApp",
-                    "Permisos extra a $19 c/u",
-                  ].map((f, i) => (
-                    <div key={i} className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-                      <span className="text-sm text-[#1B2B4B]">{f}</span>
+                  {["Todo del plan anterior", "Seguimiento en tiempo real", "Historial de proyectos", "Alertas de vencimiento", "Soporte por WhatsApp", "Extra a $19 c/u"].map((f, i) => (
+                    <div key={i} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#30D158] shrink-0" />
+                      <span className="text-sm text-white/80">{f}</span>
                     </div>
                   ))}
                 </div>
-                <Button className="w-full rounded-lg h-12 bg-[#1B2B4B] text-white hover:bg-[#1B2B4B]/90 font-semibold">
+                <button className="w-full rounded-full py-3 bg-[#0066CC] text-white text-sm font-medium hover:bg-[#0055B3] transition-all">
                   Empezar gratis 30 días
-                </Button>
-              </Card>
-            </FadeIn>
+                </button>
+              </div>
+            </ScaleIn>
 
-            <FadeIn delay={0.3}>
-              <Card className="p-8 rounded-xl border border-[#E5E7EB] bg-white shadow-none flex flex-col h-full">
-                <h3 className="text-xl font-bold text-[#1B2B4B] mb-1">Constructora</h3>
-                <p className="text-sm text-[#6B7280] mb-1">por mes · permisos ilimitados</p>
-                <p className="text-sm text-[#6B7280] mb-6">Para constructoras y desarrolladoras</p>
-                <div className="mb-6 flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-[#1B2B4B]">$199</span>
-                  <span className="text-lg text-[#6B7280] line-through">$349</span>
-                  <span className="text-sm text-[#6B7280]">USD/mes</span>
+            <ScaleIn delay={0.25}>
+              <div className="bg-white rounded-2xl p-8 flex flex-col h-full border border-black/5">
+                <p className="text-sm text-[#86868b] mb-1">Mensual</p>
+                <h3 className="text-xl font-semibold text-[#1d1d1f] mb-4">Constructora</h3>
+                <div className="mb-6">
+                  <span className="text-[48px] font-semibold text-[#1d1d1f] tracking-tight leading-none">$199</span>
+                  <span className="text-lg text-[#86868b] line-through ml-2">$349</span>
+                  <span className="text-sm text-[#86868b] ml-1">USD/mes</span>
                 </div>
+                <p className="text-sm text-[#86868b] mb-6">Permisos ilimitados para equipos</p>
                 <div className="space-y-3 flex-1 mb-8">
-                  {[
-                    "Todo lo del plan Pro",
-                    "Permisos ilimitados",
-                    "Múltiples usuarios del equipo",
-                    "Dashboard de proyectos simultáneos",
-                    "Reporte mensual de estado",
-                    "Onboarding personalizado",
-                  ].map((f, i) => (
-                    <div key={i} className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-                      <span className="text-sm text-[#1B2B4B]">{f}</span>
+                  {["Todo del plan Pro", "Permisos ilimitados", "Múltiples usuarios", "Dashboard de equipo", "Reporte mensual", "Onboarding dedicado"].map((f, i) => (
+                    <div key={i} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#34C759] shrink-0" />
+                      <span className="text-sm text-[#1d1d1f]">{f}</span>
                     </div>
                   ))}
                 </div>
-                <Button variant="outline" className="w-full rounded-lg h-12 border-[#1B2B4B] text-[#1B2B4B] hover:bg-gray-50">
-                  Hablar con el equipo
-                </Button>
-              </Card>
-            </FadeIn>
+                <button className="w-full rounded-full py-3 border border-[#0066CC] text-[#0066CC] text-sm font-medium hover:bg-[#0066CC] hover:text-white transition-all">
+                  Contactar ventas
+                </button>
+              </div>
+            </ScaleIn>
           </div>
 
-          <FadeIn delay={0.4} className="text-center">
-            <p className="text-[#6B7280] text-sm">
-              ¿Necesitás habilitaciones comerciales? Precio especial: <span className="font-bold text-[#1B2B4B]">$39</span> por trámite. Consultanos.
+          <FadeIn className="text-center">
+            <p className="text-sm text-[#86868b]">
+              ¿Habilitaciones comerciales? Precio especial: <span className="font-semibold text-[#1d1d1f]">$39</span> por trámite.
             </p>
           </FadeIn>
         </div>
       </section>
 
-      <section id="faq" className="py-24 bg-[#F8F9FA]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <FadeIn className="text-center mb-12">
-            <h2 className="text-3xl md:text-[40px] font-bold text-[#1B2B4B] leading-tight">
+      <section id="faq" className="py-28 bg-white">
+        <div className="max-w-[680px] mx-auto px-6">
+          <FadeIn className="text-center mb-16">
+            <h2 className="text-[32px] sm:text-[40px] font-semibold text-[#1d1d1f] leading-[1.1] tracking-[-0.025em]">
               Preguntas frecuentes
             </h2>
           </FadeIn>
 
-          <FadeIn delay={0.1}>
-            <Accordion type="single" collapsible className="w-full space-y-4">
+          <FadeIn>
+            <Accordion type="single" collapsible className="w-full">
               {[
                 {
-                  q: "¿La información de los municipios está siempre actualizada?",
-                  a: "Sí. Tenemos un sistema de alertas que detecta cambios en las webs municipales y una red de arquitectos locales que validan los requisitos. Si algo cambia, lo actualizamos antes de que te afecte.",
+                  q: "¿La información municipal está siempre actualizada?",
+                  a: "Sí. Tenemos un sistema de alertas que detecta cambios y una red de arquitectos locales que validan los requisitos. Si algo cambia, lo actualizamos antes de que te afecte.",
                 },
                 {
                   q: "¿Reemplaza al gestor de trámites?",
-                  a: "No reemplaza la parte presencial — el arquitecto sigue yendo a la municipalidad. Lo que eliminamos es todo el trabajo previo: investigar requisitos, armar el expediente, detectar errores. Eso es el 80% del tiempo perdido.",
+                  a: "No reemplaza la parte presencial. Lo que eliminamos es todo el trabajo previo: investigar requisitos, armar el expediente, detectar errores. Eso es el 80% del tiempo perdido.",
                 },
                 {
-                  q: "¿Funciona para todos los municipios de Paraguay?",
-                  a: "Empezamos con Asunción, Luque y Fernando de la Mora. Cada mes sumamos municipios nuevos. Si necesitás un municipio específico, escribinos y lo priorizamos.",
+                  q: "¿Funciona para todos los municipios?",
+                  a: "Empezamos con Asunción, Luque y Fernando de la Mora. Cada mes sumamos municipios nuevos. Si necesitás uno específico, escribinos y lo priorizamos.",
                 },
                 {
                   q: "¿Puedo probarlo antes de pagar?",
                   a: "Sí — el plan Pro tiene 30 días de prueba gratis sin tarjeta de crédito. Si no te convence, no cobramos nada.",
                 },
               ].map((faq, i) => (
-                <AccordionItem key={i} value={`item-${i}`} className="bg-white rounded-xl border border-[#E5E7EB] px-6">
-                  <AccordionTrigger className="text-left text-base font-semibold text-[#1B2B4B] hover:text-[#2563EB] hover:no-underline py-5">
+                <AccordionItem key={i} value={`item-${i}`} className="border-b border-black/10 py-1">
+                  <AccordionTrigger className="text-left text-[17px] font-semibold text-[#1d1d1f] hover:text-[#0066CC] hover:no-underline py-5">
                     {faq.q}
                   </AccordionTrigger>
-                  <AccordionContent className="text-[#6B7280] text-[15px] leading-relaxed pb-5">
+                  <AccordionContent className="text-[#86868b] text-[15px] leading-[1.7] pb-5">
                     {faq.a}
                   </AccordionContent>
                 </AccordionItem>
@@ -456,54 +467,48 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-[#1B2B4B]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="py-28 bg-[#1d1d1f]">
+        <div className="max-w-[680px] mx-auto px-6 text-center">
           <FadeIn>
-            <h2 className="text-3xl md:text-[40px] font-bold text-white leading-tight mb-6">
-              Empezá hoy. Tu próximo permiso sin vueltas.
+            <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-white leading-[1.1] tracking-[-0.025em] mb-6">
+              Tu próximo permiso,<br />sin vueltas.
             </h2>
-            <p className="text-lg text-[#9CA3AF] mb-10 max-w-2xl mx-auto">
+            <p className="text-lg text-white/40 mb-10 max-w-[400px] mx-auto font-light leading-relaxed">
               Gratis por 30 días. Sin tarjeta. Sin compromisos.
             </p>
-            <Button className="bg-white text-[#1B2B4B] hover:bg-white/90 rounded-lg text-lg py-4 px-10 h-auto font-bold mb-8">
-              Crear cuenta gratis
-            </Button>
+            <Link href="/dashboard">
+              <button className="bg-[#0066CC] hover:bg-[#0055B3] text-white rounded-full text-base font-medium py-3.5 px-10 transition-all hover:scale-[1.02] active:scale-[0.98] mb-8">
+                Crear cuenta gratis
+              </button>
+            </Link>
             <div>
               <a
                 href="https://wa.me/595981000000"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#60A5FA] hover:text-white transition-colors text-base font-medium inline-flex items-center gap-2"
+                className="text-[#2997FF] hover:text-[#6CB8FF] transition-colors text-sm font-normal inline-flex items-center gap-1.5"
               >
-                ¿Tenés dudas? Escribinos por WhatsApp <ArrowRight className="w-4 h-4" />
+                ¿Tenés dudas? Escribinos por WhatsApp <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </FadeIn>
         </div>
       </section>
 
-      <footer className="bg-[#111827] py-12 text-[#6B7280]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-4 items-center border-b border-white/10 pb-8 mb-8">
-            <div className="flex flex-col items-center md:items-start">
-              <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-12" />
-              <p className="text-sm mt-1">Permisos municipales con IA</p>
-            </div>
-
-            <div className="flex justify-center flex-wrap gap-6 text-sm">
+      <footer className="bg-[#1d1d1f] border-t border-white/10 py-10 text-[#86868b]">
+        <div className="max-w-[980px] mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-10" />
+            <nav className="flex flex-wrap justify-center gap-6 text-xs">
               <button onClick={() => scrollTo("como-funciona")} className="hover:text-white transition-colors">Cómo funciona</button>
               <button onClick={() => scrollTo("precios")} className="hover:text-white transition-colors">Precios</button>
-              <button onClick={() => scrollTo("faq")} className="hover:text-white transition-colors">Preguntas frecuentes</button>
+              <button onClick={() => scrollTo("faq")} className="hover:text-white transition-colors">FAQ</button>
               <button className="hover:text-white transition-colors">Contacto</button>
-            </div>
-
-            <div className="flex justify-center md:justify-end text-sm">
-              <span>Hecho en Paraguay 🇵🇾 · 2025</span>
-            </div>
+            </nav>
           </div>
-
-          <div className="text-center text-sm opacity-70">
-            © 2025 Smartpermit. Todos los derechos reservados.
+          <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#86868b]/60">
+            <span>© 2025 Smartpermit. Todos los derechos reservados.</span>
+            <span>Hecho en Paraguay</span>
           </div>
         </div>
       </footer>
