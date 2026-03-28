@@ -82,12 +82,7 @@ export default function AppLayout({
       <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-[#E5E7EB] bg-white">
         <div className="flex h-16 items-center px-6 border-b border-[#E5E7EB]">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B2B4B]">
-              <Building className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-[#1B2B4B]">
-              Smartpermit
-            </span>
+            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-8" />
           </Link>
         </div>
 
