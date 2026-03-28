@@ -79,32 +79,43 @@ function SuperAgentSection() {
 
   const BASE = import.meta.env.BASE_URL;
 
-  const bgR = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [255, 245, 240, 240]);
-  const bgG = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [248, 210, 160, 160]);
-  const bgB = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [245, 190, 144, 144]);
-
-  const maskY = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.65, 1], [120, 0, -20, -10, -10]);
-  const maskScale = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.65, 1], [0.6, 0.85, 1.1, 1.05, 1.05]);
-  const maskOpacity = useTransform(scrollYProgress, [0, 0.12], [0, 1]);
-
-  const glowScale = useTransform(scrollYProgress, [0, 0.15, 0.4, 0.7], [0.6, 1, 1.8, 2.2]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.7], [0, 0.4, 0.5, 0.3]);
-
-  const labelsOpacity = useTransform(scrollYProgress, [0.25, 0.4], [0, 1]);
-  const labelsY = useTransform(scrollYProgress, [0.25, 0.45], [40, 0]);
-
-  const ctaOpacity = useTransform(scrollYProgress, [0.6, 0.75], [0, 1]);
-  const ctaY = useTransform(scrollYProgress, [0.6, 0.75], [30, 0]);
-
-  const stage3ImgOpacity = useTransform(scrollYProgress, [0.55, 0.7], [0, 1]);
-  const stage1ImgOpacity = useTransform(scrollYProgress, [0, 0.1, 0.45, 0.55], [1, 1, 1, 0]);
-  const stage2ImgOpacity = useTransform(scrollYProgress, [0.2, 0.35, 0.5, 0.6], [0, 1, 1, 0]);
-  const stage2bImgOpacity = useTransform(scrollYProgress, [0.4, 0.55, 0.65, 0.75], [0, 1, 1, 0]);
   const bgGradient = useTransform(
-    [bgR, bgG, bgB],
-    ([r, g, b]) => `radial-gradient(ellipse at center bottom, rgb(${r},${g},${b}) 0%, rgb(${Math.min(255, Number(r) + 15)},${Math.min(255, Number(g) + 25)},${Math.min(255, Number(b) + 20)}) 40%, #ffffff 80%)`
+    scrollYProgress,
+    [0, 0.3, 0.6, 1],
+    [
+      "radial-gradient(ellipse at center bottom, #fff8f5 0%, #fffaf8 40%, #ffffff 80%)",
+      "radial-gradient(ellipse at center bottom, #fde8dc 0%, #fff0e8 40%, #ffffff 80%)",
+      "radial-gradient(ellipse at center bottom, #f5c5b0 0%, #fad5c5 40%, #fff5f0 80%)",
+      "radial-gradient(ellipse at center bottom, #f0a090 0%, #f5bfb0 40%, #fae5dc 80%)",
+    ]
   );
-  const noiseOpacity = useTransform(scrollYProgress, [0.55, 0.7], [0, 0.08]);
+
+  const noiseOpacity = useTransform(scrollYProgress, [0.55, 0.7], [0, 0.06]);
+
+  const maskY = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.6, 1], [160, 20, -30, -20, -20]);
+  const maskScale = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.6, 1], [0.7, 0.9, 1.05, 0.75, 0.75]);
+  const maskOpacity = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
+
+  const glowScale = useTransform(scrollYProgress, [0, 0.15, 0.4, 0.7], [0.5, 1, 1.6, 2]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.12, 0.5, 0.7], [0, 0.35, 0.45, 0.25]);
+
+  const personY = useTransform(scrollYProgress, [0.4, 0.65], [80, 0]);
+  const personOpacity = useTransform(scrollYProgress, [0.4, 0.6], [0, 1]);
+  const personScale = useTransform(scrollYProgress, [0.4, 0.65], [0.92, 1]);
+
+  const maskOnFaceY = useTransform(scrollYProgress, [0.55, 0.75], [-60, -145]);
+  const maskOnFaceScale = useTransform(scrollYProgress, [0.55, 0.75], [0.75, 0.48]);
+
+  const labelsOpacity = useTransform(scrollYProgress, [0.3, 0.45], [0, 1]);
+  const labelsY = useTransform(scrollYProgress, [0.3, 0.5], [30, 0]);
+
+  const ctaOpacity = useTransform(scrollYProgress, [0.7, 0.85], [0, 1]);
+  const ctaY = useTransform(scrollYProgress, [0.7, 0.85], [20, 0]);
+
+  const maskOnFaceOpacity = useTransform(scrollYProgress, [0.55, 0.7, 0.75, 1], [0, 0, 1, 1]);
+
+  const headingOpacity = useTransform(scrollYProgress, [0.35, 0.5], [1, 0]);
+  const headingY = useTransform(scrollYProgress, [0.35, 0.5], [0, -30]);
 
   return (
     <section id="como-funciona" ref={sectionRef} className="relative" style={{ height: "300vh" }}>
@@ -124,115 +135,128 @@ function SuperAgentSection() {
           }}
         />
 
-        <div className="relative z-10 h-full flex flex-col items-center justify-start pt-20 sm:pt-24">
-          <div className="text-center mb-8 px-6">
-            <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] font-extrabold text-[#1d1d1f] leading-[1.05] tracking-[-0.03em] mb-6">
+        <div className="relative z-10 h-full flex flex-col items-center justify-start pt-16 sm:pt-20">
+          <motion.div
+            className="text-center mb-4 px-6"
+            style={{ opacity: headingOpacity, y: headingY }}
+          >
+            <h2 className="text-[32px] sm:text-[44px] lg:text-[56px] font-extrabold text-[#1d1d1f] leading-[1.05] tracking-[-0.03em] mb-4">
               Una nueva era,{" "}
               <span className="text-[#86868b]">con Super Agentes.</span>
             </h2>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/dashboard">
-                <button className="bg-[#202020] text-white text-base font-bold rounded-full py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
+                <button className="bg-[#202020] text-white text-sm font-bold rounded-full py-3 px-7 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
                   Probar el agente
                 </button>
               </Link>
-              <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="bg-[#f0f0f0] text-[#202020] text-base font-bold rounded-full py-4 px-8 hover:bg-[#e5e5e5] transition-all">
+              <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="bg-[#f0f0f0] text-[#202020] text-sm font-bold rounded-full py-3 px-7 hover:bg-[#e5e5e5] transition-all">
                 Ver más
               </button>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="relative flex-1 w-full max-w-[700px] mx-auto flex items-center justify-center">
+          <div className="relative flex-1 w-full max-w-[800px] mx-auto flex items-center justify-center">
             <motion.div
               className="absolute rounded-full"
               style={{
-                width: 300,
-                height: 300,
-                background: "radial-gradient(circle, rgba(240,160,144,0.6) 0%, rgba(240,180,160,0.3) 50%, transparent 70%)",
+                width: 280,
+                height: 280,
+                background: "radial-gradient(circle, rgba(100,80,200,0.25) 0%, rgba(140,100,220,0.15) 40%, transparent 70%)",
                 scale: glowScale,
                 opacity: glowOpacity,
               }}
             />
 
             <motion.div
+              className="absolute z-[3] flex items-end justify-center"
+              style={{
+                y: personY,
+                opacity: personOpacity,
+                scale: personScale,
+              }}
+            >
+              <img
+                src={`${BASE}architect-person.png`}
+                alt="Arquitecto profesional"
+                className="w-[300px] sm:w-[380px] lg:w-[440px] h-auto object-contain"
+                style={{ filter: "drop-shadow(0 15px 40px rgba(0,0,0,0.15))" }}
+              />
+            </motion.div>
+
+            <motion.div
               className="relative z-[5]"
-              style={{ y: maskY, scale: maskScale, opacity: maskOpacity }}
+              style={{
+                y: maskY,
+                scale: maskScale,
+                opacity: maskOpacity,
+              }}
             >
               <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
+                animate={{ y: [0, -5, 0] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
                 className="relative"
               >
                 <motion.img
-                  src={`${BASE}mask-stage1.png`}
-                  alt="Super Agente Smartpermit"
-                  className="w-[280px] sm:w-[420px] lg:w-[500px] h-auto"
+                  src={`${BASE}smartpermit-mask.png`}
+                  alt="Máscara Super Agente Smartpermit"
+                  className="w-[220px] sm:w-[320px] lg:w-[380px] h-auto"
                   style={{
-                    opacity: stage1ImgOpacity,
-                    filter: "drop-shadow(0 20px 40px rgba(123,104,238,0.3)) drop-shadow(0 0 60px rgba(224,64,251,0.15))",
-                  }}
-                />
-                <motion.img
-                  src={`${BASE}mask-stage2.png`}
-                  alt=""
-                  className="w-[280px] sm:w-[420px] lg:w-[500px] h-auto absolute inset-0"
-                  style={{
-                    opacity: stage2ImgOpacity,
-                    filter: "drop-shadow(0 15px 35px rgba(200,120,100,0.2))",
-                  }}
-                />
-                <motion.img
-                  src={`${BASE}mask-stage3.png`}
-                  alt=""
-                  className="w-[280px] sm:w-[420px] lg:w-[500px] h-auto absolute inset-0"
-                  style={{
-                    opacity: stage2bImgOpacity,
-                    filter: "drop-shadow(0 12px 30px rgba(0,0,0,0.12))",
-                  }}
-                />
-                <motion.img
-                  src={`${BASE}mask-final.png`}
-                  alt=""
-                  className="w-[280px] sm:w-[420px] lg:w-[500px] h-auto absolute inset-0"
-                  style={{
-                    opacity: stage3ImgOpacity,
-                    filter: "drop-shadow(0 12px 30px rgba(0,0,0,0.15)) contrast(1.05)",
+                    filter: "drop-shadow(0 20px 50px rgba(50,40,120,0.35)) drop-shadow(0 0 40px rgba(100,80,200,0.2))",
                   }}
                 />
               </motion.div>
             </motion.div>
 
-            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute left-2 sm:left-4 top-[15%] z-20">
+            <motion.div
+              className="absolute z-[8] pointer-events-none"
+              style={{
+                y: maskOnFaceY,
+                scale: maskOnFaceScale,
+                opacity: maskOnFaceOpacity,
+              }}
+            >
+              <img
+                src={`${BASE}smartpermit-mask.png`}
+                alt=""
+                className="w-[220px] sm:w-[320px] lg:w-[380px] h-auto"
+                style={{
+                  filter: "drop-shadow(0 8px 20px rgba(50,40,120,0.25))",
+                }}
+              />
+            </motion.div>
+
+            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute left-0 sm:left-2 top-[12%] z-20">
               <div className="flex items-center gap-2">
-                <p className="text-[10px] sm:text-[13px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/60 font-mono whitespace-nowrap">TRABAJA 24/7</p>
-                <svg width="60" height="20" className="hidden sm:block"><line x1="0" y1="10" x2="50" y2="18" stroke="#1d1d1f" strokeOpacity="0.2" strokeWidth="1" /><circle cx="0" cy="10" r="2" fill="#1d1d1f" fillOpacity="0.3" /></svg>
+                <p className="text-[10px] sm:text-[13px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/55 font-mono whitespace-nowrap">TRABAJA 24/7</p>
+                <svg width="70" height="20" className="hidden sm:block"><line x1="0" y1="10" x2="60" y2="16" stroke="#1d1d1f" strokeOpacity="0.18" strokeWidth="1" /><circle cx="0" cy="10" r="2.5" fill="#1d1d1f" fillOpacity="0.25" /></svg>
               </div>
             </motion.div>
 
-            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute left-2 sm:left-4 bottom-[8%] z-20">
-              <p className="text-[15px] sm:text-[22px] font-black tracking-[0.18em] text-[#1d1d1f]/45 font-mono leading-[1.25]">
+            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute left-0 sm:left-2 bottom-[12%] z-20">
+              <p className="text-[14px] sm:text-[20px] font-black tracking-[0.18em] text-[#1d1d1f]/40 font-mono leading-[1.25]">
                 DELEGA<br />CUALQUIER<br />TRÁMITE
               </p>
-              <svg width="30" height="60" className="absolute -top-4 -right-6 hidden sm:block"><line x1="15" y1="0" x2="15" y2="50" stroke="#1d1d1f" strokeOpacity="0.15" strokeWidth="1" /><circle cx="15" cy="0" r="2" fill="#1d1d1f" fillOpacity="0.3" /></svg>
+              <svg width="30" height="50" className="absolute -top-3 -right-5 hidden sm:block"><line x1="15" y1="0" x2="15" y2="42" stroke="#1d1d1f" strokeOpacity="0.12" strokeWidth="1" /><circle cx="15" cy="0" r="2.5" fill="#1d1d1f" fillOpacity="0.25" /></svg>
             </motion.div>
 
-            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute right-2 sm:right-4 top-[8%] z-20 text-right">
-              <p className="text-[9px] sm:text-[11px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/45 font-mono leading-[1.6]">
-                100+ VALIDACIONES<br />MUNICIPALES
+            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute right-0 sm:right-2 top-[6%] z-20 text-right">
+              <p className="text-[9px] sm:text-[11px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/40 font-mono leading-[1.6]">
+                500+ HERRAMIENTAS<br />IA INTEGRADAS
               </p>
-              <p className="text-[20px] sm:text-[28px] font-black tracking-[0.18em] text-[#1d1d1f]/10 font-mono leading-[1.1] mt-1">
+              <p className="text-[18px] sm:text-[26px] font-black tracking-[0.2em] text-[#1d1d1f]/8 font-mono leading-[1.1] mt-1">
                 SUPER<br />AGENTE
               </p>
             </motion.div>
 
-            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute right-2 sm:right-4 bottom-[8%] z-20">
+            <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute right-0 sm:right-2 bottom-[12%] z-20">
               <div className="flex items-center gap-2">
-                <svg width="60" height="20" className="hidden sm:block"><line x1="10" y1="18" x2="60" y2="10" stroke="#1d1d1f" strokeOpacity="0.2" strokeWidth="1" /><circle cx="60" cy="10" r="2" fill="#1d1d1f" fillOpacity="0.3" /></svg>
-                <p className="text-[10px] sm:text-[13px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/60 font-mono whitespace-nowrap">MEMORIA INFINITA</p>
+                <svg width="70" height="20" className="hidden sm:block"><line x1="10" y1="16" x2="60" y2="10" stroke="#1d1d1f" strokeOpacity="0.18" strokeWidth="1" /><circle cx="60" cy="10" r="2.5" fill="#1d1d1f" fillOpacity="0.25" /></svg>
+                <p className="text-[10px] sm:text-[13px] font-extrabold tracking-[0.25em] text-[#1d1d1f]/55 font-mono whitespace-nowrap">MEMORIA INFINITA</p>
               </div>
             </motion.div>
 
-            <motion.div style={{ opacity: ctaOpacity, y: ctaY }} className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30">
+            <motion.div style={{ opacity: ctaOpacity, y: ctaY }} className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30">
               <Link href="/dashboard">
                 <button className="bg-[#1d1d1f] text-white text-sm sm:text-base font-bold rounded-full py-3.5 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl whitespace-nowrap">
                   Construí tu propio agente
