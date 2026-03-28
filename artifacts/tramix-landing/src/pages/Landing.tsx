@@ -63,7 +63,7 @@ export default function Landing() {
             : "bg-transparent"
         }`}
       >
-        <div className="max-w-[980px] mx-auto px-6 h-12 flex items-center justify-between">
+        <div className="max-w-[980px] mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center cursor-pointer" onClick={() => scrollTo("hero")}>
             <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-10 transition-all duration-300" />
           </div>
@@ -78,7 +78,7 @@ export default function Landing() {
               <button
                 key={item.id}
                 onClick={() => scrollTo(item.id)}
-                className={`text-xs font-normal transition-colors ${
+                className={`text-sm font-normal transition-colors ${
                   isScrolled
                     ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]"
                     : "text-white/80 hover:text-white"
@@ -91,12 +91,12 @@ export default function Landing() {
 
           <div className="hidden md:flex items-center gap-5">
             <Link href="/dashboard">
-              <button className={`text-xs font-normal transition-colors ${isScrolled ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]" : "text-white/80 hover:text-white"}`}>
+              <button className={`text-sm font-normal transition-colors ${isScrolled ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]" : "text-white/80 hover:text-white"}`}>
                 Iniciar sesión
               </button>
             </Link>
             <Link href="/dashboard">
-              <button className={`text-xs font-medium rounded-full px-4 py-1.5 transition-all ${isScrolled ? "bg-[#0066CC] text-white hover:bg-[#0055B3]" : "bg-white/20 backdrop-blur-sm text-white hover:bg-white/30 border border-white/20"}`}>
+              <button className={`text-sm font-medium rounded-full px-5 py-2 transition-all ${isScrolled ? "bg-[#0066CC] text-white hover:bg-[#0055B3]" : "bg-white/20 backdrop-blur-sm text-white hover:bg-white/30 border border-white/20"}`}>
                 Empezar gratis
               </button>
             </Link>
