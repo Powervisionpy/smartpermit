@@ -391,21 +391,92 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="como-funciona" className="py-24 bg-[#0D0D0D] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#7B68EE]/10 via-transparent to-[#E040FB]/10" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#7B68EE]/5 rounded-full blur-[120px]" />
-
-        <div className="relative max-w-5xl mx-auto px-6">
-          <FadeIn className="text-center mb-20">
-            <p className="text-[#7B68EE] text-sm font-bold tracking-widest uppercase mb-4">Agentes de IA</p>
-            <h2 className="text-[36px] sm:text-[44px] lg:text-[56px] font-extrabold text-white leading-[1.05] tracking-[-0.02em] mb-6">
-              Una nueva era con{" "}<GradientText>Agentes de IA</GradientText>
+      <section id="como-funciona" className="relative overflow-hidden">
+        <div className="relative z-10 max-w-4xl mx-auto px-6 pt-28 pb-8 text-center">
+          <FadeIn>
+            <h2 className="text-[40px] sm:text-[52px] lg:text-[64px] font-extrabold text-[#1d1d1f] leading-[1.05] tracking-[-0.03em] mb-6">
+              Una nueva era,{" "}
+              <span className="text-[#86868b]">con Super Agentes.</span>
             </h2>
-            <p className="text-lg text-white/50 max-w-[520px] mx-auto">
-              Agentes inteligentes que trabajan 24/7 para que tu equipo se concentre en diseñar.
-            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+              <Link href="/dashboard">
+                <button className="bg-[#202020] text-white text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
+                  Probar el agente
+                </button>
+              </Link>
+              <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="bg-[#f0f0f0] text-[#202020] text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#e5e5e5] transition-all hover:scale-[1.02] active:scale-[0.98]">
+                Ver más
+              </button>
+            </div>
           </FadeIn>
+        </div>
 
+        <div className="relative w-full max-w-5xl mx-auto px-6 pb-8" style={{ minHeight: "520px" }}>
+          <div className="absolute inset-x-4 top-0 bottom-0 bg-gradient-to-b from-[#f8e8e0]/0 via-[#f8e8e0] to-[#f0c8b0] rounded-[40px]" />
+
+          <div className="relative flex items-center justify-center pt-16">
+            <div className="relative w-full max-w-[600px] mx-auto">
+              <div className="flex items-center justify-center">
+                <div className="relative">
+                  <div className="w-[280px] sm:w-[340px] h-[140px] sm:h-[170px] rounded-[50px] sm:rounded-[60px] bg-gradient-to-br from-[#7B68EE] via-[#E040FB] to-[#00B0FF] shadow-2xl relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent h-1/2" />
+                    <div className="absolute top-1/2 -translate-y-[10%] left-1/2 -translate-x-1/2 flex gap-[40px] sm:gap-[52px]">
+                      <div className="w-[60px] sm:w-[72px] h-[68px] sm:h-[80px] bg-white rounded-[50%] opacity-90" />
+                      <div className="w-[60px] sm:w-[72px] h-[68px] sm:h-[80px] bg-white rounded-[50%] opacity-90" />
+                    </div>
+                    <span className="absolute top-3 left-5 text-white/90 text-[9px] sm:text-[10px] font-semibold tracking-wide hidden sm:block">
+                      ⬡ Super Agente
+                    </span>
+                  </div>
+
+                  <FadeIn delay={0.3} className="absolute -left-[180px] sm:-left-[200px] top-[10px] sm:top-[15px]">
+                    <div className="flex items-center gap-0">
+                      <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono">TRABAJA 24/7</p>
+                      <div className="flex items-center ml-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
+                        <div className="w-8 sm:w-12 h-px bg-[#1d1d1f]/20" />
+                      </div>
+                    </div>
+                  </FadeIn>
+
+                  <FadeIn delay={0.5} className="absolute -left-[180px] sm:-left-[200px] bottom-[-100px] sm:bottom-[-120px]">
+                    <p className="text-[16px] sm:text-[20px] font-black tracking-[0.15em] text-[#1d1d1f]/50 font-mono leading-[1.3]">
+                      DELEGA<br />CUALQUIER<br />TRÁMITE
+                    </p>
+                    <div className="absolute -top-2 right-0 flex flex-col items-end">
+                      <div className="w-px h-16 bg-[#1d1d1f]/15" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
+                    </div>
+                  </FadeIn>
+
+                  <FadeIn delay={0.4} className="absolute -right-[200px] sm:-right-[220px] -top-[20px] sm:-top-[25px]">
+                    <p className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/50 font-mono leading-[1.5]">
+                      100+ VALIDACIONES<br />MUNICIPALES
+                    </p>
+                  </FadeIn>
+
+                  <FadeIn delay={0.35} className="absolute -right-[160px] sm:-right-[180px] top-[20px] sm:top-[25px]">
+                    <p className="text-[20px] sm:text-[24px] font-black tracking-[0.15em] text-[#1d1d1f]/10 font-mono leading-[1.2]">
+                      SUPER<br />AGENTE
+                    </p>
+                  </FadeIn>
+
+                  <FadeIn delay={0.6} className="absolute -right-[200px] sm:-right-[220px] bottom-[-100px] sm:bottom-[-120px]">
+                    <div className="flex items-center gap-0">
+                      <div className="flex items-center mr-2">
+                        <div className="w-8 sm:w-12 h-px bg-[#1d1d1f]/20" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
+                      </div>
+                      <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono">MEMORIA INFINITA</p>
+                    </div>
+                  </FadeIn>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative max-w-5xl mx-auto px-6 py-20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
@@ -428,12 +499,12 @@ export default function Landing() {
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 0.1}>
-                <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 group h-full">
+                <div className="bg-white border border-black/5 rounded-2xl p-8 hover:shadow-lg transition-all duration-300 group h-full">
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
                     {item.icon}
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3">{item.title}</h3>
-                  <p className="text-white/50 text-[15px] leading-relaxed">{item.desc}</p>
+                  <h3 className="text-xl font-bold text-[#202020] mb-3">{item.title}</h3>
+                  <p className="text-[#646464] text-[15px] leading-relaxed">{item.desc}</p>
                 </div>
               </FadeIn>
             ))}
