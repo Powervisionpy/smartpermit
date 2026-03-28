@@ -53,7 +53,7 @@ export default function Landing() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo("hero")}>
-            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-10 transition-all duration-300" />
+            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-14 transition-all duration-300" />
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
@@ -486,7 +486,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-4 items-center border-b border-white/10 pb-8 mb-8">
             <div className="flex flex-col items-center md:items-start">
-              <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-9" />
+              <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-12" />
               <p className="text-sm mt-1">Permisos municipales con IA</p>
             </div>
 
