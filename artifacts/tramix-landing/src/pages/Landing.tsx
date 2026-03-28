@@ -145,10 +145,10 @@ export default function Landing() {
             >
               Disponible en Paraguay · Próximamente México y Colombia
             </motion.p>
-            <h1 className="text-[40px] sm:text-[56px] lg:text-[72px] font-semibold text-white leading-[1.05] mb-6 tracking-[-0.03em]">
+            <h1 className="text-[52px] sm:text-[72px] lg:text-[96px] font-semibold text-white leading-[1.05] mb-8 tracking-[-0.03em]">
               Permisos municipales. Simplificados.
             </h1>
-            <p className="text-lg sm:text-xl text-white/60 mb-10 leading-relaxed max-w-[500px] mx-auto font-light">
+            <p className="text-xl sm:text-2xl text-white/60 mb-12 leading-relaxed max-w-[560px] mx-auto font-light">
               Inteligencia artificial que gestiona tus permisos de construcción de principio a fin.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
