@@ -1,5 +1,5 @@
-import { useState, useEffect, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Check, Menu, X, ArrowRight, ChevronRight, Zap, Shield, BarChart3, Brain, FileCheck, Clock, Building2, Users } from "lucide-react";
 import { Link } from "wouter";
 import {
@@ -69,6 +69,158 @@ const featureTabs = [
     img: "section-team.png",
   },
 ];
+
+function SuperAgentSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const visorY = useTransform(scrollYProgress, [0, 0.4], [200, -80]);
+  const visorOpacity = useTransform(scrollYProgress, [0, 0.25], [0.2, 1]);
+  const visorScale = useTransform(scrollYProgress, [0, 0.35], [0.85, 1]);
+
+  const label1Y = useTransform(scrollYProgress, [0.1, 0.45], [60, -20]);
+  const label1Opacity = useTransform(scrollYProgress, [0.15, 0.35], [0, 1]);
+  const label2Y = useTransform(scrollYProgress, [0.15, 0.5], [80, -10]);
+  const label2Opacity = useTransform(scrollYProgress, [0.2, 0.4], [0, 1]);
+  const label3Y = useTransform(scrollYProgress, [0.12, 0.47], [70, -15]);
+  const label3Opacity = useTransform(scrollYProgress, [0.17, 0.37], [0, 1]);
+  const label4Y = useTransform(scrollYProgress, [0.18, 0.52], [90, -5]);
+  const label4Opacity = useTransform(scrollYProgress, [0.22, 0.42], [0, 1]);
+
+  return (
+    <section id="como-funciona" ref={sectionRef} className="relative min-h-screen overflow-hidden">
+      <div className="relative z-10 max-w-4xl mx-auto px-6 pt-28 pb-8 text-center">
+        <FadeIn>
+          <h2 className="text-[40px] sm:text-[52px] lg:text-[64px] font-extrabold text-[#1d1d1f] leading-[1.05] tracking-[-0.03em] mb-6">
+            Una nueva era,{" "}
+            <span className="text-[#86868b]">con Super Agentes.</span>
+          </h2>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+            <Link href="/dashboard">
+              <button className="bg-[#202020] text-white text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
+                Probar el agente
+              </button>
+            </Link>
+            <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="bg-[#f0f0f0] text-[#202020] text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#e5e5e5] transition-all hover:scale-[1.02] active:scale-[0.98]">
+              Ver más
+            </button>
+          </div>
+        </FadeIn>
+      </div>
+
+      <div className="relative w-full max-w-5xl mx-auto px-6 pb-16" style={{ minHeight: "560px" }}>
+        <div
+          className="absolute inset-x-4 top-0 bottom-0 rounded-[40px]"
+          style={{ background: "radial-gradient(ellipse at center bottom, #ffe0d0 0%, #fff5f0 40%, #ffffff 70%)" }}
+        />
+
+        <div className="relative flex items-center justify-center pt-20 pb-10">
+          <div className="relative w-full max-w-[700px] mx-auto flex items-center justify-center" style={{ minHeight: "360px" }}>
+            <motion.div
+              style={{ y: visorY, opacity: visorOpacity, scale: visorScale }}
+              className="relative z-10"
+            >
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+              >
+                <div
+                  className="w-[300px] sm:w-[380px] h-[150px] sm:h-[190px] rounded-[55px] sm:rounded-[65px] bg-gradient-to-br from-[#7B68EE] via-[#E040FB] to-[#00B0FF] relative overflow-hidden"
+                  style={{
+                    boxShadow: "0 20px 60px rgba(123,104,238,0.3), 0 8px 20px rgba(224,64,251,0.2), 0 0 80px rgba(123,104,238,0.15)",
+                    filter: "drop-shadow(0 4px 30px rgba(123,104,238,0.25))",
+                  }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent" style={{ height: "50%" }} />
+                  <div className="absolute top-1/2 -translate-y-[8%] left-1/2 -translate-x-1/2 flex gap-[45px] sm:gap-[58px]">
+                    <div className="w-[62px] sm:w-[78px] h-[70px] sm:h-[86px] bg-white rounded-[50%] opacity-90" />
+                    <div className="w-[62px] sm:w-[78px] h-[70px] sm:h-[86px] bg-white rounded-[50%] opacity-90" />
+                  </div>
+                  <span className="absolute top-3.5 left-6 text-white/90 text-[10px] sm:text-[11px] font-semibold tracking-wider hidden sm:block">
+                    ⬡ Super Agente
+                  </span>
+                </div>
+              </motion.div>
+            </motion.div>
+
+            <motion.div style={{ y: label1Y, opacity: label1Opacity }} className="absolute left-0 sm:left-4 top-[60px] sm:top-[70px] z-20">
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono whitespace-nowrap">TRABAJA 24/7</p>
+                <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
+                <div className="w-8 sm:w-14 h-px bg-[#1d1d1f]/20" />
+              </div>
+            </motion.div>
+
+            <motion.div style={{ y: label2Y, opacity: label2Opacity }} className="absolute left-0 sm:left-4 bottom-[10px] sm:bottom-[20px] z-20">
+              <p className="text-[16px] sm:text-[20px] font-black tracking-[0.15em] text-[#1d1d1f]/50 font-mono leading-[1.3]">
+                DELEGA<br />CUALQUIER<br />TRÁMITE
+              </p>
+              <div className="absolute -top-3 right-[-10px]">
+                <div className="w-px h-14 bg-[#1d1d1f]/15" />
+                <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30 -ml-[2px]" />
+              </div>
+            </motion.div>
+
+            <motion.div style={{ y: label3Y, opacity: label3Opacity }} className="absolute right-0 sm:right-4 top-[20px] sm:top-[25px] z-20">
+              <p className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/50 font-mono leading-[1.5] text-right">
+                100+ VALIDACIONES<br />MUNICIPALES
+              </p>
+              <p className="text-[20px] sm:text-[26px] font-black tracking-[0.15em] text-[#1d1d1f]/10 font-mono leading-[1.15] text-right mt-2">
+                SUPER<br />AGENTE
+              </p>
+            </motion.div>
+
+            <motion.div style={{ y: label4Y, opacity: label4Opacity }} className="absolute right-0 sm:right-4 bottom-[10px] sm:bottom-[20px] z-20">
+              <div className="flex items-center gap-2">
+                <div className="w-8 sm:w-14 h-px bg-[#1d1d1f]/20" />
+                <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
+                <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono whitespace-nowrap">MEMORIA INFINITA</p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative max-w-5xl mx-auto px-6 py-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: <Zap className="w-6 h-6" />,
+              title: "Procesamiento instantáneo",
+              desc: "De semanas de investigación a minutos. Los agentes procesan requisitos al instante.",
+              gradient: "from-[#7B68EE] to-[#5B48CE]",
+            },
+            {
+              icon: <Shield className="w-6 h-6" />,
+              title: "Validación automática",
+              desc: "Detección de errores y inconsistencias antes de presentar el expediente.",
+              gradient: "from-[#E040FB] to-[#AB47BC]",
+            },
+            {
+              icon: <Clock className="w-6 h-6" />,
+              title: "Monitoreo continuo",
+              desc: "Alertas de vencimientos, cambios de requisitos y actualizaciones municipales.",
+              gradient: "from-[#00B0FF] to-[#0091FF]",
+            },
+          ].map((item, i) => (
+            <FadeIn key={i} delay={i * 0.1}>
+              <div className="bg-white border border-black/5 rounded-2xl p-8 hover:shadow-lg transition-all duration-300 group h-full">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
+                  {item.icon}
+                </div>
+                <h3 className="text-xl font-bold text-[#202020] mb-3">{item.title}</h3>
+                <p className="text-[#646464] text-[15px] leading-relaxed">{item.desc}</p>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Landing() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -391,126 +543,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="como-funciona" className="relative overflow-hidden">
-        <div className="relative z-10 max-w-4xl mx-auto px-6 pt-28 pb-8 text-center">
-          <FadeIn>
-            <h2 className="text-[40px] sm:text-[52px] lg:text-[64px] font-extrabold text-[#1d1d1f] leading-[1.05] tracking-[-0.03em] mb-6">
-              Una nueva era,{" "}
-              <span className="text-[#86868b]">con Super Agentes.</span>
-            </h2>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-              <Link href="/dashboard">
-                <button className="bg-[#202020] text-white text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
-                  Probar el agente
-                </button>
-              </Link>
-              <button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="bg-[#f0f0f0] text-[#202020] text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#e5e5e5] transition-all hover:scale-[1.02] active:scale-[0.98]">
-                Ver más
-              </button>
-            </div>
-          </FadeIn>
-        </div>
-
-        <div className="relative w-full max-w-5xl mx-auto px-6 pb-8" style={{ minHeight: "520px" }}>
-          <div className="absolute inset-x-4 top-0 bottom-0 bg-gradient-to-b from-[#f8e8e0]/0 via-[#f8e8e0] to-[#f0c8b0] rounded-[40px]" />
-
-          <div className="relative flex items-center justify-center pt-16">
-            <div className="relative w-full max-w-[600px] mx-auto">
-              <div className="flex items-center justify-center">
-                <div className="relative">
-                  <div className="w-[280px] sm:w-[340px] h-[140px] sm:h-[170px] rounded-[50px] sm:rounded-[60px] bg-gradient-to-br from-[#7B68EE] via-[#E040FB] to-[#00B0FF] shadow-2xl relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent h-1/2" />
-                    <div className="absolute top-1/2 -translate-y-[10%] left-1/2 -translate-x-1/2 flex gap-[40px] sm:gap-[52px]">
-                      <div className="w-[60px] sm:w-[72px] h-[68px] sm:h-[80px] bg-white rounded-[50%] opacity-90" />
-                      <div className="w-[60px] sm:w-[72px] h-[68px] sm:h-[80px] bg-white rounded-[50%] opacity-90" />
-                    </div>
-                    <span className="absolute top-3 left-5 text-white/90 text-[9px] sm:text-[10px] font-semibold tracking-wide hidden sm:block">
-                      ⬡ Super Agente
-                    </span>
-                  </div>
-
-                  <FadeIn delay={0.3} className="absolute -left-[180px] sm:-left-[200px] top-[10px] sm:top-[15px]">
-                    <div className="flex items-center gap-0">
-                      <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono">TRABAJA 24/7</p>
-                      <div className="flex items-center ml-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
-                        <div className="w-8 sm:w-12 h-px bg-[#1d1d1f]/20" />
-                      </div>
-                    </div>
-                  </FadeIn>
-
-                  <FadeIn delay={0.5} className="absolute -left-[180px] sm:-left-[200px] bottom-[-100px] sm:bottom-[-120px]">
-                    <p className="text-[16px] sm:text-[20px] font-black tracking-[0.15em] text-[#1d1d1f]/50 font-mono leading-[1.3]">
-                      DELEGA<br />CUALQUIER<br />TRÁMITE
-                    </p>
-                    <div className="absolute -top-2 right-0 flex flex-col items-end">
-                      <div className="w-px h-16 bg-[#1d1d1f]/15" />
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
-                    </div>
-                  </FadeIn>
-
-                  <FadeIn delay={0.4} className="absolute -right-[200px] sm:-right-[220px] -top-[20px] sm:-top-[25px]">
-                    <p className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/50 font-mono leading-[1.5]">
-                      100+ VALIDACIONES<br />MUNICIPALES
-                    </p>
-                  </FadeIn>
-
-                  <FadeIn delay={0.35} className="absolute -right-[160px] sm:-right-[180px] top-[20px] sm:top-[25px]">
-                    <p className="text-[20px] sm:text-[24px] font-black tracking-[0.15em] text-[#1d1d1f]/10 font-mono leading-[1.2]">
-                      SUPER<br />AGENTE
-                    </p>
-                  </FadeIn>
-
-                  <FadeIn delay={0.6} className="absolute -right-[200px] sm:-right-[220px] bottom-[-100px] sm:bottom-[-120px]">
-                    <div className="flex items-center gap-0">
-                      <div className="flex items-center mr-2">
-                        <div className="w-8 sm:w-12 h-px bg-[#1d1d1f]/20" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#1d1d1f]/30" />
-                      </div>
-                      <p className="text-[11px] sm:text-[13px] font-extrabold tracking-[0.2em] text-[#1d1d1f]/70 font-mono">MEMORIA INFINITA</p>
-                    </div>
-                  </FadeIn>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-6 py-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: <Zap className="w-6 h-6" />,
-                title: "Procesamiento instantáneo",
-                desc: "De semanas de investigación a minutos. Los agentes procesan requisitos al instante.",
-                gradient: "from-[#7B68EE] to-[#5B48CE]",
-              },
-              {
-                icon: <Shield className="w-6 h-6" />,
-                title: "Validación automática",
-                desc: "Detección de errores y inconsistencias antes de presentar el expediente.",
-                gradient: "from-[#E040FB] to-[#AB47BC]",
-              },
-              {
-                icon: <Clock className="w-6 h-6" />,
-                title: "Monitoreo continuo",
-                desc: "Alertas de vencimientos, cambios de requisitos y actualizaciones municipales.",
-                gradient: "from-[#00B0FF] to-[#0091FF]",
-              },
-            ].map((item, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <div className="bg-white border border-black/5 rounded-2xl p-8 hover:shadow-lg transition-all duration-300 group h-full">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
-                    {item.icon}
-                  </div>
-                  <h3 className="text-xl font-bold text-[#202020] mb-3">{item.title}</h3>
-                  <p className="text-[#646464] text-[15px] leading-relaxed">{item.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SuperAgentSection />
 
       <section className="py-20 bg-white">
         <div className="max-w-5xl mx-auto px-6">
