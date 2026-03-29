@@ -79,46 +79,41 @@ function SuperAgentSection() {
 
   const BASE = import.meta.env.BASE_URL;
 
+  const bgR = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [255, 253, 245, 240]);
+  const bgG = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [248, 232, 197, 160]);
+  const bgB = useTransform(scrollYProgress, [0, 0.3, 0.6, 1], [245, 220, 176, 144]);
   const bgGradient = useTransform(
-    scrollYProgress,
-    [0, 0.25, 0.5, 0.75, 1],
-    [
-      "radial-gradient(ellipse at center bottom, #fff8f5 0%, #fffaf8 40%, #ffffff 80%)",
-      "radial-gradient(ellipse at center bottom, #fde8dc 0%, #fff0e8 40%, #ffffff 80%)",
-      "radial-gradient(ellipse at center bottom, #f5c5b0 0%, #fad5c5 40%, #fff5f0 80%)",
-      "radial-gradient(ellipse at center bottom, #f0a090 0%, #f5bfb0 40%, #fae5dc 80%)",
-      "radial-gradient(ellipse at center bottom, #eda090 0%, #f2b0a0 40%, #f8ddd5 80%)",
-    ]
+    [bgR, bgG, bgB],
+    ([r, g, b]: number[]) =>
+      `radial-gradient(ellipse at center bottom, rgb(${r},${g},${b}) 0%, rgb(${Math.min(255, r + 10)},${Math.min(255, g + 20)},${Math.min(255, b + 15)}) 40%, #ffffff 80%)`
   );
   const noiseOpacity = useTransform(scrollYProgress, [0.5, 0.7], [0, 0.06]);
 
   const maskY = useTransform(scrollYProgress,
-    [0, 0.12, 0.3, 0.55, 0.7, 1],
-    [200, 30, 0, -40, -115, -115]
+    [0, 0.12, 0.28, 0.5, 0.65, 1],
+    [200, 30, 0, -30, -100, -100]
   );
   const maskScale = useTransform(scrollYProgress,
-    [0, 0.12, 0.3, 0.55, 0.7, 1],
-    [0.6, 0.85, 1.0, 0.85, 0.42, 0.42]
+    [0, 0.12, 0.28, 0.5, 0.65, 1],
+    [0.65, 0.9, 1.0, 0.8, 0.45, 0.45]
   );
   const maskOpacity = useTransform(scrollYProgress, [0, 0.08], [0, 1]);
 
   const glowScale = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.6], [0.5, 1, 1.5, 2]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.1, 0.4, 0.6], [0, 0.3, 0.4, 0.2]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.1, 0.4, 0.6], [0, 0.3, 0.4, 0.15]);
 
-  const personY = useTransform(scrollYProgress, [0.3, 0.5], [60, 0]);
-  const personOpacity = useTransform(scrollYProgress, [0.3, 0.45], [0, 1]);
-  const personScale = useTransform(scrollYProgress, [0.3, 0.5], [0.95, 1]);
+  const personY = useTransform(scrollYProgress, [0.25, 0.45], [80, 0]);
+  const personOpacity = useTransform(scrollYProgress, [0.25, 0.4], [0, 1]);
+  const personScale = useTransform(scrollYProgress, [0.25, 0.45], [0.93, 1]);
 
-  const labelsOpacity = useTransform(scrollYProgress, [0.35, 0.5], [0, 1]);
-  const labelsY = useTransform(scrollYProgress, [0.35, 0.55], [25, 0]);
+  const labelsOpacity = useTransform(scrollYProgress, [0.3, 0.45], [0, 1]);
+  const labelsY = useTransform(scrollYProgress, [0.3, 0.5], [25, 0]);
 
-  const ctaOpacity = useTransform(scrollYProgress, [0.75, 0.88], [0, 1]);
-  const ctaY = useTransform(scrollYProgress, [0.75, 0.88], [20, 0]);
+  const ctaOpacity = useTransform(scrollYProgress, [0.7, 0.85], [0, 1]);
+  const ctaY = useTransform(scrollYProgress, [0.7, 0.85], [20, 0]);
 
-  const headingOpacity = useTransform(scrollYProgress, [0.3, 0.45], [1, 0]);
-  const headingY = useTransform(scrollYProgress, [0.3, 0.45], [0, -30]);
-
-  const maskFloatOff = useTransform(scrollYProgress, [0, 0.55, 0.58], [1, 1, 0]);
+  const headingOpacity = useTransform(scrollYProgress, [0.25, 0.4], [1, 0]);
+  const headingY = useTransform(scrollYProgress, [0.25, 0.4], [0, -30]);
 
   return (
     <section id="como-funciona" ref={sectionRef} className="relative" style={{ height: "300vh" }}>
@@ -195,23 +190,14 @@ function SuperAgentSection() {
                 opacity: maskOpacity,
               }}
             >
-              <motion.div
-                style={{ opacity: maskFloatOff }}
-              >
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                >
-                  <img
-                    src={`${BASE}smartpermit-mask.png`}
-                    alt="Máscara Super Agente Smartpermit"
-                    className="w-[240px] sm:w-[340px] lg:w-[400px] h-auto"
-                    style={{
-                      filter: "drop-shadow(0 20px 50px rgba(50,40,120,0.35)) drop-shadow(0 0 40px rgba(100,80,200,0.2))",
-                    }}
-                  />
-                </motion.div>
-              </motion.div>
+              <img
+                src={`${BASE}smartpermit-mask.png`}
+                alt="Máscara Super Agente Smartpermit"
+                className="w-[240px] sm:w-[340px] lg:w-[400px] h-auto"
+                style={{
+                  filter: "drop-shadow(0 20px 50px rgba(50,40,120,0.35)) drop-shadow(0 0 40px rgba(100,80,200,0.2))",
+                }}
+              />
             </motion.div>
 
             <motion.div style={{ opacity: labelsOpacity, y: labelsY }} className="absolute left-0 sm:left-2 top-[12%] z-20">
