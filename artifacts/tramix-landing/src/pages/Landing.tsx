@@ -273,65 +273,76 @@ export default function Landing() {
 
           <FadeIn>
             <div className="relative w-full flex justify-center my-8 sm:my-12">
-              <svg viewBox="0 0 900 280" className="w-full max-w-[900px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 900 320" className="w-full max-w-[900px]" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="tangle1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#d1d1d6"/><stop offset="100%" stopColor="#c0c0c5"/></linearGradient>
                   <filter id="tangleShadow"><feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#000" floodOpacity="0.06"/></filter>
                 </defs>
 
-                <path d="M50,180 C100,80 150,220 220,140 S300,60 350,160 S420,250 480,140 S540,40 600,140 S680,240 750,140 S800,80 850,160" stroke="url(#tangle1)" strokeWidth="18" strokeLinecap="round" fill="none" opacity="0.35" filter="url(#tangleShadow)"/>
-                <path d="M30,140 C90,240 160,60 240,180 S340,280 400,120 S480,20 540,180 S620,260 700,120 S780,40 870,180" stroke="url(#tangle1)" strokeWidth="16" strokeLinecap="round" fill="none" opacity="0.3" filter="url(#tangleShadow)"/>
-                <path d="M60,200 C130,100 200,260 280,120 S380,40 440,200 S520,280 580,100 S660,20 740,200 S820,260 880,120" stroke="url(#tangle1)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.25" filter="url(#tangleShadow)"/>
+                <text x="150" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#86868b" fontFamily="Inter, sans-serif">FASE 1</text>
+                <text x="150" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#202020" fontFamily="Inter, sans-serif">Juntás todo</text>
 
-                {[
-                  { x: 100, y: 130, icon: "📐" },
-                  { x: 170, y: 190, icon: "📄" },
-                  { x: 130, y: 80, icon: "💧" },
-                  { x: 220, y: 110, icon: "⚡" },
-                  { x: 80, y: 200, icon: "🏠" },
-                ].map((n, i) => (
-                  <g key={`a${i}`}>
-                    <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
-                    <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                <text x="450" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#86868b" fontFamily="Inter, sans-serif">FASE 2</text>
+                <text x="450" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#202020" fontFamily="Inter, sans-serif">Esperás semanas</text>
+
+                <text x="750" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#E24B4A" fontFamily="Inter, sans-serif">FASE 3</text>
+                <text x="750" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#E24B4A" fontFamily="Inter, sans-serif">Te rechazan</text>
+
+                <g transform="translate(0, 40)">
+                  <path d="M50,180 C100,80 150,220 220,140 S300,60 350,160 S420,250 480,140 S540,40 600,140 S680,240 750,140 S800,80 850,160" stroke="url(#tangle1)" strokeWidth="18" strokeLinecap="round" fill="none" opacity="0.35" filter="url(#tangleShadow)"/>
+                  <path d="M30,140 C90,240 160,60 240,180 S340,280 400,120 S480,20 540,180 S620,260 700,120 S780,40 870,180" stroke="url(#tangle1)" strokeWidth="16" strokeLinecap="round" fill="none" opacity="0.3" filter="url(#tangleShadow)"/>
+                  <path d="M60,200 C130,100 200,260 280,120 S380,40 440,200 S520,280 580,100 S660,20 740,200 S820,260 880,120" stroke="url(#tangle1)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.25" filter="url(#tangleShadow)"/>
+
+                  {[
+                    { x: 100, y: 130, icon: "📐" },
+                    { x: 170, y: 190, icon: "📄" },
+                    { x: 130, y: 80, icon: "💧" },
+                    { x: 220, y: 110, icon: "⚡" },
+                    { x: 80, y: 200, icon: "🏠" },
+                  ].map((n, i) => (
+                    <g key={`a${i}`}>
+                      <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                    </g>
+                  ))}
+
+                  {[
+                    { x: 420, y: 100, icon: "🏛️" },
+                    { x: 480, y: 180, icon: "📋" },
+                    { x: 370, y: 190, icon: "📝" },
+                    { x: 450, y: 60, icon: "⏳" },
+                    { x: 530, y: 130, icon: "🔄" },
+                  ].map((n, i) => (
+                    <g key={`b${i}`}>
+                      <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                    </g>
+                  ))}
+
+                  {[
+                    { x: 740, y: 90, icon: "⚠️" },
+                    { x: 810, y: 170, icon: "❌" },
+                    { x: 680, y: 180, icon: "🔁" },
+                    { x: 770, y: 200, icon: "😤" },
+                  ].map((n, i) => (
+                    <g key={`c${i}`}>
+                      <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#E24B4A" strokeWidth="1.5" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                    </g>
+                  ))}
+
+                  <g>
+                    <rect x="680" y="30" rx="8" ry="8" width="120" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
+                    <text x="740" y="51" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">¿Y el ESSAP?</text>
                   </g>
-                ))}
-
-                {[
-                  { x: 420, y: 100, icon: "🏛️" },
-                  { x: 480, y: 180, icon: "📋" },
-                  { x: 370, y: 190, icon: "📝" },
-                  { x: 450, y: 60, icon: "⏳" },
-                  { x: 530, y: 130, icon: "🔄" },
-                ].map((n, i) => (
-                  <g key={`b${i}`}>
-                    <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
-                    <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                  <g>
+                    <rect x="780" y="90" rx="8" ry="8" width="110" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
+                    <text x="835" y="111" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">Falta la firma...</text>
                   </g>
-                ))}
-
-                {[
-                  { x: 740, y: 90, icon: "⚠️" },
-                  { x: 810, y: 170, icon: "❌" },
-                  { x: 680, y: 180, icon: "🔁" },
-                  { x: 770, y: 200, icon: "😤" },
-                ].map((n, i) => (
-                  <g key={`c${i}`}>
-                    <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#E24B4A" strokeWidth="1.5" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
-                    <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                  <g>
+                    <rect x="620" y="230" rx="8" ry="8" width="140" height="32" fill="white" stroke="#E24B4A" strokeWidth="1" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
+                    <text x="690" y="251" textAnchor="middle" fontSize="11" fill="#E24B4A" fontFamily="Inter, sans-serif">Rechazado. De nuevo.</text>
                   </g>
-                ))}
-
-                <g>
-                  <rect x="680" y="30" rx="8" ry="8" width="120" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
-                  <text x="740" y="51" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">¿Y el ESSAP?</text>
-                </g>
-                <g>
-                  <rect x="780" y="90" rx="8" ry="8" width="110" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
-                  <text x="835" y="111" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">Falta la firma...</text>
-                </g>
-                <g>
-                  <rect x="620" y="230" rx="8" ry="8" width="140" height="32" fill="white" stroke="#E24B4A" strokeWidth="1" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
-                  <text x="690" y="251" textAnchor="middle" fontSize="11" fill="#E24B4A" fontFamily="Inter, sans-serif">Rechazado. De nuevo.</text>
                 </g>
               </svg>
             </div>
