@@ -182,7 +182,7 @@ export default function Landing() {
             <h1 className="text-[44px] sm:text-[56px] lg:text-[64px] font-extrabold text-white leading-[1.05] mb-6 tracking-[-0.02em]">
               Cada permiso.{" "}
               <GradientText>Cada municipio.</GradientText>{" "}
-              Agentes de IA ilimitados.
+              Aprobado más rápido.
             </h1>
 
             <div className="flex flex-col sm:flex-row gap-4 mb-5">
