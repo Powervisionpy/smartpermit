@@ -201,7 +201,7 @@ export default function Landing() {
             initial={{ opacity: 0, x: 60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 max-w-lg lg:max-w-[580px] hidden md:block"
+            className="flex-1 max-w-2xl lg:max-w-[720px] hidden md:block"
             style={{ perspective: "1200px" }}
           >
             <div
