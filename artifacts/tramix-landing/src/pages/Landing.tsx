@@ -215,7 +215,7 @@ export default function Landing() {
               <img
                 src={`${import.meta.env.BASE_URL}dashboard-preview.jpg`}
                 alt="Vista del Dashboard de Smartpermit"
-                className="relative rounded-xl w-[130%] max-w-none"
+                className="relative rounded-xl w-[110%] max-w-none"
                 style={{
                   boxShadow: "0 25px 60px rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.2), -5px 0 30px rgba(123,104,238,0.15)",
                   border: "1px solid rgba(255,255,255,0.12)",
