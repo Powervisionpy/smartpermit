@@ -1,0 +1,167 @@
+Create a single HTML file. NO external libraries. Pure HTML + CSS + JS only.
+
+CONCEPT: An infographic showing the painful bureaucratic process to get 
+a construction permit in Paraguay. Three phases connected by a wavy 
+tangled path (SVG), with labeled nodes that reveal info on hover.
+
+═══════════════════════════════════
+LAYOUT
+═══════════════════════════════════
+Full width, light gray background (#F5F5F3).
+Max content width: 1100px, centered.
+
+TOP: Big bold title in two lines:
+  Line 1 (black): "Así se saca un permiso"
+  Line 2 (red #E24B4A): "de construcción hoy."
+
+Then the 3-phase infographic, horizontal, full width.
+
+═══════════════════════════════════
+THE WAVY CONNECTOR PATH
+═══════════════════════════════════
+Draw one continuous SVG path that goes left to right across the full 
+width, with organic waves and a loop/knot in the middle to show chaos.
+The path is light gray (#DDDDD8), stroke-width 3, no fill.
+The path visually connects all three phase zones.
+
+═══════════════════════════════════
+PHASE 1 — "Juntás todo" (left third)
+═══════════════════════════════════
+Label above: small caps gray "FASE 1", bold black "Juntás todo"
+
+9 circular nodes scattered naturally in this zone.
+Each node: 52px diameter circle.
+DEFAULT state (always visible, no hover needed):
+  - White fill, border 2px solid #9B8FEF (purple)
+  - Small icon (emoji) centered inside, 20px
+  - Label text BELOW the circle, 11px, gray #666
+
+ON HOVER:
+  - Circle fills with #9B8FEF (solid purple)
+  - Icon turns white
+  - A tooltip card appears ABOVE the circle with:
+    - Bold title (document name)
+    - Small gray description
+    - Where to get it
+  - Smooth transition: 0.2s ease
+
+Nodes:
+  1. 📐 "Plano ARQ" → tooltip: "Plano arquitectónico / Dibujado en CAD / Tu estudio"
+  2. 💻 "CAD .dwg" → tooltip: "Archivo digital / Formato .dwg o .pdf / Tu computadora"  
+  3. 📄 "Memoria" → tooltip: "Memoria descriptiva / Especificaciones del proyecto / Tu estudio"
+  4. ✍️ "Firma prof." → tooltip: "Firma y sello / Arquitecto habilitado / Colegio de Arquitectos"
+  5. 🗺️ "Catastral" → tooltip: "Certificado catastral / Datos del terreno / Municipalidad"
+  6. 💧 "ESSAP" → tooltip: "Certificado ESSAP / Agua y cloaca / Oficinas ESSAP"
+  7. ⚡ "ANDE" → tooltip: "Certificado ANDE / Conexión eléctrica / Oficinas ANDE"
+  8. 🏦 "Impuesto" → tooltip: "Impuesto inmobiliario / Al día / SET / Municipalidad"
+  9. 📋 "Formulario" → tooltip: "Formulario municipal / Según cada municipio / Ventanilla"
+
+═══════════════════════════════════
+PHASE 2 — "Esperás semanas" (center third)
+═══════════════════════════════════
+Label above: small caps gray "FASE 2", bold black "Esperás semanas"
+
+5 circular nodes scattered in this zone.
+DEFAULT state:
+  - White fill, border 2px solid #60AADE (blue)
+  - Icon centered inside
+  - Label BELOW circle
+
+ON HOVER:
+  - Circle fills solid #60AADE (blue)
+  - Tooltip appears above
+
+Nodes:
+  1. 📬 "Entregás" → tooltip: "Entregás el expediente completo / Ventanilla única / Municipalidad"
+  2. ⏳ "Semana 1" → tooltip: "Ingresa al sistema / Sin respuesta aún / Esperando asignación"
+  3. 📭 "Semana 3" → tooltip: "Sin novedades / No hay sistema de seguimiento online / Tenés que llamar"
+  4. 📞 "Llamás" → tooltip: "Llamás a la municipalidad / Nadie sabe el estado / Te dicen que esperes"
+  5. 🕐 "Semana 6" → tooltip: "Respuesta finalmente / Puede ser aprobación o rechazo / Sin previo aviso"
+
+═══════════════════════════════════
+PHASE 3 — "Te rechazan" (right third)
+═══════════════════════════════════
+Label above: small caps gray "FASE 3", bold RED (#E24B4A) "Te rechazan"
+
+5 circular nodes scattered in this zone.
+DEFAULT state:
+  - White fill, border 2px solid #E24B4A (red)
+  - Icon centered
+  - Label BELOW
+
+ON HOVER:
+  - Circle fills solid #E24B4A (red)
+  - Icon turns white
+  - Tooltip appears
+
+Nodes:
+  1. ❌ "Rechazo" → tooltip: "Expediente rechazado / Lista de observaciones / Debés corregir todo"
+  2. 📐 "Rehacé plano" → tooltip: "Retiro frontal incorrecto / Hay que redibujar el plano / De vuelta al CAD"
+  3. 💧 "ESSAP vencido" → tooltip: "El certificado venció mientras esperabas / Hay que pedirlo de nuevo / 2 semanas más"
+  4. ✍️ "Falta firma" → tooltip: "Página 3 sin rúbrica / Contactá al profesional / Y volvé a imprimir todo"
+  5. 🔄 "Empezás de nuevo" → tooltip: "Volvés al inicio / Semanas perdidas / Este ciclo se repite 2-3 veces"
+
+═══════════════════════════════════
+BIG LOOP BACK ARROW
+═══════════════════════════════════
+After phase 3, draw a prominent red dashed curved SVG arrow that goes 
+from the last node all the way back to the left, looping below the 
+infographic, pointing back to Phase 1.
+Red dashed line (#E24B4A), stroke-width 2.5, dasharray 8 4.
+Arrow label centered below the loop: 
+  bold "Volvés a empezar." 
+  small gray "Este ciclo se repite 2 o 3 veces antes de la aprobación."
+
+═══════════════════════════════════
+BOTTOM STATS BAR
+═══════════════════════════════════
+Three stat blocks side by side, separated by vertical dividers:
+  "5–10 horas"  / solo juntando documentos
+  "2–8 semanas" / esperando respuesta
+  "2–3 veces"   / el ciclo se repite
+
+Big number: 48px bold black. Label: 13px gray below.
+Background: white card, subtle border, border-radius 16px.
+
+═══════════════════════════════════
+TOOLTIP COMPONENT (important!)
+═══════════════════════════════════
+Each tooltip is an absolutely positioned div above the circle.
+Structure:
+  - White background, border-radius 12px
+  - Box shadow: 0 4px 20px rgba(0,0,0,0.12)
+  - Padding: 12px 16px
+  - Bold title 13px black
+  - Description 11px gray #888
+  - Small colored tag at bottom: where to get it, matching phase color
+  - Small triangle pointer at bottom center pointing down to circle
+  - z-index 100
+  - Appears with: opacity 0→1, translateY(4px→0), transition 0.2s ease
+  - Disappears on mouse leave
+
+═══════════════════════════════════
+ANIMATIONS
+═══════════════════════════════════
+On page load:
+  - Title fades in from top (0.5s)
+  - Phase labels fade in (0.6s delay)
+  - Nodes appear one by one with staggered scale animation 
+    (scale 0→1, 0.3s each, 0.05s stagger between nodes)
+  - The SVG connector path draws itself using stroke-dashoffset animation
+    (2s total, ease-in-out)
+
+On hover:
+  - Circle: background color transition 0.2s
+  - Tooltip: opacity + translateY 0.2s ease
+
+═══════════════════════════════════
+IMPORTANT RULES
+═══════════════════════════════════
+- NO external libraries or CDN links
+- Pure HTML + CSS + vanilla JS
+- All tooltips must work on the actual rendered circles
+- Circles must ALWAYS show the icon and label below even without hover
+- Use CSS position: absolute for tooltip positioning
+- Each node is a <div> with position: relative so tooltip positions correctly
+- Make sure the SVG path sits BEHIND the nodes (z-index layering)
+- The whole infographic section uses position: relative with overflow: visible

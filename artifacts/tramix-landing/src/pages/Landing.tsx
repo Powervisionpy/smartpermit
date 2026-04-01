@@ -262,110 +262,103 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-[#fafafa] overflow-hidden">
-        <div className="max-w-[1000px] mx-auto px-6">
-          <FadeIn className="text-center mb-6">
-            <p className="text-sm font-semibold tracking-[0.15em] text-[#86868b] uppercase mb-4">El caos burocrático</p>
-            <h2 className="text-[32px] sm:text-[44px] lg:text-[52px] font-extrabold text-[#202020] leading-[1.05] tracking-[-0.03em]">
-              Gestionar permisos es un <span className="text-[#E24B4A]">dolor de cabeza.</span>
+      <section className="py-20 sm:py-28 bg-[#F5F5F3] overflow-hidden">
+        <div className="max-w-[1100px] mx-auto px-6">
+          <FadeIn className="text-center mb-12 sm:mb-16">
+            <h2 className="text-[36px] sm:text-[48px] lg:text-[56px] font-extrabold text-[#202020] leading-[1.08] tracking-[-0.03em]">
+              Así se saca un permiso<br/>
+              <span className="text-[#E24B4A]">de construcción hoy.</span>
             </h2>
           </FadeIn>
 
-          <FadeIn>
-            <div className="relative w-full flex justify-center my-8 sm:my-12">
-              <svg viewBox="0 0 900 320" className="w-full max-w-[900px]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="tangle1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#d1d1d6"/><stop offset="100%" stopColor="#c0c0c5"/></linearGradient>
-                  <filter id="tangleShadow"><feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#000" floodOpacity="0.06"/></filter>
-                </defs>
+          <div className="relative w-full" style={{ height: 520 }}>
+            <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1100 520" fill="none" preserveAspectRatio="xMidYMid meet">
+              <path className="chaos-connector-path" d="M30,200 C80,120 120,280 180,200 S240,100 300,180 S340,260 380,160 Q420,80 440,160 C460,240 420,280 440,200 Q460,120 500,200 C540,280 560,120 600,200 S660,280 700,180 S760,80 820,200 S880,300 940,200 C970,140 1000,180 1070,200" stroke="#DDDDD8" strokeWidth="3" strokeLinecap="round" fill="none"/>
+              <path className="chaos-loop-back" d="M1020,340 C1020,440 900,480 550,480 C200,480 80,440 80,340 L80,280" stroke="#E24B4A" strokeWidth="2.5" strokeDasharray="8 4" fill="none" markerEnd="url(#arrowRed)"/>
+              <defs>
+                <marker id="arrowRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#E24B4A"/></marker>
+              </defs>
+            </svg>
 
-                <text x="150" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#86868b" fontFamily="Inter, sans-serif">FASE 1</text>
-                <text x="150" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#202020" fontFamily="Inter, sans-serif">Juntás todo</text>
+            {[
+              { phase: 1, label: "FASE 1", title: "Juntás todo", left: "2%", color: "#9B8FEF" },
+              { phase: 2, label: "FASE 2", title: "Esperás semanas", left: "36%", color: "#60AADE" },
+              { phase: 3, label: "FASE 3", title: "Te rechazan", left: "70%", color: "#E24B4A" },
+            ].map((p) => (
+              <div key={p.phase} className="absolute" style={{ left: p.left, top: 0, width: "30%" }}>
+                <p className="text-[10px] font-bold tracking-[0.15em] uppercase mb-1" style={{ color: p.phase === 3 ? "#E24B4A" : "#999" }}>{p.label}</p>
+                <p className="text-[15px] font-extrabold" style={{ color: p.phase === 3 ? "#E24B4A" : "#202020" }}>{p.title}</p>
+              </div>
+            ))}
 
-                <text x="450" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#86868b" fontFamily="Inter, sans-serif">FASE 2</text>
-                <text x="450" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#202020" fontFamily="Inter, sans-serif">Esperás semanas</text>
-
-                <text x="750" y="24" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.15em" fill="#E24B4A" fontFamily="Inter, sans-serif">FASE 3</text>
-                <text x="750" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#E24B4A" fontFamily="Inter, sans-serif">Te rechazan</text>
-
-                <g transform="translate(0, 40)">
-                  <path d="M50,180 C100,80 150,220 220,140 S300,60 350,160 S420,250 480,140 S540,40 600,140 S680,240 750,140 S800,80 850,160" stroke="url(#tangle1)" strokeWidth="18" strokeLinecap="round" fill="none" opacity="0.35" filter="url(#tangleShadow)"/>
-                  <path d="M30,140 C90,240 160,60 240,180 S340,280 400,120 S480,20 540,180 S620,260 700,120 S780,40 870,180" stroke="url(#tangle1)" strokeWidth="16" strokeLinecap="round" fill="none" opacity="0.3" filter="url(#tangleShadow)"/>
-                  <path d="M60,200 C130,100 200,260 280,120 S380,40 440,200 S520,280 580,100 S660,20 740,200 S820,260 880,120" stroke="url(#tangle1)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.25" filter="url(#tangleShadow)"/>
-
-                  {[
-                    { x: 100, y: 130, icon: "📐", label: "Plano arquitectónico", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
-                    { x: 170, y: 190, icon: "📄", label: "Memoria descriptiva", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
-                    { x: 130, y: 80, icon: "💧", label: "Certificado ESSAP", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
-                    { x: 220, y: 110, icon: "⚡", label: "Certificado ANDE", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
-                    { x: 80, y: 200, icon: "🏠", label: "Impuesto inmobiliario", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
-                    { x: 420, y: 100, icon: "🏛️", label: "Ventanilla municipal", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
-                    { x: 480, y: 180, icon: "📋", label: "Expediente completo", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
-                    { x: 370, y: 190, icon: "📝", label: "Formulario municipal", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
-                    { x: 450, y: 60, icon: "⏳", label: "Esperando respuesta...", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
-                    { x: 530, y: 130, icon: "🔄", label: "Revisión interna", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
-                    { x: 740, y: 90, icon: "⚠️", label: "Observaciones encontradas", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
-                    { x: 810, y: 170, icon: "❌", label: "Permiso rechazado", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
-                    { x: 680, y: 180, icon: "🔁", label: "Volvés a empezar", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
-                    { x: 770, y: 200, icon: "😤", label: "Cliente frustrado", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
-                  ].map((n, i) => {
-                    const tw = n.label.length * 7 + 28;
-                    return (
-                      <g key={`n${i}`} className="chaos-node" data-color={n.stroke}>
-                        <circle cx={n.x} cy={n.y} r="24" fill={n.fill} stroke={n.stroke} strokeWidth="2" filter="url(#tangleShadow)"/>
-                        <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="18" pointerEvents="none">{n.icon}</text>
-                        <g className="chaos-tooltip">
-                          <rect x={n.x - tw / 2} y={n.y - 54} rx="14" ry="14" width={tw} height="30" fill={n.tooltip}/>
-                          <polygon points={`${n.x - 6},${n.y - 24} ${n.x + 6},${n.y - 24} ${n.x},${n.y - 17}`} fill={n.tooltip}/>
-                          <text x={n.x} y={n.y - 34} textAnchor="middle" fontSize="12" fill="white" fontFamily="Inter, sans-serif" fontWeight="700" letterSpacing="0.02em">{n.label}</text>
-                        </g>
-                      </g>
-                    );
-                  })}
-
-                  <g>
-                    <rect x="680" y="30" rx="8" ry="8" width="120" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
-                    <text x="740" y="51" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">¿Y el ESSAP?</text>
-                  </g>
-                  <g>
-                    <rect x="780" y="90" rx="8" ry="8" width="110" height="32" fill="white" stroke="#e5e5e5" strokeWidth="1" filter="url(#tangleShadow)"/>
-                    <text x="835" y="111" textAnchor="middle" fontSize="11" fill="#86868b" fontFamily="Inter, sans-serif">Falta la firma...</text>
-                  </g>
-                  <g>
-                    <rect x="620" y="230" rx="8" ry="8" width="140" height="32" fill="white" stroke="#E24B4A" strokeWidth="1" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
-                    <text x="690" y="251" textAnchor="middle" fontSize="11" fill="#E24B4A" fontFamily="Inter, sans-serif">Rechazado. De nuevo.</text>
-                  </g>
-                </g>
-              </svg>
-            </div>
-          </FadeIn>
-
-          <FadeIn>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 mt-4">
-              {[
-                {
-                  title: "Documentación dispersa",
-                  stat: "5–10 horas",
-                  desc: "Juntando planos, certificados ESSAP, ANDE, catastro, impuestos... cada uno en un lugar distinto.",
-                },
-                {
-                  title: "Espera interminable",
-                  stat: "2–8 semanas",
-                  desc: "Presentás el expediente en ventanilla y esperás. Sin visibilidad. Sin updates. Solo incertidumbre.",
-                },
-                {
-                  title: "Rechazo y repetición",
-                  stat: "2–3 veces",
-                  desc: "Te devuelven con observaciones. Rehacés, volvés a presentar. El ciclo se repite semanas después.",
-                },
-              ].map((col, i) => (
-                <FadeIn key={i} delay={i * 0.15}>
-                  <div className="text-center sm:text-left">
-                    <p className="text-[32px] sm:text-[40px] font-extrabold text-[#202020] tracking-tight leading-none mb-2">{col.stat}</p>
-                    <p className="text-base font-bold text-[#202020] mb-2">{col.title}</p>
-                    <p className="text-sm text-[#86868b] leading-relaxed">{col.desc}</p>
+            {(() => {
+              const phase1 = [
+                { x: 4, y: 18, icon: "📐", lbl: "Plano ARQ", tt: "Plano arquitectónico", desc: "Dibujado en CAD", where: "Tu estudio" },
+                { x: 12, y: 36, icon: "💻", lbl: "CAD .dwg", tt: "Archivo digital", desc: "Formato .dwg o .pdf", where: "Tu computadora" },
+                { x: 1, y: 42, icon: "📄", lbl: "Memoria", tt: "Memoria descriptiva", desc: "Especificaciones del proyecto", where: "Tu estudio" },
+                { x: 20, y: 22, icon: "✍️", lbl: "Firma prof.", tt: "Firma y sello", desc: "Arquitecto habilitado", where: "Colegio de Arquitectos" },
+                { x: 8, y: 55, icon: "🗺️", lbl: "Catastral", tt: "Certificado catastral", desc: "Datos del terreno", where: "Municipalidad" },
+                { x: 22, y: 48, icon: "💧", lbl: "ESSAP", tt: "Certificado ESSAP", desc: "Agua y cloaca", where: "Oficinas ESSAP" },
+                { x: 16, y: 60, icon: "⚡", lbl: "ANDE", tt: "Certificado ANDE", desc: "Conexión eléctrica", where: "Oficinas ANDE" },
+                { x: 26, y: 36, icon: "🏦", lbl: "Impuesto", tt: "Impuesto inmobiliario", desc: "Al día", where: "SET / Municipalidad" },
+                { x: 5, y: 68, icon: "📋", lbl: "Formulario", tt: "Formulario municipal", desc: "Según cada municipio", where: "Ventanilla" },
+              ];
+              const phase2 = [
+                { x: 38, y: 20, icon: "📬", lbl: "Entregás", tt: "Entregás el expediente completo", desc: "Ventanilla única", where: "Municipalidad" },
+                { x: 44, y: 38, icon: "⏳", lbl: "Semana 1", tt: "Ingresa al sistema", desc: "Sin respuesta aún", where: "Esperando asignación" },
+                { x: 36, y: 50, icon: "📭", lbl: "Semana 3", tt: "Sin novedades", desc: "No hay sistema de seguimiento online", where: "Tenés que llamar" },
+                { x: 50, y: 30, icon: "📞", lbl: "Llamás", tt: "Llamás a la municipalidad", desc: "Nadie sabe el estado", where: "Te dicen que esperes" },
+                { x: 42, y: 62, icon: "🕐", lbl: "Semana 6", tt: "Respuesta finalmente", desc: "Puede ser aprobación o rechazo", where: "Sin previo aviso" },
+              ];
+              const phase3 = [
+                { x: 72, y: 18, icon: "❌", lbl: "Rechazo", tt: "Expediente rechazado", desc: "Lista de observaciones", where: "Debés corregir todo" },
+                { x: 78, y: 36, icon: "📐", lbl: "Rehacé plano", tt: "Retiro frontal incorrecto", desc: "Hay que redibujar el plano", where: "De vuelta al CAD" },
+                { x: 70, y: 50, icon: "💧", lbl: "ESSAP vencido", tt: "El certificado venció mientras esperabas", desc: "Hay que pedirlo de nuevo", where: "2 semanas más" },
+                { x: 84, y: 28, icon: "✍️", lbl: "Falta firma", tt: "Página 3 sin rúbrica", desc: "Contactá al profesional", where: "Y volvé a imprimir todo" },
+                { x: 76, y: 62, icon: "🔄", lbl: "Empezás de nuevo", tt: "Volvés al inicio", desc: "Semanas perdidas", where: "Este ciclo se repite 2-3 veces" },
+              ];
+              const allNodes = [
+                ...phase1.map(n => ({ ...n, color: "#9B8FEF", phase: 1 })),
+                ...phase2.map(n => ({ ...n, color: "#60AADE", phase: 2 })),
+                ...phase3.map(n => ({ ...n, color: "#E24B4A", phase: 3 })),
+              ];
+              return allNodes.map((n, i) => (
+                <div
+                  key={i}
+                  className="chaos-div-node absolute"
+                  style={{ left: `${n.x}%`, top: `${n.y}%`, zIndex: 10 }}
+                >
+                  <div className="chaos-div-circle" style={{ borderColor: n.color, '--hover-bg': n.color } as React.CSSProperties}>
+                    <span className="chaos-div-icon">{n.icon}</span>
                   </div>
-                </FadeIn>
+                  <p className="chaos-div-label">{n.lbl}</p>
+                  <div className="chaos-div-tooltip" style={{ '--tag-color': n.color } as React.CSSProperties}>
+                    <p className="chaos-div-tooltip-title">{n.tt}</p>
+                    <p className="chaos-div-tooltip-desc">{n.desc}</p>
+                    <span className="chaos-div-tooltip-tag">{n.where}</span>
+                    <div className="chaos-div-tooltip-arrow" />
+                  </div>
+                </div>
+              ));
+            })()}
+
+            <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ bottom: -10 }}>
+              <p className="text-base font-bold text-[#E24B4A]">Volvés a empezar.</p>
+              <p className="text-xs text-[#86868b]">Este ciclo se repite 2 o 3 veces antes de la aprobación.</p>
+            </div>
+          </div>
+
+          <FadeIn>
+            <div className="bg-white border border-[#e5e5e5] rounded-2xl p-6 sm:p-8 mt-20 flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-0">
+              {[
+                { stat: "5–10 horas", label: "solo juntando documentos" },
+                { stat: "2–8 semanas", label: "esperando respuesta" },
+                { stat: "2–3 veces", label: "el ciclo se repite" },
+              ].map((s, i) => (
+                <div key={i} className={`text-center flex-1 ${i < 2 ? "sm:border-r sm:border-[#e5e5e5]" : ""}`}>
+                  <p className="text-[36px] sm:text-[48px] font-extrabold text-[#202020] tracking-tight leading-none mb-1">{s.stat}</p>
+                  <p className="text-[13px] text-[#86868b]">{s.label}</p>
+                </div>
               ))}
             </div>
           </FadeIn>
