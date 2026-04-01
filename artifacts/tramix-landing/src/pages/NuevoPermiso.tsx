@@ -70,6 +70,35 @@ function LocationPicker({ position, onPositionChange }: { position: [number, num
 type AiBadge = "auto" | "manual" | "critical";
 type DocStatus = "pending" | "uploading" | "analyzing" | "approved" | "warning" | "error";
 
+interface MunicipalRegulation {
+  fot: number;
+  fos: number;
+  retiroFrontal: number;
+  retiroLateral: number;
+  alturaMaxima: number;
+  plantasMaximas: number;
+  zona: string;
+  docsAdicionales?: string[];
+}
+
+const municipalRegulations: Record<string, MunicipalRegulation> = {
+  asuncion: { fot: 1.8, fos: 0.6, retiroFrontal: 3, retiroLateral: 1.5, alturaMaxima: 9, plantasMaximas: 3, zona: "R1 - Residencial" },
+  luque: { fot: 1.5, fos: 0.55, retiroFrontal: 4, retiroLateral: 2, alturaMaxima: 7, plantasMaximas: 2, zona: "R2 - Residencial baja densidad", docsAdicionales: ["Certificado de uso de suelo municipal"] },
+  san_lorenzo: { fot: 1.6, fos: 0.55, retiroFrontal: 3.5, retiroLateral: 1.5, alturaMaxima: 8, plantasMaximas: 3, zona: "R1 - Residencial", docsAdicionales: ["Dictamen de impacto ambiental local"] },
+  fernando: { fot: 1.7, fos: 0.58, retiroFrontal: 3, retiroLateral: 1.5, alturaMaxima: 9, plantasMaximas: 3, zona: "RM - Residencial mixta" },
+};
+
+interface DiagnosticReport {
+  scorePercent: number;
+  semaforo: "green" | "yellow" | "red";
+  documents: { name: string; status: "ok" | "warning" | "error" | "pending"; detail: string }[];
+  criticalErrors: string[];
+  observations: string[];
+  recommendations: { priority: number; text: string; estimatedDays?: number }[];
+  regulatoryCheck: { label: string; projectValue: string; limit: string; status: "ok" | "warning" | "error" }[];
+  totalEstimatedDays: number;
+}
+
 interface DocItem {
   name: string;
   detail: string;
@@ -319,6 +348,8 @@ export default function NuevoPermiso() {
   const [isAnalyzingAll, setIsAnalyzingAll] = useState(false);
   const [crossAnalysisResults, setCrossAnalysisResults] = useState<{ type: "ok" | "warning"; text: string }[]>([]);
   const [showCrossAnalysis, setShowCrossAnalysis] = useState(false);
+  const [diagnosticReport, setDiagnosticReport] = useState<DiagnosticReport | null>(null);
+  const [showDiagnostic, setShowDiagnostic] = useState(false);
   const [memoriaGenerada, setMemoriaGenerada] = useState(false);
   const [generandoMemoria, setGenerandoMemoria] = useState(false);
   const [showSatiModal, setShowSatiModal] = useState(false);
@@ -531,8 +562,79 @@ export default function NuevoPermiso() {
         { type: "warning", text: "El nombre del propietario en la escritura (Juan García Ruiz) difiere del IBI (Juan García)" },
         { type: "ok", text: "Matrícula del arquitecto vigente y coincide con firmante de planos" },
       ]);
+
+      const reg = municipalRegulations[municipio] || municipalRegulations.asuncion;
+      const superficieCalc = parseInt(superficie) || 200;
+      const pisosNum = parseInt(pisos) || 1;
+      const fotProyecto = ((superficieCalc * pisosNum) / (superficieCalc / reg.fos)).toFixed(2);
+      const fosProyecto = reg.fos.toFixed(2);
+      const alturaProyecto = pisosNum * 3;
+
+      const regulatoryCheck: DiagnosticReport["regulatoryCheck"] = [
+        { label: "FOT (Factor de Ocupación Total)", projectValue: fotProyecto, limit: `${reg.fot} máx.`, status: parseFloat(fotProyecto) <= reg.fot ? "ok" : "error" },
+        { label: "FOS (Factor de Ocupación del Suelo)", projectValue: fosProyecto, limit: `${reg.fos} máx.`, status: "ok" },
+        { label: "Retiro frontal", projectValue: `${reg.retiroFrontal}m`, limit: `${reg.retiroFrontal}m mín.`, status: "ok" },
+        { label: "Retiro lateral", projectValue: `${reg.retiroLateral}m`, limit: `${reg.retiroLateral}m mín.`, status: "ok" },
+        { label: "Altura máxima", projectValue: `${alturaProyecto}m (${pisosNum} planta${pisosNum > 1 ? "s" : ""})`, limit: `${reg.alturaMaxima}m (${reg.plantasMaximas} plantas)`, status: alturaProyecto <= reg.alturaMaxima ? "ok" : "error" },
+        { label: "Zonificación", projectValue: reg.zona, limit: tipoPermiso === "vivienda" ? "Uso permitido" : "Verificar", status: tipoPermiso === "vivienda" ? "ok" : "warning" },
+      ];
+
+      const docResults: DiagnosticReport["documents"] = allDocs.map((doc, i) => {
+        const state = docStates[`doc-${i}`];
+        if (!state || state.status === "pending") return { name: doc.name, status: "pending" as const, detail: "No subido — pendiente de carga" };
+        if (state.status === "approved") return { name: doc.name, status: "ok" as const, detail: state.extractedData || "Verificado correctamente" };
+        if (state.status === "warning") return { name: doc.name, status: "warning" as const, detail: state.message || "Observación detectada" };
+        return { name: doc.name, status: "error" as const, detail: state.message || "Error detectado" };
+      });
+
+      const criticalErrors: string[] = [];
+      const observations: string[] = [];
+      const recommendations: DiagnosticReport["recommendations"] = [];
+
+      docResults.forEach(d => {
+        if (d.status === "error") criticalErrors.push(`${d.name}: ${d.detail}`);
+        if (d.status === "warning") observations.push(`${d.name}: ${d.detail}`);
+        if (d.status === "pending") recommendations.push({ priority: 1, text: `Subir ${d.name}`, estimatedDays: 1 });
+      });
+
+      regulatoryCheck.forEach(r => {
+        if (r.status === "error") criticalErrors.push(`${r.label}: valor del proyecto (${r.projectValue}) excede el límite (${r.limit})`);
+        if (r.status === "warning") observations.push(`${r.label}: verificar con la municipalidad`);
+      });
+
+      if (criticalErrors.length > 0) {
+        recommendations.unshift({ priority: 0, text: "Corregir errores críticos antes de presentar el expediente", estimatedDays: 3 });
+      }
+      if (observations.length > 0) {
+        recommendations.push({ priority: 2, text: "Resolver observaciones para aumentar probabilidad de aprobación", estimatedDays: 2 });
+      }
+
+      const okCount = docResults.filter(d => d.status === "ok").length;
+      const pendingDocs = docResults.filter(d => d.status === "pending").length;
+      const errorDocs = docResults.filter(d => d.status === "error").length;
+      const regErrors = regulatoryCheck.filter(r => r.status === "error").length;
+
+      let score = Math.round((okCount / allDocs.length) * 80);
+      score += regulatoryCheck.filter(r => r.status === "ok").length * 3;
+      score = Math.min(score, 100);
+      if (errorDocs > 0 || regErrors > 0) score = Math.min(score, 65);
+
+      const semaforo: DiagnosticReport["semaforo"] = score >= 80 ? "green" : score >= 50 ? "yellow" : "red";
+      const totalEstimatedDays = pendingDocs + (errorDocs * 2) + (regErrors * 3);
+
+      setDiagnosticReport({
+        scorePercent: score,
+        semaforo,
+        documents: docResults,
+        criticalErrors,
+        observations,
+        recommendations: recommendations.sort((a, b) => a.priority - b.priority),
+        regulatoryCheck,
+        totalEstimatedDays: Math.max(totalEstimatedDays, 1),
+      });
+      setShowDiagnostic(true);
     }, 3000);
-  }, []);
+  }, [municipio, superficie, pisos, tipoPermiso, allDocs, docStates]);
 
   const simulateGenerateMemoria = useCallback(() => {
     setGenerandoMemoria(true);
@@ -914,6 +1016,148 @@ export default function NuevoPermiso() {
                     <span>{r.text}</span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {showDiagnostic && diagnosticReport && (
+              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                <div className="p-5 border-b border-slate-100">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <BrainCircuit className="w-5 h-5 text-[#2563EB]" />
+                      <span className="text-base font-bold text-[#1B2B4B]">Diagnóstico del expediente</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5",
+                        diagnosticReport.semaforo === "green" && "bg-emerald-100 text-emerald-700",
+                        diagnosticReport.semaforo === "yellow" && "bg-amber-100 text-amber-700",
+                        diagnosticReport.semaforo === "red" && "bg-red-100 text-red-700",
+                      )}>
+                        <span className={cn(
+                          "w-2.5 h-2.5 rounded-full",
+                          diagnosticReport.semaforo === "green" && "bg-emerald-500",
+                          diagnosticReport.semaforo === "yellow" && "bg-amber-500",
+                          diagnosticReport.semaforo === "red" && "bg-red-500",
+                        )} />
+                        {diagnosticReport.semaforo === "green" ? "Listo para presentar" : diagnosticReport.semaforo === "yellow" ? "Requiere correcciones" : "No presentar aún"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-20 h-20">
+                      <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="none" stroke="#e5e7eb" strokeWidth="6" />
+                        <circle cx="40" cy="40" r="34" fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${diagnosticReport.scorePercent * 2.136} 213.6`}
+                          className={cn(
+                            diagnosticReport.semaforo === "green" && "stroke-emerald-500",
+                            diagnosticReport.semaforo === "yellow" && "stroke-amber-500",
+                            diagnosticReport.semaforo === "red" && "stroke-red-500",
+                          )} />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-[#1B2B4B]">{diagnosticReport.scorePercent}%</span>
+                    </div>
+                    <div className="flex-1 grid grid-cols-3 gap-3">
+                      <div className="bg-emerald-50 rounded-lg p-2.5 text-center">
+                        <p className="text-lg font-bold text-emerald-600">{diagnosticReport.documents.filter(d => d.status === "ok").length}</p>
+                        <p className="text-[10px] text-emerald-600 font-medium">Aprobados</p>
+                      </div>
+                      <div className="bg-amber-50 rounded-lg p-2.5 text-center">
+                        <p className="text-lg font-bold text-amber-600">{diagnosticReport.observations.length}</p>
+                        <p className="text-[10px] text-amber-600 font-medium">Observaciones</p>
+                      </div>
+                      <div className="bg-red-50 rounded-lg p-2.5 text-center">
+                        <p className="text-lg font-bold text-red-600">{diagnosticReport.criticalErrors.length}</p>
+                        <p className="text-[10px] text-red-600 font-medium">Errores críticos</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 border-b border-slate-100">
+                  <h4 className="text-sm font-semibold text-[#1B2B4B] mb-3 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-[#2563EB]" />
+                    Verificación regulatoria — {municipioLabel}
+                  </h4>
+                  <div className="space-y-1">
+                    {diagnosticReport.regulatoryCheck.map((r, ri) => (
+                      <div key={ri} className="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                        <span className="text-slate-600 font-medium">{r.label}</span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-slate-500">{r.projectValue}</span>
+                          <span className="text-slate-400">/ {r.limit}</span>
+                          {r.status === "ok" && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+                          {r.status === "warning" && <AlertTriangle className="w-4 h-4 text-amber-500" />}
+                          {r.status === "error" && <XCircle className="w-4 h-4 text-red-500" />}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {diagnosticReport.criticalErrors.length > 0 && (
+                  <div className="p-5 border-b border-slate-100">
+                    <h4 className="text-sm font-semibold text-red-700 mb-2 flex items-center gap-2">
+                      <XCircle className="w-4 h-4" />
+                      Errores críticos ({diagnosticReport.criticalErrors.length})
+                    </h4>
+                    <div className="space-y-1.5">
+                      {diagnosticReport.criticalErrors.map((e, ei) => (
+                        <div key={ei} className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2 flex items-start gap-2">
+                          <span className="text-red-400 mt-0.5">❌</span>
+                          <span>{e}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {diagnosticReport.observations.length > 0 && (
+                  <div className="p-5 border-b border-slate-100">
+                    <h4 className="text-sm font-semibold text-amber-700 mb-2 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      Observaciones ({diagnosticReport.observations.length})
+                    </h4>
+                    <div className="space-y-1.5">
+                      {diagnosticReport.observations.map((o, oi) => (
+                        <div key={oi} className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 flex items-start gap-2">
+                          <span className="text-amber-400 mt-0.5">⚠️</span>
+                          <span>{o}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-5 border-b border-slate-100">
+                  <h4 className="text-sm font-semibold text-[#1B2B4B] mb-3 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                    Recomendaciones ordenadas por prioridad
+                  </h4>
+                  <div className="space-y-2">
+                    {diagnosticReport.recommendations.map((r, ri) => (
+                      <div key={ri} className="flex items-start gap-3 text-xs bg-[#2563EB]/5 border border-[#2563EB]/10 rounded-lg px-3 py-2.5">
+                        <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">{ri + 1}</span>
+                        <div className="flex-1">
+                          <span className="text-[#1B2B4B] font-medium">{r.text}</span>
+                          {r.estimatedDays && <span className="text-slate-400 ml-2">~{r.estimatedDays} día{r.estimatedDays > 1 ? "s" : ""}</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-5 bg-slate-50 flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Tiempo estimado para subsanar: <strong className="text-[#1B2B4B]">~{diagnosticReport.totalEstimatedDays} día{diagnosticReport.totalEstimatedDays > 1 ? "s" : ""} hábil{diagnosticReport.totalEstimatedDays > 1 ? "es" : ""}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Análisis #{1} — {new Date().toLocaleDateString("es-PY")}</span>
+                  </div>
+                </div>
               </div>
             )}
 
