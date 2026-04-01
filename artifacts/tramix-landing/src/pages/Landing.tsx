@@ -236,10 +236,14 @@ export default function Landing() {
             <p className="text-center text-xs font-semibold tracking-[0.2em] text-[#86868b] uppercase mb-8">
               Confiado por arquitectos y constructoras
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-items-center opacity-50">
-              {["Estudio Palma", "Constructora Del Este", "Arq. Asociados", "GrupoEdifica"].map((name, i) => (
-                <span key={i} className="text-lg font-bold text-[#202020] tracking-tight">{name}</span>
-              ))}
+            <div className="relative overflow-hidden" style={{ maskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)", WebkitMaskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)" }}>
+              <div className="flex gap-16 items-center animate-marquee whitespace-nowrap">
+                {[...Array(2)].map((_, setIdx) => (
+                  ["Estudio Palma", "Constructora Del Este", "Arq. Asociados", "GrupoEdifica", "Ingeniería Vial", "Torres & Campos", "Proyecta SA", "Estudio Palma", "Constructora Del Este", "Arq. Asociados", "GrupoEdifica", "Ingeniería Vial", "Torres & Campos", "Proyecta SA"].map((name, i) => (
+                    <span key={`${setIdx}-${i}`} className="text-lg font-bold text-[#202020]/50 tracking-tight flex-shrink-0">{name}</span>
+                  ))
+                )).flat()}
+              </div>
             </div>
           </FadeIn>
         </div>
