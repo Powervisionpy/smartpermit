@@ -80,9 +80,9 @@ export default function AppLayout({
   return (
     <div className="flex min-h-screen w-full bg-[#F8F9FA] font-sans text-slate-900">
       <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-[#E5E7EB] bg-white">
-        <div className="flex h-16 items-center px-6 border-b border-[#E5E7EB]">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-12" />
+        <div className="flex h-20 items-center justify-center px-6 border-b border-[#E5E7EB]">
+          <Link href="/dashboard" className="flex items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}smartpermit-logo.png`} alt="Smartpermit" className="h-14" />
           </Link>
         </div>
 
