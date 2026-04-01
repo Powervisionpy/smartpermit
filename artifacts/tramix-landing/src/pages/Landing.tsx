@@ -173,8 +173,8 @@ export default function Landing() {
               <div className="gradient-btn-wrapper">
                 <span className="gradient-btn-inner">
                   Introducing Smartpermit
-                  <span className="inline-flex items-center border border-[#1d1d1f]/30 rounded px-1.5 py-0.5 text-[12px] font-bold leading-none">4.0</span>
-                  <span className="text-[16px]">›</span>
+                  <span className="inline-flex items-center border border-white/40 rounded px-1.5 py-0.5 text-[11px] font-bold leading-none">4.0</span>
+                  <span className="text-[14px]">›</span>
                 </span>
               </div>
             </div>
