@@ -1,0 +1,61 @@
+Create a single HTML file with an animated infographic that shows 
+the painful bureaucratic process to get a construction permit in Paraguay.
+
+Design style:
+- Clean, modern, minimal. White background.
+- Typography: Inter or system-sans. Bold large numbers, thin body text.
+- Color palette: mostly gray/neutral nodes, red (#E24B4A) for rejection 
+  and error states, soft blue for document nodes.
+- NO gradients. Flat design only.
+- Subtle animations: elements fade/slide in on scroll using 
+  Intersection Observer.
+
+Layout (top to bottom, single column, centered max-width 900px):
+
+SECTION 1 — Hero stat bar
+Three large numbers in a row:
+  "5–10 horas" / solo juntando documentos
+  "2–8 semanas" / esperando respuesta
+  "2–3 veces" / el ciclo se repite
+
+SECTION 2 — "FASE 1: Juntás todo esto"
+A CSS grid (3 columns, 3 rows) of document cards.
+Each card has an icon (use simple emoji or inline SVG), a name, 
+and a small gray label. Cards:
+  📐 Plano arquitectónico — formato CAD .dwg
+  📄 Memoria descriptiva — especificaciones del proyecto
+  🗺️ Certificado catastral — Municipalidad
+  💧 Cert. ESSAP — agua y cloaca
+  ⚡ Cert. ANDE — electricidad
+  🏠 Impuesto inmobiliario — al día
+  📝 Formulario municipal — según municipio
+  ✍️ Firma del profesional — arquitecto habilitado
+  📋 Escritura / título de propiedad
+
+SECTION 3 — "FASE 2: Presentás el expediente"
+A centered box with border, label "Ventanilla única — Municipalidad".
+Below it a vertical dashed line with label "2 a 8 semanas de espera..."
+with a subtle CSS pulse animation on the dashed line.
+
+SECTION 4 — "FASE 3: Te devuelven con observaciones"
+A red-bordered alert box that says 
+"La municipalidad encontró errores"
+Below it, three red error cards in a row:
+  ⚠ Retiro frontal incorrecto → rehacé el plano CAD
+  ⚠ Certificado ESSAP vencido → pedilo de nuevo
+  ⚠ Falta firma en memoria descriptiva → contactá al arquitecto
+
+SECTION 5 — Loop arrow visual
+A big curved red dashed arrow (CSS border trick or SVG) pointing 
+back UP with label:
+"Volvés a empezar. Semanas después."
+Below: "Este ciclo se puede repetir 2 o 3 veces antes de la aprobación."
+
+SECTION 6 — Closing CTA contrast
+Two columns side by side:
+Left: "Sin SmartPermit" — gray, list of pain points with ✗
+Right: "Con SmartPermit" — clean blue/purple, list of benefits with ✓
+Button: "Empezar gratis →"
+
+All animations triggered by scroll (Intersection Observer + CSS classes).
+No external libraries. Pure HTML + CSS + vanilla JS only.

@@ -262,6 +262,125 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="py-20 bg-white">
+        <div className="max-w-[900px] mx-auto px-6">
+
+          <FadeIn>
+            <div className="grid grid-cols-3 gap-6 sm:gap-10 text-center mb-20">
+              {[
+                { num: "5–10 horas", label: "solo juntando documentos" },
+                { num: "2–8 semanas", label: "esperando respuesta" },
+                { num: "2–3 veces", label: "el ciclo se repite" },
+              ].map((s, i) => (
+                <div key={i}>
+                  <p className="text-[28px] sm:text-[36px] font-extrabold text-[#202020] tracking-tight leading-none mb-2">{s.num}</p>
+                  <p className="text-sm text-[#86868b]">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+
+          <FadeIn>
+            <h3 className="text-xs font-bold tracking-[0.2em] text-[#86868b] uppercase mb-6">Fase 1: Juntás todo esto</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-20">
+              {[
+                { icon: "📐", name: "Plano arquitectónico", tag: "formato CAD .dwg" },
+                { icon: "📄", name: "Memoria descriptiva", tag: "especificaciones del proyecto" },
+                { icon: "🗺️", name: "Certificado catastral", tag: "Municipalidad" },
+                { icon: "💧", name: "Cert. ESSAP", tag: "agua y cloaca" },
+                { icon: "⚡", name: "Cert. ANDE", tag: "electricidad" },
+                { icon: "🏠", name: "Impuesto inmobiliario", tag: "al día" },
+                { icon: "📝", name: "Formulario municipal", tag: "según municipio" },
+                { icon: "✍️", name: "Firma del profesional", tag: "arquitecto habilitado" },
+                { icon: "📋", name: "Escritura / título", tag: "de propiedad" },
+              ].map((doc, i) => (
+                <FadeIn key={i} delay={i * 0.05}>
+                  <div className="border border-[#e5e5e5] rounded-xl p-4 bg-[#fafafa]">
+                    <span className="text-2xl mb-2 block">{doc.icon}</span>
+                    <p className="text-sm font-semibold text-[#202020] mb-1">{doc.name}</p>
+                    <p className="text-xs text-[#86868b]">{doc.tag}</p>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+          </FadeIn>
+
+          <FadeIn>
+            <h3 className="text-xs font-bold tracking-[0.2em] text-[#86868b] uppercase mb-6">Fase 2: Presentás el expediente</h3>
+            <div className="flex flex-col items-center mb-20">
+              <div className="border-2 border-[#d1d1d6] rounded-xl px-8 py-5 text-center bg-white">
+                <p className="text-base font-bold text-[#202020]">Ventanilla única — Municipalidad</p>
+              </div>
+              <div className="w-px h-24 border-l-2 border-dashed border-[#d1d1d6] animate-pulse my-2" />
+              <p className="text-sm text-[#86868b] italic">2 a 8 semanas de espera...</p>
+            </div>
+          </FadeIn>
+
+          <FadeIn>
+            <h3 className="text-xs font-bold tracking-[0.2em] text-[#86868b] uppercase mb-6">Fase 3: Te devuelven con observaciones</h3>
+            <div className="border-2 border-[#E24B4A]/30 bg-[#E24B4A]/5 rounded-xl p-5 text-center mb-5">
+              <p className="text-base font-bold text-[#E24B4A]">La municipalidad encontró errores</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
+              {[
+                { err: "Retiro frontal incorrecto", fix: "rehacé el plano CAD" },
+                { err: "Certificado ESSAP vencido", fix: "pedilo de nuevo" },
+                { err: "Falta firma en memoria descriptiva", fix: "contactá al arquitecto" },
+              ].map((e, i) => (
+                <FadeIn key={i} delay={i * 0.1}>
+                  <div className="border border-[#E24B4A]/20 bg-white rounded-xl p-4">
+                    <p className="text-sm font-semibold text-[#E24B4A] mb-1">⚠ {e.err}</p>
+                    <p className="text-xs text-[#86868b]">→ {e.fix}</p>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+          </FadeIn>
+
+          <FadeIn>
+            <div className="flex flex-col items-center mb-16">
+              <svg width="60" height="80" viewBox="0 0 60 80" fill="none" className="mb-3">
+                <path d="M30 75 L30 10" stroke="#E24B4A" strokeWidth="2" strokeDasharray="6 4" />
+                <path d="M18 22 L30 8 L42 22" stroke="#E24B4A" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <p className="text-lg font-bold text-[#E24B4A] mb-1">Volvés a empezar. Semanas después.</p>
+              <p className="text-sm text-[#86868b]">Este ciclo se puede repetir 2 o 3 veces antes de la aprobación.</p>
+            </div>
+          </FadeIn>
+
+          <FadeIn>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+              <div className="border border-[#e5e5e5] rounded-xl p-6 bg-[#fafafa]">
+                <p className="text-base font-bold text-[#202020] mb-4">Sin SmartPermit</p>
+                {["Documentación manual y dispersa", "Errores que descubrís al ser rechazado", "Semanas perdidas por cada observación", "Estrés con el cliente y sobrecostos"].map((p, i) => (
+                  <div key={i} className="flex items-start gap-2 mb-2">
+                    <span className="text-[#E24B4A] font-bold text-sm mt-0.5">✗</span>
+                    <p className="text-sm text-[#646464]">{p}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="border border-[#7B68EE]/20 rounded-xl p-6 bg-[#7B68EE]/[0.03]">
+                <p className="text-base font-bold text-[#202020] mb-4">Con SmartPermit</p>
+                {["Checklist exacto por municipio con IA", "Errores detectados antes de presentar", "Aprobación en la primera presentación", "Cliente tranquilo, vos facturás más"].map((p, i) => (
+                  <div key={i} className="flex items-start gap-2 mb-2">
+                    <span className="text-[#7B68EE] font-bold text-sm mt-0.5">✓</span>
+                    <p className="text-sm text-[#646464]">{p}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="text-center">
+              <Link href="/dashboard">
+                <button className="bg-[#202020] text-white text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl">
+                  Empezar gratis →
+                </button>
+              </Link>
+            </div>
+          </FadeIn>
+
+        </div>
+      </section>
+
       <section className="py-6 bg-[#f5f5f7]">
         <div className="max-w-[1120px] mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
