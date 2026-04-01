@@ -294,30 +294,30 @@ export default function Landing() {
                   <path d="M60,200 C130,100 200,260 280,120 S380,40 440,200 S520,280 580,100 S660,20 740,200 S820,260 880,120" stroke="url(#tangle1)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.25" filter="url(#tangleShadow)"/>
 
                   {[
-                    { x: 100, y: 130, icon: "📐", label: "Plano arquitectónico", bg: "#202020" },
-                    { x: 170, y: 190, icon: "📄", label: "Memoria descriptiva", bg: "#202020" },
-                    { x: 130, y: 80, icon: "💧", label: "Certificado ESSAP", bg: "#202020" },
-                    { x: 220, y: 110, icon: "⚡", label: "Certificado ANDE", bg: "#202020" },
-                    { x: 80, y: 200, icon: "🏠", label: "Impuesto inmobiliario", bg: "#202020" },
-                    { x: 420, y: 100, icon: "🏛️", label: "Ventanilla municipal", bg: "#202020" },
-                    { x: 480, y: 180, icon: "📋", label: "Expediente completo", bg: "#202020" },
-                    { x: 370, y: 190, icon: "📝", label: "Formulario municipal", bg: "#202020" },
-                    { x: 450, y: 60, icon: "⏳", label: "Esperando respuesta...", bg: "#202020" },
-                    { x: 530, y: 130, icon: "🔄", label: "Revisión interna", bg: "#202020" },
-                    { x: 740, y: 90, icon: "⚠️", label: "Observaciones encontradas", bg: "#E24B4A", red: true },
-                    { x: 810, y: 170, icon: "❌", label: "Permiso rechazado", bg: "#E24B4A", red: true },
-                    { x: 680, y: 180, icon: "🔁", label: "Volvés a empezar", bg: "#E24B4A", red: true },
-                    { x: 770, y: 200, icon: "😤", label: "Cliente frustrado", bg: "#E24B4A", red: true },
+                    { x: 100, y: 130, icon: "📐", label: "Plano arquitectónico", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
+                    { x: 170, y: 190, icon: "📄", label: "Memoria descriptiva", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
+                    { x: 130, y: 80, icon: "💧", label: "Certificado ESSAP", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
+                    { x: 220, y: 110, icon: "⚡", label: "Certificado ANDE", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
+                    { x: 80, y: 200, icon: "🏠", label: "Impuesto inmobiliario", fill: "#EDE9FE", stroke: "#7B68EE", tooltip: "#7B68EE" },
+                    { x: 420, y: 100, icon: "🏛️", label: "Ventanilla municipal", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
+                    { x: 480, y: 180, icon: "📋", label: "Expediente completo", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
+                    { x: 370, y: 190, icon: "📝", label: "Formulario municipal", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
+                    { x: 450, y: 60, icon: "⏳", label: "Esperando respuesta...", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
+                    { x: 530, y: 130, icon: "🔄", label: "Revisión interna", fill: "#E0F2FE", stroke: "#00B0FF", tooltip: "#0288D1" },
+                    { x: 740, y: 90, icon: "⚠️", label: "Observaciones encontradas", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
+                    { x: 810, y: 170, icon: "❌", label: "Permiso rechazado", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
+                    { x: 680, y: 180, icon: "🔁", label: "Volvés a empezar", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
+                    { x: 770, y: 200, icon: "😤", label: "Cliente frustrado", fill: "#FEE2E2", stroke: "#E24B4A", tooltip: "#E24B4A" },
                   ].map((n, i) => {
-                    const tw = n.label.length * 6.5 + 24;
+                    const tw = n.label.length * 7 + 28;
                     return (
-                      <g key={`n${i}`} className="chaos-node">
-                        <circle cx={n.x} cy={n.y} r="22" fill="white" stroke={n.red ? "#E24B4A" : "#e5e5e5"} strokeWidth="1.5" strokeOpacity={n.red ? 0.3 : 1} filter="url(#tangleShadow)"/>
-                        <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16" pointerEvents="none">{n.icon}</text>
+                      <g key={`n${i}`} className="chaos-node" data-color={n.stroke}>
+                        <circle cx={n.x} cy={n.y} r="24" fill={n.fill} stroke={n.stroke} strokeWidth="2" filter="url(#tangleShadow)"/>
+                        <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize="18" pointerEvents="none">{n.icon}</text>
                         <g className="chaos-tooltip">
-                          <rect x={n.x - tw / 2} y={n.y - 50} rx="12" ry="12" width={tw} height="28" fill={n.bg} rx="14"/>
-                          <polygon points={`${n.x - 5},${n.y - 22} ${n.x + 5},${n.y - 22} ${n.x},${n.y - 16}`} fill={n.bg}/>
-                          <text x={n.x} y={n.y - 31} textAnchor="middle" fontSize="11" fill="white" fontFamily="Inter, sans-serif" fontWeight="600">{n.label}</text>
+                          <rect x={n.x - tw / 2} y={n.y - 54} rx="14" ry="14" width={tw} height="30" fill={n.tooltip}/>
+                          <polygon points={`${n.x - 6},${n.y - 24} ${n.x + 6},${n.y - 24} ${n.x},${n.y - 17}`} fill={n.tooltip}/>
+                          <text x={n.x} y={n.y - 34} textAnchor="middle" fontSize="12" fill="white" fontFamily="Inter, sans-serif" fontWeight="700" letterSpacing="0.02em">{n.label}</text>
                         </g>
                       </g>
                     );
