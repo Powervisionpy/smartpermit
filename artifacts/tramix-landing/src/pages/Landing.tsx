@@ -201,26 +201,15 @@ export default function Landing() {
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 max-w-md lg:max-w-[420px]"
+            className="flex-1 max-w-lg lg:max-w-[540px] hidden md:block"
           >
-            <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7B68EE] to-[#E040FB] flex items-center justify-center">
-                  <Brain className="w-4 h-4 text-white" />
-                </div>
-                <span className="text-white font-semibold text-sm">IA Company Intelligence</span>
-                <ChevronRight className="w-4 h-4 text-white/40 ml-auto" />
-              </div>
-              {[
-                "Generá checklists automáticos por municipio",
-                "Detectá errores antes de presentar",
-                "Maximizá tu tasa de aprobación",
-              ].map((item, i) => (
-                <div key={i} className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#7B68EE] shrink-0 mt-0.5" />
-                  <span className="text-white/80 text-sm">{item}</span>
-                </div>
-              ))}
+            <div className="relative">
+              <div className="absolute -inset-3 bg-gradient-to-br from-[#7B68EE]/20 via-[#E040FB]/10 to-[#00B0FF]/20 rounded-2xl blur-xl" />
+              <img
+                src={`${import.meta.env.BASE_URL}dashboard-preview.jpg`}
+                alt="Vista del Dashboard de Smartpermit"
+                className="relative rounded-xl shadow-2xl border border-white/10 w-full"
+              />
             </div>
           </motion.div>
         </div>
