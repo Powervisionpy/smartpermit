@@ -211,6 +211,64 @@
   --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.50);
 }
 
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes gradient-rotate {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.gradient-btn-wrapper {
+  position: relative;
+  display: inline-flex;
+  padding: 1.5px;
+  border-radius: 9999px;
+  background: #e0e0e0;
+  transition: background 0.3s ease;
+}
+
+.gradient-btn-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  background: conic-gradient(from var(--angle), #ff6ec4, #7873f5, #4adede, #f6d365, #ff6ec4);
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  animation: gradient-rotate 2.5s linear infinite;
+}
+
+.gradient-btn-wrapper:hover {
+  background: conic-gradient(from var(--angle), #ff6ec4, #7873f5, #4adede, #f6d365, #ff6ec4);
+  animation: gradient-rotate 2.5s linear infinite;
+}
+
+.gradient-btn-wrapper:hover::before {
+  opacity: 1;
+}
+
+.gradient-btn-inner {
+  background: white;
+  border-radius: 9999px;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d1d1f;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
 @layer base {
   * {
     @apply border-border;

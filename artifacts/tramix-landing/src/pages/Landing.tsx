@@ -169,6 +169,16 @@ export default function Landing() {
             transition={{ duration: 0.8, ease: [0.25, 0.4, 0.25, 1] }}
             className="flex-1 text-left lg:max-w-[560px]"
           >
+            <div className="mb-5">
+              <div className="gradient-btn-wrapper">
+                <span className="gradient-btn-inner">
+                  Introducing Smartpermit
+                  <span className="inline-flex items-center border border-[#1d1d1f]/30 rounded px-1.5 py-0.5 text-[12px] font-bold leading-none">4.0</span>
+                  <span className="text-[16px]">›</span>
+                </span>
+              </div>
+            </div>
+
             <h1 className="text-[44px] sm:text-[56px] lg:text-[64px] font-extrabold text-white leading-[1.05] mb-6 tracking-[-0.02em]">
               Cada permiso.{" "}
               <GradientText>Cada municipio.</GradientText>{" "}
