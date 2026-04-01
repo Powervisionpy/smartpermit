@@ -275,6 +275,25 @@
   100% { transform: translateX(-50%); }
 }
 
+.chaos-tooltip {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.chaos-node:hover .chaos-tooltip {
+  opacity: 1;
+}
+
+.chaos-node circle {
+  transition: transform 0.2s ease, stroke 0.2s ease;
+  cursor: pointer;
+}
+
+.chaos-node:hover circle {
+  stroke-width: 2.5;
+}
+
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }

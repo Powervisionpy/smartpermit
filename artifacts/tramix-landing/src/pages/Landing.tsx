@@ -294,40 +294,46 @@ export default function Landing() {
                   <path d="M60,200 C130,100 200,260 280,120 S380,40 440,200 S520,280 580,100 S660,20 740,200 S820,260 880,120" stroke="url(#tangle1)" strokeWidth="14" strokeLinecap="round" fill="none" opacity="0.25" filter="url(#tangleShadow)"/>
 
                   {[
-                    { x: 100, y: 130, icon: "📐" },
-                    { x: 170, y: 190, icon: "📄" },
-                    { x: 130, y: 80, icon: "💧" },
-                    { x: 220, y: 110, icon: "⚡" },
-                    { x: 80, y: 200, icon: "🏠" },
+                    { x: 100, y: 130, icon: "📐", label: "Plano arquitectónico" },
+                    { x: 170, y: 190, icon: "📄", label: "Memoria descriptiva" },
+                    { x: 130, y: 80, icon: "💧", label: "Certificado ESSAP" },
+                    { x: 220, y: 110, icon: "⚡", label: "Certificado ANDE" },
+                    { x: 80, y: 200, icon: "🏠", label: "Impuesto inmobiliario" },
                   ].map((n, i) => (
-                    <g key={`a${i}`}>
+                    <g key={`a${i}`} className="chaos-node">
                       <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
-                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16" pointerEvents="none">{n.icon}</text>
+                      <rect x={n.x - 60} y={n.y - 42} rx="6" ry="6" width="120" height="24" fill="#202020" className="chaos-tooltip"/>
+                      <text x={n.x} y={n.y - 25} textAnchor="middle" fontSize="10" fill="white" fontFamily="Inter, sans-serif" fontWeight="600" className="chaos-tooltip" pointerEvents="none">{n.label}</text>
                     </g>
                   ))}
 
                   {[
-                    { x: 420, y: 100, icon: "🏛️" },
-                    { x: 480, y: 180, icon: "📋" },
-                    { x: 370, y: 190, icon: "📝" },
-                    { x: 450, y: 60, icon: "⏳" },
-                    { x: 530, y: 130, icon: "🔄" },
+                    { x: 420, y: 100, icon: "🏛️", label: "Ventanilla municipal" },
+                    { x: 480, y: 180, icon: "📋", label: "Expediente completo" },
+                    { x: 370, y: 190, icon: "📝", label: "Formulario municipal" },
+                    { x: 450, y: 60, icon: "⏳", label: "Esperando respuesta..." },
+                    { x: 530, y: 130, icon: "🔄", label: "Revisión interna" },
                   ].map((n, i) => (
-                    <g key={`b${i}`}>
+                    <g key={`b${i}`} className="chaos-node">
                       <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#e5e5e5" strokeWidth="1.5" filter="url(#tangleShadow)"/>
-                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16" pointerEvents="none">{n.icon}</text>
+                      <rect x={n.x - 65} y={n.y - 42} rx="6" ry="6" width="130" height="24" fill="#202020" className="chaos-tooltip"/>
+                      <text x={n.x} y={n.y - 25} textAnchor="middle" fontSize="10" fill="white" fontFamily="Inter, sans-serif" fontWeight="600" className="chaos-tooltip" pointerEvents="none">{n.label}</text>
                     </g>
                   ))}
 
                   {[
-                    { x: 740, y: 90, icon: "⚠️" },
-                    { x: 810, y: 170, icon: "❌" },
-                    { x: 680, y: 180, icon: "🔁" },
-                    { x: 770, y: 200, icon: "😤" },
+                    { x: 740, y: 90, icon: "⚠️", label: "Observaciones encontradas" },
+                    { x: 810, y: 170, icon: "❌", label: "Permiso rechazado" },
+                    { x: 680, y: 180, icon: "🔁", label: "Volvés a empezar" },
+                    { x: 770, y: 200, icon: "😤", label: "Cliente frustrado" },
                   ].map((n, i) => (
-                    <g key={`c${i}`}>
+                    <g key={`c${i}`} className="chaos-node">
                       <circle cx={n.x} cy={n.y} r="22" fill="white" stroke="#E24B4A" strokeWidth="1.5" strokeOpacity="0.3" filter="url(#tangleShadow)"/>
-                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16">{n.icon}</text>
+                      <text x={n.x} y={n.y + 6} textAnchor="middle" fontSize="16" pointerEvents="none">{n.icon}</text>
+                      <rect x={n.x - 70} y={n.y - 42} rx="6" ry="6" width="140" height="24" fill="#E24B4A" className="chaos-tooltip"/>
+                      <text x={n.x} y={n.y - 25} textAnchor="middle" fontSize="10" fill="white" fontFamily="Inter, sans-serif" fontWeight="600" className="chaos-tooltip" pointerEvents="none">{n.label}</text>
                     </g>
                   ))}
 
