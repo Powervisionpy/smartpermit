@@ -285,7 +285,11 @@ export default function Dashboard() {
                             </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Link href={permit.status === "sin_comenzar" ? "/nuevo-permiso" : "/seguimiento"}>
+                            <Link href={
+                              permit.status === "sin_comenzar" ? "/nuevo-permiso" :
+                              permit.status === "en_preparacion" || permit.status === "observado" ? `/proyecto/${permit.id}` :
+                              "/seguimiento"
+                            }>
                               <Button variant="ghost" size="sm" className="text-[#2563EB] hover:text-[#1d4ed8] hover:bg-blue-50 h-8 px-2 font-medium text-xs">
                                 {action} <ChevronRight className="ml-1 h-3.5 w-3.5" />
                               </Button>

@@ -1,0 +1,110 @@
+Crea la pantalla "Ver documentos" de SmartPermit, una plataforma SaaS de permisos de construcción municipales en Paraguay.
+Stack: React + Tailwind CSS. Un solo componente llamado ProjectDocuments.
+Datos de ejemplo hardcodeados (no usar backend):
+jsconst project = {
+  id: "TRM-001",
+  name: "Edificio Palma 340",
+  municipality: "Asunción",
+  type: "Construcción",
+  status: "En preparación",
+  score: 60,
+  createdAt: "15 Mar 2025",
+  lastAnalysis: "31 Mar 2025 — 14:32hs",
+}
+
+const documents = [
+  { id: 1, name: "Plano arquitectónico", status: "ok", file: "plano_palma340.pdf", note: null, expires: null },
+  { id: 2, name: "Memoria descriptiva", status: "ok", file: "memoria.pdf", note: null, expires: null },
+  { id: 3, name: "Certificado catastral", status: "ok", file: "catastro.pdf", note: null, expires: null },
+  { id: 4, name: "ESSAP", status: "warning", file: "essap.pdf", note: "Vence el 30 Abr 2025 — renovalo antes de presentar", expires: "30 Abr 2025" },
+  { id: 5, name: "ANDE", status: "ok", file: "ande.pdf", note: null, expires: null },
+  { id: 6, name: "Impuesto inmobiliario", status: "error", file: null, note: "Documento no subido", expires: null },
+  { id: 7, name: "Firma profesional en plano", status: "error", file: null, note: "No se detectó firma en el plano subido", expires: null },
+  { id: 8, name: "Derechos municipales", status: "pending", file: null, note: null, expires: null },
+]
+
+const analysisResult = {
+  critical: [
+    "Impuesto inmobiliario no presentado",
+    "Firma profesional no detectada en plano arquitectónico",
+  ],
+  warnings: [
+    "ESSAP vence en 29 días — renovar antes de presentar",
+    "Retiro frontal declarado (2.5m) está por debajo del mínimo requerido (3m)",
+  ],
+  recommendations: [
+    "Subir impuesto inmobiliario al día",
+    "Firmar digitalmente el plano o subir versión con firma escaneada",
+    "Renovar certificado ESSAP antes del 30 de abril",
+    "Corregir retiro frontal en memoria descriptiva",
+  ],
+  estimatedDays: 5,
+}
+
+const analysisHistory = [
+  { date: "31 Mar 2025 — 14:32hs", score: 60, resolved: 0, new: 4 },
+  { date: "28 Mar 2025 — 09:15hs", score: 40, resolved: 2, new: 2 },
+  { date: "20 Mar 2025 — 11:00hs", score: 25, resolved: 0, new: 6 },
+]
+Layout — construir estas 5 secciones en orden vertical:
+1. Header del proyecto
+
+Breadcrumb: "Mis trámites > Edificio Palma 340"
+Nombre grande, badge de municipio y tipo
+Score circular o barra gruesa con porcentaje y semáforo (🟡 amarillo si entre 40-79%, 🔴 rojo si menos, 🟢 verde si 80%+)
+Badge de estado ("En preparación")
+Botón primario grande: "Analizar proyecto"
+Botón secundario: "Re-analizar"
+
+2. Checklist de documentos
+
+Grid o lista con cada documento
+Cada fila muestra:
+
+Ícono de estado: ✅ ok / ⚠️ warning / ❌ error / ⬜ pendiente
+Nombre del documento
+Badge de fecha de vencimiento si aplica
+Nombre del archivo subido (si existe), clickeable
+Nota de error/advertencia en rojo o amarillo
+Botón "Subir" si no hay archivo, "Reemplazar" si ya existe
+
+
+
+3. Resultado del último análisis IA
+
+Fecha y hora del análisis
+Errores críticos en rojo con ícono X
+Observaciones en amarillo con ícono de advertencia
+Recomendaciones numeradas en orden de prioridad
+"Tiempo estimado para subsanar: 5 días"
+Botón "Re-analizar proyecto"
+
+4. Historial de análisis
+
+Lista de análisis anteriores
+Cada item: fecha, score en ese momento, cuántos errores se resolvieron vs cuántos nuevos aparecieron
+El más reciente marcado como "Actual"
+
+5. Barra de acciones inferior fija
+
+Botón: "Descargar checklist PDF"
+Botón: "Descargar expediente completo"
+Botón: "Compartir con cliente" (copia link al clipboard, muestra toast de confirmación)
+
+Diseño:
+
+Fondo gris muy claro (#F8F8F6) para la página
+Cards blancas con borde 1px #E5E5E5 y border-radius 12px
+Tipografía: Inter o sistema
+Colores de estado: verde #16A34A, amarillo #D97706, rojo #DC2626, gris #9CA3AF
+Barra de acciones fija en el fondo con fondo blanco y sombra arriba
+Responsive: en mobile los botones de acción se apilan verticalmente
+
+Comportamiento interactivo:
+
+Botón "Subir" abre un input file (no necesita funcionar realmente, solo mostrar el input)
+Botón "Compartir con cliente" muestra un toast: "Link copiado al portapapeles"
+Botón "Analizar proyecto" cambia su texto a "Analizando..." por 2 segundos y luego vuelve
+El historial de análisis es colapsable (expandir/colapsar con click)
+
+No uses librerías externas salvo React y Tailwind. Todo en un solo archivo componente.
