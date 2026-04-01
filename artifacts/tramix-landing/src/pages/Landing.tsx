@@ -162,12 +162,12 @@ export default function Landing() {
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70 z-[1]" />
 
-        <div className="relative z-[2] w-full max-w-7xl mx-auto px-6 pt-28 pb-16 flex flex-col lg:flex-row items-center gap-6">
+        <div className="relative z-[2] w-full max-w-7xl mx-auto pl-6 pr-0 pt-28 pb-16 flex flex-col lg:flex-row items-center gap-6 overflow-hidden">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-shrink-0 text-left lg:max-w-[480px]"
+            className="flex-shrink-0 text-left lg:max-w-[480px] pr-6 lg:pr-0"
           >
             <div className="mb-5">
               <div className="gradient-btn-wrapper">
@@ -198,16 +198,16 @@ export default function Landing() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 60 }}
+            initial={{ opacity: 0, x: 80 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 min-w-0 hidden md:block"
-            style={{ perspective: "1200px" }}
+            className="flex-1 min-w-0 hidden md:block relative"
+            style={{ perspective: "1200px", marginRight: "-200px" }}
           >
             <div
               className="relative"
               style={{
-                transform: "rotateY(-12deg) rotateX(4deg)",
+                transform: "rotateY(-15deg) rotateX(5deg)",
                 transformStyle: "preserve-3d",
               }}
             >
@@ -215,13 +215,13 @@ export default function Landing() {
               <img
                 src={`${import.meta.env.BASE_URL}dashboard-preview.jpg`}
                 alt="Vista del Dashboard de Smartpermit"
-                className="relative rounded-xl w-full"
+                className="relative rounded-xl w-[130%] max-w-none"
                 style={{
                   boxShadow: "0 25px 60px rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.2), -5px 0 30px rgba(123,104,238,0.15)",
                   border: "1px solid rgba(255,255,255,0.12)",
-                  maskImage: "linear-gradient(to right, black 70%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
+                  maskImage: "linear-gradient(to right, black 50%, transparent 95%), linear-gradient(to bottom, black 75%, transparent 100%)",
                   maskComposite: "intersect",
-                  WebkitMaskImage: "linear-gradient(to right, black 70%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to right, black 50%, transparent 95%), linear-gradient(to bottom, black 75%, transparent 100%)",
                   WebkitMaskComposite: "destination-in",
                 }}
               />
