@@ -162,12 +162,12 @@ export default function Landing() {
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70 z-[1]" />
 
-        <div className="relative z-[2] w-full max-w-5xl mx-auto px-6 pt-28 pb-16 flex flex-col lg:flex-row items-center gap-10">
+        <div className="relative z-[2] w-full max-w-7xl mx-auto px-6 pt-28 pb-16 flex flex-col lg:flex-row items-center gap-6">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 text-left lg:max-w-[560px]"
+            className="flex-shrink-0 text-left lg:max-w-[480px]"
           >
             <div className="mb-5">
               <div className="gradient-btn-wrapper">
@@ -201,7 +201,7 @@ export default function Landing() {
             initial={{ opacity: 0, x: 60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 max-w-2xl lg:max-w-[720px] hidden md:block"
+            className="flex-1 min-w-0 hidden md:block"
             style={{ perspective: "1200px" }}
           >
             <div
