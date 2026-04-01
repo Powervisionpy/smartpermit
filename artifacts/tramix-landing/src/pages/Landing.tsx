@@ -39,7 +39,7 @@ const featureTabs = [
     title: "Checklist inteligente por municipio",
     desc: "Ingresás tu proyecto y la IA genera el checklist exacto de documentos que necesitás según el municipio, tipo de permiso y superficie. Sin investigar, sin errores.",
     bullets: ["Requisitos actualizados por municipio", "Documentos pre-llenados automáticamente", "Estimación de tiempos y costos"],
-    img: "feat-detection.jpg",
+    img: "feat-checklist.jpg",
   },
   {
     id: "errores",
@@ -66,7 +66,7 @@ const featureTabs = [
     title: "Hecho para equipos de arquitectura",
     desc: "Gestioná múltiples permisos simultáneamente con tu equipo. Dashboard compartido, roles y permisos por usuario.",
     bullets: ["Múltiples usuarios por cuenta", "Dashboard de proyectos simultáneos", "Reportes mensuales de estado"],
-    img: "feat-checklist.jpg",
+    img: "dashboard-preview.jpg",
   },
 ];
 
