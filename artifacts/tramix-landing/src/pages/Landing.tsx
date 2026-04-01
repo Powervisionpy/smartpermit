@@ -427,31 +427,54 @@ export default function Landing() {
       </section>
 
       <section id="como-funciona" className="py-20 bg-white">
-        <div className="max-w-5xl mx-auto px-6">
-          <FadeIn className="text-center mb-16">
-            <h2 className="text-[32px] sm:text-[40px] font-extrabold text-[#202020] leading-[1.1] tracking-[-0.02em]">
-              De 5 horas a 20 minutos. En 4 pasos.
+        <div className="max-w-6xl mx-auto px-6">
+          <FadeIn className="text-center mb-6">
+            <p className="text-[#7B68EE] text-sm font-bold tracking-widest uppercase mb-4">Cómo funciona</p>
+            <h2 className="text-[36px] sm:text-[48px] font-extrabold text-[#202020] leading-[1.05] tracking-[-0.02em] mb-4">
+              De 5 horas a <span className="bg-gradient-to-r from-[#7B68EE] via-[#E040FB] to-[#00B0FF] bg-clip-text text-transparent">20 minutos</span>.
             </h2>
+            <p className="text-lg text-[#646464] max-w-[480px] mx-auto">En solo 4 pasos, tu expediente está listo para presentar.</p>
           </FadeIn>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              { num: "01", icon: <Building2 className="w-5 h-5" />, title: "Ingresás tu proyecto", desc: "Municipio, tipo de permiso y superficie." },
-              { num: "02", icon: <Brain className="w-5 h-5" />, title: "La IA analiza", desc: "Checklist exacto para tu caso." },
-              { num: "03", icon: <Shield className="w-5 h-5" />, title: "Detectamos errores", desc: "Antes de que presentes." },
-              { num: "04", icon: <BarChart3 className="w-5 h-5" />, title: "Seguimiento", desc: "Dashboard y alertas automáticas." },
-            ].map((step, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <div className="text-center">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#7B68EE] to-[#E040FB] flex items-center justify-center text-white mx-auto mb-4">
-                    {step.icon}
+          <div className="relative mt-16">
+            <div className="hidden lg:block absolute top-[52px] left-[12.5%] right-[12.5%] h-[2px]">
+              <div className="w-full h-full bg-gradient-to-r from-[#7B68EE] via-[#E040FB] to-[#00B0FF] opacity-30 rounded-full" />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+              {[
+                { num: "01", icon: <Building2 className="w-6 h-6" />, title: "Ingresás tu proyecto", desc: "Municipio, tipo de permiso y superficie. En menos de 2 minutos.", color: "#7B68EE" },
+                { num: "02", icon: <Brain className="w-6 h-6" />, title: "La IA analiza", desc: "Genera el checklist exacto de documentos para tu caso específico.", color: "#9B59F0" },
+                { num: "03", icon: <Shield className="w-6 h-6" />, title: "Detectamos errores", desc: "Revisión automática antes de presentar. Sin rechazos sorpresa.", color: "#E040FB" },
+                { num: "04", icon: <BarChart3 className="w-6 h-6" />, title: "Seguimiento total", desc: "Dashboard en vivo con alertas automáticas de vencimientos.", color: "#00B0FF" },
+              ].map((step, i) => (
+                <FadeIn key={i} delay={i * 0.12}>
+                  <div className="relative flex flex-col items-center text-center group">
+                    <div className="relative z-10 mb-6">
+                      <div
+                        className="w-[104px] h-[104px] rounded-3xl flex items-center justify-center mx-auto transition-transform duration-300 group-hover:scale-110"
+                        style={{ background: `linear-gradient(135deg, ${step.color}15, ${step.color}08)`, border: `2px solid ${step.color}20` }}
+                      >
+                        <div
+                          className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg"
+                          style={{ background: `linear-gradient(135deg, ${step.color}, ${step.color}cc)` }}
+                        >
+                          {step.icon}
+                        </div>
+                      </div>
+                      <div
+                        className="absolute -top-2 -right-2 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-md"
+                        style={{ background: step.color }}
+                      >
+                        {step.num}
+                      </div>
+                    </div>
+                    <h3 className="text-[17px] font-bold text-[#202020] mb-2 leading-tight">{step.title}</h3>
+                    <p className="text-[14px] text-[#646464] leading-relaxed max-w-[220px]">{step.desc}</p>
                   </div>
-                  <span className="text-xs font-bold text-[#7B68EE] tracking-widest mb-2 block">{step.num}</span>
-                  <h3 className="text-lg font-bold text-[#202020] mb-2">{step.title}</h3>
-                  <p className="text-sm text-[#646464]">{step.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
+                </FadeIn>
+              ))}
+            </div>
           </div>
         </div>
       </section>
