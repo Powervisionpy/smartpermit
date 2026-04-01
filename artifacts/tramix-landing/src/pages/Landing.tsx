@@ -39,7 +39,7 @@ const featureTabs = [
     title: "Checklist inteligente por municipio",
     desc: "Ingresás tu proyecto y la IA genera el checklist exacto de documentos que necesitás según el municipio, tipo de permiso y superficie. Sin investigar, sin errores.",
     bullets: ["Requisitos actualizados por municipio", "Documentos pre-llenados automáticamente", "Estimación de tiempos y costos"],
-    img: "section-ai-checklist.png",
+    img: "feat-detection.jpg",
   },
   {
     id: "errores",
@@ -48,7 +48,7 @@ const featureTabs = [
     title: "Detectamos errores antes de presentar",
     desc: "Analizamos tu documentación contra el código de edificación municipal. Te avisamos si algo va a causar un rechazo antes de que pierdas semanas.",
     bullets: ["Validación cruzada de documentos", "Alertas de inconsistencias", "Sugerencias de corrección con IA"],
-    img: "section-error-detection.png",
+    img: "feat-detection.jpg",
   },
   {
     id: "seguimiento",
@@ -57,7 +57,7 @@ const featureTabs = [
     title: "Seguimiento en tiempo real",
     desc: "Dashboard con el estado actualizado de cada trámite. Alertas automáticas de vencimientos y observaciones municipales.",
     bullets: ["Estado actualizado en tiempo real", "Alertas de vencimiento automáticas", "Historial completo de cada trámite"],
-    img: "section-tracking.png",
+    img: "feat-tracking.jpg",
   },
   {
     id: "equipo",
@@ -66,7 +66,7 @@ const featureTabs = [
     title: "Hecho para equipos de arquitectura",
     desc: "Gestioná múltiples permisos simultáneamente con tu equipo. Dashboard compartido, roles y permisos por usuario.",
     bullets: ["Múltiples usuarios por cuenta", "Dashboard de proyectos simultáneos", "Reportes mensuales de estado"],
-    img: "section-team.png",
+    img: "feat-checklist.jpg",
   },
 ];
 
