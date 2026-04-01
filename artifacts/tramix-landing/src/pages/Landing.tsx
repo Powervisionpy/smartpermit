@@ -198,17 +198,32 @@ export default function Landing() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
+            initial={{ opacity: 0, x: 60 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-            className="flex-1 max-w-lg lg:max-w-[540px] hidden md:block"
+            transition={{ duration: 1, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+            className="flex-1 max-w-lg lg:max-w-[580px] hidden md:block"
+            style={{ perspective: "1200px" }}
           >
-            <div className="relative">
-              <div className="absolute -inset-3 bg-gradient-to-br from-[#7B68EE]/20 via-[#E040FB]/10 to-[#00B0FF]/20 rounded-2xl blur-xl" />
+            <div
+              className="relative"
+              style={{
+                transform: "rotateY(-12deg) rotateX(4deg)",
+                transformStyle: "preserve-3d",
+              }}
+            >
+              <div className="absolute -inset-4 bg-gradient-to-br from-[#7B68EE]/15 via-[#E040FB]/8 to-[#00B0FF]/15 rounded-2xl blur-2xl" />
               <img
                 src={`${import.meta.env.BASE_URL}dashboard-preview.jpg`}
                 alt="Vista del Dashboard de Smartpermit"
-                className="relative rounded-xl shadow-2xl border border-white/10 w-full"
+                className="relative rounded-xl w-full"
+                style={{
+                  boxShadow: "0 25px 60px rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.2), -5px 0 30px rgba(123,104,238,0.15)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  maskImage: "linear-gradient(to right, black 70%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
+                  maskComposite: "intersect",
+                  WebkitMaskImage: "linear-gradient(to right, black 70%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
+                  WebkitMaskComposite: "destination-in",
+                }}
               />
             </div>
           </motion.div>
