@@ -16,6 +16,8 @@ import {
   EyeOff,
   Save,
   LogOut,
+  X,
+  Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AppLayout from "@/components/AppLayout";
@@ -133,7 +135,29 @@ function PerfilTab() {
   );
 }
 
+const allMunicipios = [
+  "Asunción", "Luque", "San Lorenzo", "Fernando de la Mora", "Lambaré",
+  "Capiatá", "Mariano Roque Alonso", "Ñemby", "Villa Elisa", "Limpio",
+  "San Antonio", "Itauguá", "Areguá", "Ypacaraí", "Guarambaré",
+];
+
 function EmpresaTab() {
+  const [municipios, setMunicipios] = useState(["Asunción", "Luque", "San Lorenzo", "Fernando de la Mora", "Lambaré"]);
+  const [showAdd, setShowAdd] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+
+  const available = allMunicipios.filter(m => !municipios.includes(m));
+
+  const handleRemove = (m: string) => {
+    setMunicipios(prev => prev.filter(x => x !== m));
+    setConfirmRemove(null);
+  };
+
+  const handleAdd = (m: string) => {
+    setMunicipios(prev => [...prev, m].sort((a, b) => a.localeCompare(b)));
+    setShowAdd(false);
+  };
+
   return (
     <div className="space-y-6">
       <SectionCard title="Datos del estudio">
@@ -148,16 +172,55 @@ function EmpresaTab() {
       </SectionCard>
 
       <SectionCard title="Municipios habilitados">
+        <p className="text-xs text-slate-500 -mt-1 mb-3">Municipios donde tu empresa opera. La base regulatoria se actualiza automáticamente para cada uno.</p>
         <div className="flex flex-wrap gap-2">
-          {["Asunción", "Luque", "San Lorenzo", "Fernando de la Mora", "Lambaré"].map(m => (
-            <span key={m} className="px-3 py-1.5 rounded-full text-xs font-medium bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20">
+          {municipios.map(m => (
+            <span key={m} className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20 transition-colors">
+              <MapPin className="w-3 h-3" />
               {m}
+              {confirmRemove === m ? (
+                <span className="inline-flex items-center gap-1 ml-1">
+                  <button onClick={() => handleRemove(m)} className="text-[10px] font-semibold text-red-600 hover:text-red-700 bg-red-50 rounded px-1.5 py-0.5">Sí</button>
+                  <button onClick={() => setConfirmRemove(null)} className="text-[10px] font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 rounded px-1.5 py-0.5">No</button>
+                </span>
+              ) : (
+                <button
+                  onClick={() => setConfirmRemove(m)}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity text-[#2563EB]/60 hover:text-red-500 ml-0.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </span>
           ))}
-          <button className="px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 border border-dashed border-slate-300 hover:border-slate-400 hover:text-slate-700 transition-colors">
-            + Agregar municipio
+          <button
+            onClick={() => setShowAdd(!showAdd)}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 border border-dashed border-slate-300 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+          >
+            <Plus className="w-3 h-3" />
+            Agregar municipio
           </button>
         </div>
+        {showAdd && available.length > 0 && (
+          <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-slate-50">
+            <p className="text-[11px] font-medium text-slate-500 mb-2">Seleccioná un municipio para agregar:</p>
+            <div className="flex flex-wrap gap-1.5">
+              {available.map(m => (
+                <button
+                  key={m}
+                  onClick={() => handleAdd(m)}
+                  className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] hover:bg-[#2563EB]/5 transition-colors"
+                >
+                  + {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {showAdd && available.length === 0 && (
+          <p className="mt-3 text-xs text-slate-400">Todos los municipios disponibles ya están agregados.</p>
+        )}
+        <p className="text-[11px] text-slate-400 mt-3">{municipios.length} municipio{municipios.length !== 1 ? "s" : ""} habilitado{municipios.length !== 1 ? "s" : ""}</p>
       </SectionCard>
     </div>
   );
