@@ -225,8 +225,7 @@ export default function Dashboard() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-6">
             <Card className="border-[#E5E7EB] shadow-sm rounded-xl overflow-hidden">
               <CardHeader className="border-b border-slate-100 bg-white px-6 py-5">
                 <div className="flex items-center justify-between">
@@ -302,9 +301,8 @@ export default function Dashboard() {
                 </Table>
               </CardContent>
             </Card>
-          </div>
 
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="border-[#E5E7EB] shadow-sm rounded-xl">
               <CardHeader className="pb-3 px-5 pt-5">
                 <CardTitle className="text-base font-semibold text-[#1B2B4B]">Requieren acción</CardTitle>
