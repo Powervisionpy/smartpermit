@@ -151,10 +151,14 @@ function KeyDateCell({ keyDate }: { keyDate: KeyDate }) {
             {label} · {formatKeyDate(keyDate.date)}
           </span>
         </div>
-        {days > 0 && (
+        {days > 0 ? (
           <span className={cn("text-[10px] ml-5", days < 7 ? "text-red-500" : days < 14 ? "text-amber-500" : "text-slate-400")}>
-            {days} día{days !== 1 ? "s" : ""}
+            faltan {days} día{days !== 1 ? "s" : ""}
           </span>
+        ) : days === 0 ? (
+          <span className="text-[10px] ml-5 text-red-500 font-semibold">hoy</span>
+        ) : (
+          <span className="text-[10px] ml-5 text-red-500 font-semibold">vencido hace {Math.abs(days)} día{Math.abs(days) !== 1 ? "s" : ""}</span>
         )}
         {keyDate.source === "municipal" && (
           <span className="text-[9px] ml-5 px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 font-semibold w-fit">plazo oficial</span>
@@ -174,7 +178,7 @@ const activePermits: ProjectItem[] = [
     type: "Construcción",
     status: "en_preparacion",
     date: "15 Mar 2025",
-    keyDate: { type: "target", date: "2025-05-15", days: null, source: "manual" },
+    keyDate: { type: "target", date: "2026-05-15", days: null, source: "manual" },
     architect: { name: "Arq. María González", cap: "CAP-4521" },
   },
   {
@@ -184,7 +188,7 @@ const activePermits: ProjectItem[] = [
     type: "Habilitación",
     status: "en_preparacion",
     date: "18 Mar 2025",
-    keyDate: { type: "target", date: "2025-06-01", days: null, source: "manual" },
+    keyDate: { type: "target", date: "2026-06-01", days: null, source: "manual" },
     architect: { name: "Arq. Carlos Benítez", cap: "CAP-3187" },
   },
   {
@@ -194,7 +198,7 @@ const activePermits: ProjectItem[] = [
     type: "Construcción",
     status: "observado",
     date: "05 Mar 2025",
-    keyDate: { type: "resubmit", date: "2025-06-10", days: null, source: "municipal" },
+    keyDate: { type: "resubmit", date: "2026-04-14", days: null, source: "municipal" },
     architect: { name: "Arq. Lucía Ferreira", cap: "CAP-5903" },
   },
   {
@@ -204,7 +208,7 @@ const activePermits: ProjectItem[] = [
     type: "Ampliación",
     status: "listo",
     date: "22 Mar 2025",
-    keyDate: { type: "target", date: "2025-04-20", days: null, source: "manual" },
+    keyDate: { type: "target", date: "2026-04-20", days: null, source: "manual" },
     architect: { name: "Arq. María González", cap: "CAP-4521" },
   },
   {
