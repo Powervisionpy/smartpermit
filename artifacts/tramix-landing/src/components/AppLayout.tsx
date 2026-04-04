@@ -7,7 +7,6 @@ import {
   Bell,
   Search,
   ChevronRight,
-  Building,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -27,17 +26,6 @@ const navItems = [
   { icon: Folder, label: "Mis Trámites", href: "/seguimiento" },
 ];
 
-const municipios = [
-  { label: "Asunción", badge: "3" },
-  { label: "Luque", badge: "1" },
-  { label: "San Lorenzo", badge: "1" },
-];
-
-const regulatoryStatus = [
-  { label: "Asunción", status: "green", text: "actualizada hoy" },
-  { label: "Luque", status: "green", text: "actualizada hace 3 días" },
-  { label: "San Lorenzo", status: "yellow", text: "actualizada hace 8 días" },
-];
 
 function NavItem({
   icon: Icon,
@@ -86,7 +74,7 @@ export default function AppLayout({
           </Link>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-6 px-4">
+        <div className="flex-1 overflow-y-auto py-6 px-4 flex flex-col">
           <nav className="flex flex-col gap-1.5">
             {navItems.map((item) => (
               <NavItem
@@ -98,48 +86,6 @@ export default function AppLayout({
               />
             ))}
           </nav>
-
-          <div className="mt-8">
-            <h4 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Municipios Frecuentes
-            </h4>
-            <nav className="flex flex-col gap-1">
-              {municipios.map((m) => (
-                <a
-                  key={m.label}
-                  href="#"
-                  className="flex items-center justify-between rounded-md px-3 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#1B2B4B]"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-                    <span>{m.label}</span>
-                  </div>
-                  <span className="text-xs text-slate-400">{m.badge}</span>
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <div className="mt-6">
-            <h4 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Base Regulatoria
-            </h4>
-            <nav className="flex flex-col gap-1">
-              {regulatoryStatus.map((r) => (
-                <div
-                  key={r.label}
-                  className="flex items-center gap-2 rounded-md px-3 py-1.5 text-xs text-slate-500"
-                >
-                  <div className={cn(
-                    "h-2 w-2 rounded-full shrink-0",
-                    r.status === "green" ? "bg-emerald-500" : "bg-amber-400"
-                  )} />
-                  <span className="text-slate-600 font-medium">{r.label}</span>
-                  <span className="text-slate-400 ml-auto text-[11px]">{r.text}</span>
-                </div>
-              ))}
-            </nav>
-          </div>
         </div>
 
         <div className="mt-auto border-t border-[#E5E7EB] p-4">
