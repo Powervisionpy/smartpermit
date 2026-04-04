@@ -241,16 +241,16 @@ export default function Dashboard() {
                   </Link>
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
+              <CardContent className="p-0 overflow-x-auto">
+                <Table className="min-w-[700px]">
                   <TableHeader className="bg-slate-50/50">
                     <TableRow className="border-b-slate-100 hover:bg-transparent">
-                      <TableHead className="font-medium text-slate-500 py-3">Proyecto</TableHead>
-                      <TableHead className="font-medium text-slate-500">Municipio</TableHead>
-                      <TableHead className="font-medium text-slate-500">Tipo</TableHead>
-                      <TableHead className="font-medium text-slate-500">Estado</TableHead>
-                      <TableHead className="font-medium text-slate-500">Progreso</TableHead>
-                      <TableHead className="text-right font-medium text-slate-500">Acción</TableHead>
+                      <TableHead className="font-medium text-slate-500 py-3 min-w-[200px] w-[30%]">Proyecto</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap">Municipio</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap">Tipo</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap">Estado</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap w-[130px]">Progreso</TableHead>
+                      <TableHead className="text-right font-medium text-slate-500 whitespace-nowrap">Acción</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -259,23 +259,23 @@ export default function Dashboard() {
                       const action = actionLabels[permit.status];
                       return (
                         <TableRow key={permit.id} className="border-b-slate-100 hover:bg-slate-50/50">
-                          <TableCell className="py-4">
-                            <div className="font-medium text-[#1B2B4B]">{permit.project}</div>
-                            <div className="text-xs text-slate-500">{permit.id} · {permit.date}</div>
+                          <TableCell className="py-4 min-w-[200px]">
+                            <div className="font-medium text-[#1B2B4B] leading-snug">{permit.project}</div>
+                            <div className="text-xs text-slate-500 mt-0.5">{permit.id} · {permit.date}</div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="whitespace-nowrap">
                             <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                              <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                              <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                               {permit.municipality}
                             </div>
                           </TableCell>
-                          <TableCell className="text-sm text-slate-600">{permit.type}</TableCell>
-                          <TableCell>
+                          <TableCell className="text-sm text-slate-600 whitespace-nowrap">{permit.type}</TableCell>
+                          <TableCell className="whitespace-nowrap">
                             <Badge variant="outline" className={cn("font-medium text-xs", config.bgColor)}>
                               {config.label}
                             </Badge>
                           </TableCell>
-                          <TableCell className="w-[140px]">
+                          <TableCell className="w-[130px]">
                             <div className="flex items-center gap-2">
                               <Progress
                                 value={permit.progress}
