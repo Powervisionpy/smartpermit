@@ -105,6 +105,29 @@ const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColo
   },
 };
 
+interface HistorialMeta {
+  startDate: string;
+  endDate: string;
+  firstAttemptApproved: boolean;
+  commonErrors: string[];
+}
+
+const historialMeta: Record<string, HistorialMeta> = {
+  "TRM-003": { startDate: "2025-01-10", endDate: "2025-03-10", firstAttemptApproved: true, commonErrors: ["ESSAP vencido"] },
+  "TRM-007": { startDate: "2024-12-05", endDate: "2025-02-15", firstAttemptApproved: false, commonErrors: ["Firma profesional faltante", "Retiro frontal incorrecto"] },
+  "TRM-008": { startDate: "2024-11-20", endDate: "2025-01-28", firstAttemptApproved: false, commonErrors: ["ESSAP vencido", "Memoria descriptiva incompleta"] },
+};
+
+function daysBetween(a: string, b: string): number {
+  return Math.ceil((new Date(b).getTime() - new Date(a).getTime()) / 86400000);
+}
+
+function formatDateShort(iso: string): string {
+  const d = new Date(iso + "T00:00:00");
+  const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 const allProjects: ProjectItem[] = [
   { id: "TRM-001", project: "Edificio Palma 340", municipality: "Asunción", type: "Construcción", status: "en_preparacion", progress: 60, dateCreated: "15 Mar 2025", docsApproved: 4, docsTotal: 7, daysActive: 11, lastActivity: "Hace 2 horas" },
   { id: "TRM-002", project: "Local Comercial Luque", municipality: "Luque", type: "Habilitación", status: "en_preparacion", progress: 45, dateCreated: "18 Mar 2025", docsApproved: 3, docsTotal: 6, daysActive: 8, lastActivity: "Ayer" },
@@ -261,17 +284,12 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
   showDeleteConfirm: boolean;
   setShowDeleteConfirm: (v: boolean) => void;
 }) {
-  const isApproved = project.status === "aprobado";
-  return (
-    <div className={cn(
-      "group relative rounded-xl border bg-white overflow-hidden transition-all duration-200 hover:shadow-md",
-      isApproved ? "border-emerald-200" : "border-red-200"
-    )}>
-      <div className={cn(
-        "absolute top-0 left-0 w-1 h-full rounded-l-xl",
-        isApproved ? "bg-emerald-400" : "bg-red-400"
-      )} />
+  const meta = historialMeta[project.id];
+  const days = meta ? daysBetween(meta.startDate, meta.endDate) : null;
+  const statusLabel = project.status === "aprobado" ? "Aprobado" : "Rechazado";
 
+  return (
+    <div className="group relative rounded-xl border border-slate-200 bg-white overflow-hidden transition-all duration-200 hover:shadow-md">
       <div className="p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
@@ -279,7 +297,7 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
               <h3 className="text-base font-semibold text-[#1B2B4B] truncate">{project.project}</h3>
               <StatusPill status={project.status} />
             </div>
-            <div className="flex items-center gap-3 text-xs text-slate-500">
+            <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3" />
                 {project.municipality}
@@ -289,7 +307,7 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
               {project.expediente && (
                 <>
                   <span className="text-slate-300">·</span>
-                  <span className="font-mono text-slate-400">{project.expediente}</span>
+                  <span className="font-mono text-slate-400">Exp. {project.expediente}</span>
                 </>
               )}
             </div>
@@ -297,12 +315,28 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
         </div>
 
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-          <div className="flex items-center gap-4 text-xs text-slate-400">
-            <span>{project.dateCreated}</span>
-            <span>→</span>
-            <span className={isApproved ? "text-emerald-600 font-medium" : "text-red-600 font-medium"}>
-              {project.dateClosed}
-            </span>
+          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            {meta ? (
+              <>
+                <span>Iniciado · {formatDateShort(meta.startDate)}</span>
+                <ArrowRight className="w-3 h-3 text-slate-300" />
+                <span className={project.status === "aprobado" ? "text-emerald-600 font-medium" : "text-red-600 font-medium"}>
+                  {statusLabel} · {formatDateShort(meta.endDate)}
+                </span>
+                {days !== null && (
+                  <>
+                    <span className="text-slate-300">·</span>
+                    <span className="text-slate-400">{days} días</span>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <span>{project.dateCreated}</span>
+                <ArrowRight className="w-3 h-3 text-slate-300" />
+                <span>{project.dateClosed}</span>
+              </>
+            )}
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" className="text-[#2563EB] hover:bg-blue-50 h-8 px-3 text-xs gap-1" onClick={onOpen}>
@@ -325,6 +359,69 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function HistorialKPIs({ projects }: { projects: ProjectItem[] }) {
+  const closed = projects.filter(p => historialMeta[p.id]);
+  const approved = closed.filter(p => p.status === "aprobado");
+  const total = closed.length;
+
+  const tasaAprobacion = total > 0 ? Math.round((approved.length / total) * 100) : 0;
+  const tasaColor = tasaAprobacion > 70 ? "text-emerald-600" : tasaAprobacion >= 40 ? "text-amber-600" : "text-red-600";
+
+  const firstAttemptApproved = approved.filter(p => historialMeta[p.id]?.firstAttemptApproved).length;
+
+  const avgDays = approved.length > 0
+    ? Math.round(approved.reduce((sum, p) => sum + daysBetween(historialMeta[p.id].startDate, historialMeta[p.id].endDate), 0) / approved.length)
+    : 0;
+
+  const municipioDays: Record<string, { total: number; count: number }> = {};
+  approved.forEach(p => {
+    const m = p.municipality;
+    const d = daysBetween(historialMeta[p.id].startDate, historialMeta[p.id].endDate);
+    if (!municipioDays[m]) municipioDays[m] = { total: 0, count: 0 };
+    municipioDays[m].total += d;
+    municipioDays[m].count += 1;
+  });
+  let fastestMunicipio = "—";
+  let fastestAvg = Infinity;
+  Object.entries(municipioDays).forEach(([m, v]) => {
+    const avg = v.total / v.count;
+    if (avg < fastestAvg) { fastestAvg = avg; fastestMunicipio = m; }
+  });
+
+  const errorCount: Record<string, number> = {};
+  closed.forEach(p => {
+    historialMeta[p.id]?.commonErrors.forEach(e => {
+      errorCount[e] = (errorCount[e] || 0) + 1;
+    });
+  });
+  const topError = Object.entries(errorCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <p className={cn("text-2xl font-bold", tasaColor)}>{tasaAprobacion}%</p>
+        <p className="text-xs text-slate-500 mt-1">Tasa de aprobación</p>
+      </div>
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <p className="text-2xl font-bold text-[#1B2B4B]">{firstAttemptApproved} <span className="text-sm font-normal text-slate-400">de {approved.length}</span></p>
+        <p className="text-xs text-slate-500 mt-1">Al primer intento</p>
+      </div>
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <p className="text-2xl font-bold text-[#1B2B4B]">{avgDays} <span className="text-sm font-normal text-slate-400">días</span></p>
+        <p className="text-xs text-slate-500 mt-1">Tiempo promedio</p>
+      </div>
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <p className="text-lg font-bold text-[#1B2B4B] leading-tight">{fastestMunicipio}</p>
+        <p className="text-xs text-slate-500 mt-1">Más rápido</p>
+      </div>
+      <div className="rounded-xl border border-red-100 bg-red-50/50 p-4 col-span-2 sm:col-span-1">
+        <p className="text-lg font-bold text-red-600 leading-tight">{topError}</p>
+        <p className="text-xs text-slate-500 mt-1">Error frecuente</p>
       </div>
     </div>
   );
@@ -389,38 +486,42 @@ export default function Seguimiento() {
             <p className="text-slate-500 mt-1">Seguimiento de todos tus proyectos de permisos</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className={cn(
-              "rounded-xl border p-4",
-              observadosCount > 0 ? "bg-orange-50/50 border-orange-200" : "bg-slate-50/50 border-slate-200"
-            )}>
-              <div className="flex items-center justify-between mb-2">
-                <CircleAlert className={cn("w-5 h-5", observadosCount > 0 ? "text-orange-500" : "text-slate-300")} />
-                {observadosCount > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                )}
+          {tab === "activos" ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className={cn(
+                "rounded-xl border p-4",
+                observadosCount > 0 ? "bg-orange-50/50 border-orange-200" : "bg-slate-50/50 border-slate-200"
+              )}>
+                <div className="flex items-center justify-between mb-2">
+                  <CircleAlert className={cn("w-5 h-5", observadosCount > 0 ? "text-orange-500" : "text-slate-300")} />
+                  {observadosCount > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                  )}
+                </div>
+                <p className={cn("text-2xl font-bold", observadosCount > 0 ? "text-orange-700" : "text-slate-400")}>{observadosCount}</p>
+                <p className="text-xs text-slate-500 mt-0.5">Requieren atención</p>
               </div>
-              <p className={cn("text-2xl font-bold", observadosCount > 0 ? "text-orange-700" : "text-slate-400")}>{observadosCount}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Requieren atención</p>
-            </div>
-            <div className={cn(
-              "rounded-xl border p-4",
-              listosCount > 0 ? "bg-emerald-50/50 border-emerald-200" : "bg-slate-50/50 border-slate-200"
-            )}>
-              <div className="flex items-center justify-between mb-2">
-                <CheckCircle2 className={cn("w-5 h-5", listosCount > 0 ? "text-emerald-500" : "text-slate-300")} />
+              <div className={cn(
+                "rounded-xl border p-4",
+                listosCount > 0 ? "bg-emerald-50/50 border-emerald-200" : "bg-slate-50/50 border-slate-200"
+              )}>
+                <div className="flex items-center justify-between mb-2">
+                  <CheckCircle2 className={cn("w-5 h-5", listosCount > 0 ? "text-emerald-500" : "text-slate-300")} />
+                </div>
+                <p className={cn("text-2xl font-bold", listosCount > 0 ? "text-emerald-700" : "text-slate-400")}>{listosCount}</p>
+                <p className="text-xs text-slate-500 mt-0.5">Listos para presentar</p>
               </div>
-              <p className={cn("text-2xl font-bold", listosCount > 0 ? "text-emerald-700" : "text-slate-400")}>{listosCount}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Listos para presentar</p>
-            </div>
-            <div className="rounded-xl border bg-slate-50/50 border-slate-200 p-4">
-              <div className="flex items-center justify-between mb-2">
-                <Layers className="w-5 h-5 text-blue-500" />
+              <div className="rounded-xl border bg-slate-50/50 border-slate-200 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <Layers className="w-5 h-5 text-blue-500" />
+                </div>
+                <p className="text-2xl font-bold text-[#1B2B4B]">{enPrepCount}</p>
+                <p className="text-xs text-slate-500 mt-0.5">En preparación</p>
               </div>
-              <p className="text-2xl font-bold text-[#1B2B4B]">{enPrepCount}</p>
-              <p className="text-xs text-slate-500 mt-0.5">En preparación</p>
             </div>
-          </div>
+          ) : (
+            <HistorialKPIs projects={historyProjects} />
+          )}
 
           <div className="flex items-center justify-between">
             <div className="flex gap-1 bg-slate-100 rounded-lg p-1">

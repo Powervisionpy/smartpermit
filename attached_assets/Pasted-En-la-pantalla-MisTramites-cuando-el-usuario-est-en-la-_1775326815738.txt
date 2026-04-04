@@ -1,0 +1,91 @@
+En la pantalla MisTramites, cuando el usuario está en la tab "Historial", reemplazar los 3 cards de métricas superiores ("Requieren atención", "Listos para presentar", "En preparación") por estos 5 KPIs calculados dinámicamente desde los datos del historial:
+KPIs a mostrar:
+jsconst historialData = [
+  {
+    id: "TRM-H001",
+    name: "Casa Flia. Benítez",
+    municipality: "Fernando de la Mora",
+    type: "Ampliación",
+    status: "Aprobado",
+    expediente: "FDM-2025-00198",
+    startDate: "2025-01-10",
+    endDate: "2025-03-10",
+    firstAttemptApproved: true,
+    commonErrors: ["ESSAP vencido"]
+  },
+  {
+    id: "TRM-H002",
+    name: "Galpón Industrial Sur",
+    municipality: "San Lorenzo",
+    type: "Construcción",
+    status: "Aprobado",
+    expediente: "SLO-2024-01102",
+    startDate: "2024-12-05",
+    endDate: "2025-02-15",
+    firstAttemptApproved: false,
+    commonErrors: ["Firma profesional faltante", "Retiro frontal incorrecto"]
+  },
+  {
+    id: "TRM-H003",
+    name: "Consultorio Médico Luque",
+    municipality: "Luque",
+    type: "Habilitación",
+    status: "Rechazado",
+    expediente: "LUQ-2024-00745",
+    startDate: "2024-11-20",
+    endDate: "2025-01-28",
+    firstAttemptApproved: false,
+    commonErrors: ["ESSAP vencido", "Memoria descriptiva incompleta"]
+  }
+]
+```
+
+**Calcular y mostrar estos KPIs:**
+```
+1. Tasa de aprobación
+   → (proyectos aprobados / total cerrados) * 100
+   → Mostrar: "67%" con label "Tasa de aprobación"
+   → Verde si >70%, amarillo si 40-70%, rojo si <40%
+
+2. Aprobados al primer intento
+   → proyectos donde firstAttemptApproved === true
+   → Mostrar: "1 de 2 aprobados" con label "Al primer intento"
+
+3. Tiempo promedio de resolución
+   → Promedio de días entre startDate y endDate de proyectos aprobados
+   → Mostrar: "59 días" con label "Tiempo promedio"
+
+4. Municipio más eficiente
+   → El municipio con menor tiempo promedio de aprobación
+   → Mostrar: "Fernando de la Mora" con label "Más rápido"
+
+5. Error más frecuente
+   → El error que más aparece en commonErrors de todos los proyectos
+   → Mostrar: "ESSAP vencido" con label "Error frecuente"
+   → En rojo suave
+```
+
+**Layout de los KPIs:**
+- Grid de 5 columnas en desktop, 2-3 en mobile
+- Mismo estilo de card que los actuales — fondo blanco, borde suave, número grande arriba, label abajo
+- Sin íconos grandes, solo el número o texto destacado y la etiqueta
+
+**Mejoras al listado del historial:**
+
+Cada card del historial reemplazar las fechas sueltas por:
+```
+Iniciado · 10 Ene 2025  →  Aprobado · 10 Mar 2025  ·  59 días
+```
+
+El "59 días" calculado automáticamente entre startDate y endDate, en gris, al lado de la flecha.
+
+El número de expediente con etiqueta "Exp." adelante:
+```
+Exp. FDM-2025-00198
+Sacar el borde lateral de color (verde/rojo) de cada card. Dejar solo el badge de estado. El fondo del card queda blanco para todos.
+Comportamiento de tabs:
+
+Cuando el usuario hace click en tab "Activos" → vuelven los cards originales ("Requieren atención", "Listos para presentar", "En preparación")
+Cuando hace click en tab "Historial" → aparecen los 5 KPIs calculados
+
+No uses librerías externas. Todo en React + Tailwind.
