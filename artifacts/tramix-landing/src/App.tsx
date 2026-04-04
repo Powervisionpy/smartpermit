@@ -7,6 +7,7 @@ import Dashboard from "@/pages/Dashboard";
 import NuevoPermiso from "@/pages/NuevoPermiso";
 import Seguimiento from "@/pages/Seguimiento";
 import ProjectDocuments from "@/pages/ProjectDocuments";
+import Configuracion from "@/pages/Configuracion";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/nuevo-permiso" component={NuevoPermiso} />
       <Route path="/seguimiento" component={Seguimiento} />
       <Route path="/proyecto/:id" component={ProjectDocuments} />
+      <Route path="/configuracion" component={Configuracion} />
       <Route component={NotFound} />
     </Switch>
   );

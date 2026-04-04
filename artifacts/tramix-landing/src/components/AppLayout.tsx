@@ -144,13 +144,18 @@ export default function AppLayout({
 
         <div className="mt-auto border-t border-[#E5E7EB] p-4">
           <nav className="mb-4 flex flex-col gap-1">
-            <a
-              href="#"
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#1B2B4B]"
+            <Link
+              href="/configuracion"
+              className={cn(
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                location === "/configuracion"
+                  ? "bg-[#2563EB]/10 text-[#2563EB]"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-[#1B2B4B]"
+              )}
             >
               <Settings size={18} />
               Configuración
-            </a>
+            </Link>
           </nav>
           <div className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50 transition-colors cursor-pointer">
             <Avatar className="h-9 w-9 border border-slate-200">
