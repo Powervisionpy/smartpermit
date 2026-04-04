@@ -15,6 +15,7 @@ import {
   Sparkles,
   ExternalLink,
   Loader2,
+  User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AppLayout from "@/components/AppLayout";
@@ -53,6 +54,7 @@ const projectBase = {
   municipality: "Asunción",
   type: "Construcción",
   createdAt: "15 Mar 2025",
+  architect: { name: "Arq. María González", cap: "CAP-4521" },
 };
 
 const initialDocuments: DocItem[] = [
@@ -393,6 +395,7 @@ export default function ProjectDocuments() {
                 <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />{projectBase.municipality}</span>
                 <span className="flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />{projectBase.type}</span>
                 <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />Creado: {projectBase.createdAt}</span>
+                <span className="flex items-center gap-1.5"><User className="w-3.5 h-3.5" />{projectBase.architect.name} · {projectBase.architect.cap}</span>
               </div>
               <p className="text-xs text-slate-400 mt-2">Último análisis: {lastAnalysisDate}</p>
             </div>
