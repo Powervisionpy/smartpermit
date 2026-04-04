@@ -1,3 +1,4 @@
+import { useState, useRef, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import {
   Home,
@@ -7,6 +8,10 @@ import {
   Bell,
   Search,
   ChevronRight,
+  AlertTriangle,
+  Info,
+  Clock,
+  Check,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -19,6 +24,50 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+
+interface AlertItem {
+  id: string;
+  icon: "warning" | "info" | "clock";
+  title: string;
+  description: string;
+  time: string;
+}
+
+const initialAlerts: AlertItem[] = [
+  {
+    id: "1",
+    icon: "warning",
+    title: "Vence pronto: ESSAP en Local Comercial Luque",
+    description: "Vence el 30 Mar 2025 — renovalo antes de presentar",
+    time: "hace 2 horas",
+  },
+  {
+    id: "2",
+    icon: "info",
+    title: "Municipalidad de Luque actualizó formulario A-12",
+    description: "Revisá tus proyectos activos en ese municipio",
+    time: "hace 1 día",
+  },
+  {
+    id: "3",
+    icon: "clock",
+    title: "Edificio Palma 340 lleva 35 días presentado",
+    description: "¿Hubo novedades? Actualizá el estado",
+    time: "hace 3 días",
+  },
+];
+
+const alertIconMap = {
+  warning: AlertTriangle,
+  info: Info,
+  clock: Clock,
+};
+
+const alertColorMap = {
+  warning: "text-amber-500 bg-amber-50",
+  info: "text-blue-500 bg-blue-50",
+  clock: "text-slate-500 bg-slate-100",
+};
 
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/dashboard" },
@@ -64,6 +113,23 @@ export default function AppLayout({
   breadcrumbs?: { label: string; href?: string }[];
 }) {
   const [location] = useLocation();
+  const [alerts, setAlerts] = useState<AlertItem[]>(initialAlerts);
+  const [showAlerts, setShowAlerts] = useState(false);
+  const alertRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (alertRef.current && !alertRef.current.contains(e.target as Node)) {
+        setShowAlerts(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const dismissAlert = (id: string) => {
+    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  };
 
   return (
     <div className="flex min-h-screen w-full bg-[#F8F9FA] font-sans text-slate-900">
@@ -160,12 +226,64 @@ export default function AppLayout({
                 className="h-9 w-64 rounded-full bg-[#F8F9FA] pl-9 border-slate-200 text-sm focus-visible:ring-[#2563EB]"
               />
             </div>
-            <button className="relative rounded-full p-2 text-slate-500 hover:bg-slate-100 transition-colors">
-              <Bell className="h-5 w-5" />
-              <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[10px] font-bold text-white ring-2 ring-white">
-                3
-              </span>
-            </button>
+            <div className="relative" ref={alertRef}>
+              <button
+                onClick={() => setShowAlerts((v) => !v)}
+                className="relative rounded-full p-2 text-slate-500 hover:bg-slate-100 transition-colors"
+              >
+                <Bell className="h-5 w-5" />
+                {alerts.length > 0 && (
+                  <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EF4444] text-[10px] font-bold text-white ring-2 ring-white">
+                    {alerts.length}
+                  </span>
+                )}
+              </button>
+
+              {showAlerts && (
+                <div className="absolute right-0 top-12 z-50 w-96 rounded-xl border border-slate-200 bg-white shadow-xl">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                    <h3 className="text-sm font-semibold text-[#1B2B4B]">Alertas recientes</h3>
+                    <span className="text-xs text-slate-400">{alerts.length}</span>
+                  </div>
+
+                  {alerts.length === 0 ? (
+                    <div className="px-4 py-8 text-center">
+                      <Check className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+                      <p className="text-sm text-slate-500">No tenés alertas pendientes</p>
+                    </div>
+                  ) : (
+                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                      {alerts.map((alert) => {
+                        const IconComp = alertIconMap[alert.icon];
+                        const colorClasses = alertColorMap[alert.icon];
+                        return (
+                          <div key={alert.id} className="px-4 py-3 hover:bg-slate-50 transition-colors">
+                            <div className="flex gap-3">
+                              <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5", colorClasses)}>
+                                <IconComp className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-[#1B2B4B] leading-snug">{alert.title}</p>
+                                <p className="text-xs text-slate-500 mt-0.5">{alert.description}</p>
+                                <div className="flex items-center justify-between mt-2">
+                                  <span className="text-[11px] text-slate-400">{alert.time}</span>
+                                  <button
+                                    onClick={() => dismissAlert(alert.id)}
+                                    className="text-xs font-medium text-[#2563EB] hover:text-[#1d4ed8] transition-colors px-2 py-0.5 rounded hover:bg-[#2563EB]/5"
+                                  >
+                                    Entendido
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center outline-none">
