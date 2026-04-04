@@ -118,7 +118,7 @@ export default function AppLayout({
   const alertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: Event) {
       if (alertRef.current && !alertRef.current.contains(e.target as Node)) {
         setShowAlerts(false);
       }
@@ -268,7 +268,11 @@ export default function AppLayout({
                                 <div className="flex items-center justify-between mt-2">
                                   <span className="text-[11px] text-slate-400">{alert.time}</span>
                                   <button
-                                    onClick={() => dismissAlert(alert.id)}
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      dismissAlert(alert.id);
+                                    }}
                                     className="text-xs font-medium text-[#2563EB] hover:text-[#1d4ed8] transition-colors px-2 py-0.5 rounded hover:bg-[#2563EB]/5"
                                   >
                                     Entendido
