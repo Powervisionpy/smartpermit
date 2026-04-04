@@ -386,12 +386,10 @@ function HistorialKPIs({ projects }: { projects: ProjectItem[] }) {
     municipioDays[m].total += d;
     municipioDays[m].count += 1;
   });
-  let fastestMunicipio = "—";
-  let fastestAvg = Infinity;
-  Object.entries(municipioDays).forEach(([m, v]) => {
-    const avg = v.total / v.count;
-    if (avg < fastestAvg) { fastestAvg = avg; fastestMunicipio = m; }
-  });
+  const top3Municipios = Object.entries(municipioDays)
+    .map(([m, v]) => ({ name: m, avg: Math.round(v.total / v.count) }))
+    .sort((a, b) => a.avg - b.avg)
+    .slice(0, 3);
 
   const errorCount: Record<string, number> = {};
   closed.forEach(p => {
@@ -399,7 +397,9 @@ function HistorialKPIs({ projects }: { projects: ProjectItem[] }) {
       errorCount[e] = (errorCount[e] || 0) + 1;
     });
   });
-  const topError = Object.entries(errorCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+  const top3Errors = Object.entries(errorCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -416,12 +416,34 @@ function HistorialKPIs({ projects }: { projects: ProjectItem[] }) {
         <p className="text-xs text-slate-500 mt-1">Tiempo promedio</p>
       </div>
       <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="text-lg font-bold text-[#1B2B4B] leading-tight">{fastestMunicipio}</p>
-        <p className="text-xs text-slate-500 mt-1">Más rápido</p>
+        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Municipios más rápidos</p>
+        <div className="space-y-1.5">
+          {top3Municipios.map((m, i) => (
+            <div key={m.name} className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={cn("text-[10px] font-bold w-4 text-center shrink-0", i === 0 ? "text-[#2563EB]" : "text-slate-400")}>{i + 1}</span>
+                <span className={cn("text-xs truncate", i === 0 ? "font-semibold text-[#1B2B4B]" : "text-slate-600")}>{m.name}</span>
+              </div>
+              <span className="text-[11px] text-slate-400 shrink-0">{m.avg}d</span>
+            </div>
+          ))}
+          {top3Municipios.length === 0 && <p className="text-xs text-slate-400">Sin datos</p>}
+        </div>
       </div>
-      <div className="rounded-xl border border-red-100 bg-red-50/50 p-4 col-span-2 sm:col-span-1">
-        <p className="text-lg font-bold text-red-600 leading-tight">{topError}</p>
-        <p className="text-xs text-slate-500 mt-1">Error frecuente</p>
+      <div className="rounded-xl border border-red-100 bg-red-50/30 p-4 col-span-2 sm:col-span-1">
+        <p className="text-[11px] font-semibold text-red-400 uppercase tracking-wider mb-2">Errores frecuentes</p>
+        <div className="space-y-1.5">
+          {top3Errors.map(([error, count], i) => (
+            <div key={error} className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={cn("text-[10px] font-bold w-4 text-center shrink-0", i === 0 ? "text-red-500" : "text-slate-400")}>{i + 1}</span>
+                <span className={cn("text-xs truncate", i === 0 ? "font-semibold text-red-700" : "text-slate-600")}>{error}</span>
+              </div>
+              <span className="text-[10px] text-red-400 bg-red-50 rounded-full px-1.5 py-0.5 shrink-0">{count}×</span>
+            </div>
+          ))}
+          {top3Errors.length === 0 && <p className="text-xs text-slate-400">Sin datos</p>}
+        </div>
       </div>
     </div>
   );
