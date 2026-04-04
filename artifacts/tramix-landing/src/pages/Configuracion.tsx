@@ -112,11 +112,9 @@ function PerfilTab() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <InputField label="Nombre completo" value="María González" icon={<User className="w-4 h-4" />} />
-          <InputField label="Matrícula CAP" value="CAP-4521" />
           <InputField label="Email" value="maria@gonzalezarq.com.py" type="email" icon={<Mail className="w-4 h-4" />} />
           <InputField label="Teléfono" value="+595 981 234 567" icon={<Phone className="w-4 h-4" />} />
-          <InputField label="Especialidad" value="Arquitectura residencial y comercial" />
-          <InputField label="Municipio principal" value="Asunción" icon={<MapPin className="w-4 h-4" />} />
+          <InputField label="Empresa" value="González Arquitectura S.A." icon={<Building2 className="w-4 h-4" />} />
         </div>
       </SectionCard>
 
