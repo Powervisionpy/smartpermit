@@ -283,6 +283,88 @@ export default function ProjectDocuments() {
     }, 2500);
   }, [isAnalyzing, docs, currentAnalysis]);
 
+  const handleDownloadChecklist = useCallback(() => {
+    const statusLabel = (s: DocStatus) => s === "ok" ? "✓ OK" : s === "warning" ? "⚠ Advertencia" : s === "error" ? "✗ Error" : "○ Pendiente";
+    const lines = [
+      `SMARTPERMIT — CHECKLIST DE DOCUMENTOS`,
+      `${"=".repeat(50)}`,
+      `Proyecto: ${projectBase.name}`,
+      `ID: ${projectBase.id}`,
+      `Municipio: ${projectBase.municipality}`,
+      `Tipo: ${projectBase.type}`,
+      `Fecha: ${new Date().toLocaleDateString("es-PY")}`,
+      `Score: ${score}%`,
+      ``,
+      `DOCUMENTOS`,
+      `${"-".repeat(50)}`,
+      ...docs.map(d => {
+        let line = `  ${statusLabel(d.status)}  ${d.name}`;
+        if (d.file) line += `  →  ${d.file}`;
+        if (d.note) line += `\n          Nota: ${d.note}`;
+        return line;
+      }),
+      ``,
+      `RESUMEN`,
+      `${"-".repeat(50)}`,
+      `  OK: ${okCount}  |  Advertencias: ${warnCount}  |  Errores: ${errCount}  |  Pendientes: ${pendCount}`,
+      ``,
+      `ANÁLISIS IA`,
+      `${"-".repeat(50)}`,
+      ...(currentAnalysis.critical.length > 0 ? [`  Errores críticos:`,...currentAnalysis.critical.map((c, i) => `    ${i + 1}. ${c}`)] : []),
+      ...(currentAnalysis.warnings.length > 0 ? [`  Advertencias:`,...currentAnalysis.warnings.map((w, i) => `    ${i + 1}. ${w}`)] : []),
+      ...(currentAnalysis.recommendations.length > 0 ? [`  Recomendaciones:`,...currentAnalysis.recommendations.map((r, i) => `    ${i + 1}. ${r}`)] : []),
+      ``,
+      `Generado por Smartpermit — ${new Date().toLocaleString("es-PY")}`,
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `checklist_${projectBase.id}_${projectBase.name.replace(/\s+/g, "_")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Checklist descargado");
+  }, [docs, score, okCount, warnCount, errCount, pendCount, currentAnalysis, showToast]);
+
+  const handleDownloadExpediente = useCallback(() => {
+    const uploadedDocs = docs.filter(d => d.file);
+    const manifest = [
+      `SMARTPERMIT — EXPEDIENTE COMPLETO`,
+      `${"=".repeat(50)}`,
+      `Proyecto: ${projectBase.name} (${projectBase.id})`,
+      `Municipio: ${projectBase.municipality}`,
+      `Fecha de generación: ${new Date().toLocaleString("es-PY")}`,
+      `Score actual: ${score}%`,
+      ``,
+      `ARCHIVOS INCLUIDOS (${uploadedDocs.length} de ${docs.length})`,
+      `${"-".repeat(50)}`,
+      ...uploadedDocs.map((d, i) => `  ${i + 1}. ${d.name} → ${d.file}`),
+      ``,
+      ...(docs.filter(d => !d.file).length > 0 ? [
+        `DOCUMENTOS FALTANTES`,
+        `${"-".repeat(50)}`,
+        ...docs.filter(d => !d.file).map(d => `  ○ ${d.name}`),
+        ``,
+      ] : []),
+      `Nota: En un entorno real, este archivo ZIP contendría`,
+      `todos los documentos listados arriba.`,
+      ``,
+      `Generado por Smartpermit`,
+    ];
+    const blob = new Blob([manifest.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `expediente_${projectBase.id}_${projectBase.name.replace(/\s+/g, "_")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Expediente descargado");
+  }, [docs, score, showToast]);
+
   const handleShare = () => {
     navigator.clipboard?.writeText(`https://app.smartpermit.com/shared/${projectBase.id}`).catch(() => {});
     showToast("Link copiado al portapapeles");
@@ -562,10 +644,16 @@ export default function ProjectDocuments() {
 
       <div className="fixed bottom-0 left-0 md:left-64 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-30">
         <div className="max-w-4xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-[#1B2B4B] border border-slate-200 hover:bg-slate-50 transition-colors w-full sm:w-auto justify-center">
+          <button
+            onClick={handleDownloadChecklist}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-[#1B2B4B] border border-slate-200 hover:bg-slate-50 transition-colors w-full sm:w-auto justify-center"
+          >
             <Download className="w-4 h-4" />Descargar checklist PDF
           </button>
-          <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 transition-colors w-full sm:w-auto justify-center">
+          <button
+            onClick={handleDownloadExpediente}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#1B2B4B] hover:bg-[#1B2B4B]/90 transition-colors w-full sm:w-auto justify-center"
+          >
             <Download className="w-4 h-4" />Descargar expediente completo
           </button>
           <button
