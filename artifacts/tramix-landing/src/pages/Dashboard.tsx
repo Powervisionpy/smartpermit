@@ -11,6 +11,9 @@ import {
   Clock,
   ArrowRight,
   ClipboardList,
+  Calendar,
+  Target,
+  Hourglass,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,14 +39,23 @@ type ProjectStatus =
   | "aprobado"
   | "rechazado";
 
+type KeyDateType = "target" | "waiting" | "resubmit" | "approved" | "rejected" | null;
+
+interface KeyDate {
+  type: KeyDateType;
+  date: string | null;
+  days: number | null;
+  source: "manual" | "municipal" | null;
+}
+
 interface ProjectItem {
   id: string;
   project: string;
   municipality: string;
   type: string;
   status: ProjectStatus;
-  progress: number;
   date: string;
+  keyDate: KeyDate;
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColor: string }> = {
@@ -64,6 +76,95 @@ const actionLabels: Record<ProjectStatus, string> = {
   rechazado: "Ver detalle",
 };
 
+function formatKeyDate(dateStr: string): string {
+  const d = new Date(dateStr + "T00:00:00");
+  const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  return `${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function daysUntil(dateStr: string): number {
+  const target = new Date(dateStr + "T00:00:00");
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.ceil((target.getTime() - now.getTime()) / 86400000);
+}
+
+function KeyDateCell({ keyDate }: { keyDate: KeyDate }) {
+  if (!keyDate.type) {
+    return <span className="text-slate-300">—</span>;
+  }
+
+  if (keyDate.type === "waiting") {
+    return (
+      <div className="flex items-center gap-1.5">
+        <Hourglass className="w-3.5 h-3.5 text-slate-400" />
+        <div>
+          <span className="text-xs font-medium text-slate-500">En municipalidad</span>
+          {keyDate.days != null && (
+            <span className="text-xs text-slate-400 ml-1">· {keyDate.days} días</span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (keyDate.type === "approved" && keyDate.date) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+        <span className="text-xs font-medium text-emerald-600">Aprobado · {formatKeyDate(keyDate.date)}</span>
+      </div>
+    );
+  }
+
+  if (keyDate.type === "rejected" && keyDate.date) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <span className="w-3.5 h-3.5 rounded-full bg-red-500 flex items-center justify-center text-white text-[8px] font-bold">✕</span>
+        <span className="text-xs font-medium text-red-600">Rechazado · {formatKeyDate(keyDate.date)}</span>
+      </div>
+    );
+  }
+
+  if ((keyDate.type === "target" || keyDate.type === "resubmit") && keyDate.date) {
+    const days = daysUntil(keyDate.date);
+    const label = keyDate.type === "resubmit" ? "Re-presentar" : "Presentar";
+    let colorClass = "text-slate-600";
+    let iconColor = "text-slate-400";
+    let bgClass = "";
+    if (days < 7) {
+      colorClass = "text-red-600";
+      iconColor = "text-red-500";
+      bgClass = "bg-red-50 px-2 py-1 -mx-2 rounded-md";
+    } else if (days < 14) {
+      colorClass = "text-amber-600";
+      iconColor = "text-amber-500";
+      bgClass = "bg-amber-50 px-2 py-1 -mx-2 rounded-md";
+    }
+
+    return (
+      <div className={cn("flex flex-col gap-0.5", bgClass)}>
+        <div className="flex items-center gap-1.5">
+          <Target className={cn("w-3.5 h-3.5", iconColor)} />
+          <span className={cn("text-xs font-medium", colorClass)}>
+            {label} · {formatKeyDate(keyDate.date)}
+          </span>
+        </div>
+        {days > 0 && (
+          <span className={cn("text-[10px] ml-5", days < 7 ? "text-red-500" : days < 14 ? "text-amber-500" : "text-slate-400")}>
+            {days} día{days !== 1 ? "s" : ""}
+          </span>
+        )}
+        {keyDate.source === "municipal" && (
+          <span className="text-[9px] ml-5 px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 font-semibold w-fit">plazo oficial</span>
+        )}
+      </div>
+    );
+  }
+
+  return <span className="text-slate-300">—</span>;
+}
+
 const activePermits: ProjectItem[] = [
   {
     id: "TRM-001",
@@ -71,8 +172,8 @@ const activePermits: ProjectItem[] = [
     municipality: "Asunción",
     type: "Construcción",
     status: "en_preparacion",
-    progress: 60,
     date: "15 Mar 2025",
+    keyDate: { type: "target", date: "2025-05-15", days: null, source: "manual" },
   },
   {
     id: "TRM-002",
@@ -80,8 +181,8 @@ const activePermits: ProjectItem[] = [
     municipality: "Luque",
     type: "Habilitación",
     status: "en_preparacion",
-    progress: 45,
     date: "18 Mar 2025",
+    keyDate: { type: "target", date: "2025-06-01", days: null, source: "manual" },
   },
   {
     id: "TRM-004",
@@ -89,8 +190,8 @@ const activePermits: ProjectItem[] = [
     municipality: "San Lorenzo",
     type: "Construcción",
     status: "observado",
-    progress: 100,
     date: "05 Mar 2025",
+    keyDate: { type: "resubmit", date: "2025-06-10", days: null, source: "municipal" },
   },
   {
     id: "TRM-005",
@@ -98,8 +199,8 @@ const activePermits: ProjectItem[] = [
     municipality: "Asunción",
     type: "Ampliación",
     status: "listo",
-    progress: 100,
     date: "22 Mar 2025",
+    keyDate: { type: "target", date: "2025-04-20", days: null, source: "manual" },
   },
   {
     id: "TRM-006",
@@ -107,8 +208,8 @@ const activePermits: ProjectItem[] = [
     municipality: "Asunción",
     type: "Habilitación",
     status: "sin_comenzar",
-    progress: 0,
     date: "24 Mar 2025",
+    keyDate: { type: null, date: null, days: null, source: null },
   },
 ];
 
@@ -248,7 +349,7 @@ export default function Dashboard() {
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Municipio</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Tipo</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Estado</TableHead>
-                      <TableHead className="font-medium text-slate-500 whitespace-nowrap w-[130px]">Progreso</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap">Fecha clave</TableHead>
                       <TableHead className="text-right font-medium text-slate-500 whitespace-nowrap">Acción</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -274,14 +375,8 @@ export default function Dashboard() {
                               {config.label}
                             </Badge>
                           </TableCell>
-                          <TableCell className="w-[130px]">
-                            <div className="flex items-center gap-2">
-                              <Progress
-                                value={permit.progress}
-                                className="h-1.5 flex-1 bg-slate-100"
-                              />
-                              <span className="text-xs font-medium text-slate-500 w-8">{permit.progress}%</span>
-                            </div>
+                          <TableCell>
+                            <KeyDateCell keyDate={permit.keyDate} />
                           </TableCell>
                           <TableCell className="text-right">
                             <Link href={

@@ -28,6 +28,7 @@ import {
   Package,
   X,
   RefreshCw,
+  Calendar,
   ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -341,6 +342,7 @@ export default function NuevoPermiso() {
   const [showPadronTooltip, setShowPadronTooltip] = useState(false);
   const [matriculaCAP, setMatriculaCAP] = useState("");
   const [matriculaStatus, setMatriculaStatus] = useState<"idle" | "validating" | "vigente" | "vencida">("idle");
+  const [fechaObjetivo, setFechaObjetivo] = useState("");
   const [superficieTouched, setSuperficieTouched] = useState(false);
   const [isLoadingStep, setIsLoadingStep] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -918,6 +920,33 @@ export default function NuevoPermiso() {
                   )}
                 </div>
                 <p className="text-[11px] text-slate-400">Opcional — si lo completás ahora validamos la vigencia automáticamente</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[#2563EB]" />
+                  Fecha objetivo de presentación
+                </Label>
+                <p className="text-xs text-slate-500 -mt-1">Opcional — te avisamos si se acerca la fecha y el expediente no está listo</p>
+                <Input
+                  type="date"
+                  value={fechaObjetivo}
+                  onChange={(e) => setFechaObjetivo(e.target.value)}
+                  className="border-[#E5E7EB] focus-visible:ring-[#2563EB] w-full md:w-64"
+                  min={new Date().toISOString().split("T")[0]}
+                />
+                {fechaObjetivo && (
+                  <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {(() => {
+                      const d = new Date(fechaObjetivo + "T00:00:00");
+                      const now = new Date(); now.setHours(0,0,0,0);
+                      const diff = Math.ceil((d.getTime() - now.getTime()) / 86400000);
+                      if (diff <= 0) return "La fecha ya pasó";
+                      return `Faltan ${diff} día${diff !== 1 ? "s" : ""} para la presentación`;
+                    })()}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">

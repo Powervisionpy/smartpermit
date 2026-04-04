@@ -1,0 +1,93 @@
+En el componente ProjectsTable (o donde está la tabla de trámites en curso), agregá una columna nueva llamada "Fecha clave" entre "Estado" y "Acción". Eliminá la columna "Progreso".
+Lógica de la columna "Fecha clave":
+Cada proyecto tiene un campo keyDate con esta estructura:
+js{
+  type: "target" | "waiting" | "resubmit" | "approved" | "rejected",
+  date: "2025-05-15" | null,
+  days: 12 | null,
+  source: "manual" | "municipal"
+}
+```
+
+Según el `status` del proyecto, mostrar:
+```
+status: "En preparación"  → type: "target"
+  → "Presentar · 15 May"  (en amarillo si faltan menos de 14 días, rojo si menos de 7)
+
+status: "Presentado"  → type: "waiting"
+  → "En municipalidad · 12 días"  (en gris, solo contador de días desde presentación)
+
+status: "Observado"  → type: "resubmit"
+  → "Re-presentar · 10 Jun"  (amarillo/rojo igual que target)
+  → Si source es "municipal" mostrar badge chico "plazo oficial" debajo
+
+status: "Listo para presentar"  → type: "target"
+  → igual que En preparación
+
+status: "Sin comenzar"  → mostrar "—" en gris
+
+status: "Aprobado"  → type: "approved"
+  → "Aprobado · 3 Abr" en verde
+
+status: "Rechazado"  → type: "rejected"
+  → "Rechazado · fecha" en rojo
+Datos de ejemplo para los proyectos actuales:
+jsconst projects = [
+  {
+    id: "TRM-001",
+    name: "Edificio Palma 340",
+    municipality: "Asunción",
+    type: "Construcción",
+    status: "En preparación",
+    keyDate: { type: "target", date: "2025-05-15", days: null, source: "manual" }
+  },
+  {
+    id: "TRM-002",
+    name: "Local Comercial Luque",
+    municipality: "Luque",
+    type: "Habilitación",
+    status: "En preparación",
+    keyDate: { type: "target", date: "2025-06-01", days: null, source: "manual" }
+  },
+  {
+    id: "TRM-004",
+    name: "Depósito Industrial Norte",
+    municipality: "San Lorenzo",
+    type: "Construcción",
+    status: "Observado",
+    keyDate: { type: "resubmit", date: "2025-06-10", days: null, source: "municipal" }
+  },
+  {
+    id: "TRM-005",
+    name: "Casa Rodríguez",
+    municipality: "Asunción",
+    type: "Ampliación",
+    status: "Listo para presentar",
+    keyDate: { type: "target", date: "2025-04-20", days: null, source: "manual" }
+  },
+  {
+    id: "TRM-006",
+    name: "Oficina Central Lambaré",
+    municipality: "Asunción",
+    type: "Habilitación",
+    status: "Sin comenzar",
+    keyDate: { type: null, date: null, days: null, source: null }
+  }
+]
+```
+
+**Comportamiento del input de fecha:**
+
+Cuando un proyecto pasa a estado "Observado", mostrar un modal pequeño con dos opciones:
+```
+¿La municipalidad te dio un plazo?
+  ○ Sí → input: "¿Cuántos días hábiles?" o "Fecha límite"
+  ○ No → input: "¿Cuándo planeás re-presentar?"
+
+Botón: Guardar fecha
+```
+
+Cuando se crea un proyecto nuevo, al final del formulario agregar:
+```
+¿Tenés fecha objetivo para presentar?
+  input tipo date: "Fecha de presentación (opcional)"
