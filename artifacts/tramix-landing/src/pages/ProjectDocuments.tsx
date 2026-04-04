@@ -221,6 +221,7 @@ export default function ProjectDocuments() {
   const [score, setScore] = useState(60);
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [userHasAnalyzed, setUserHasAnalyzed] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -277,6 +278,7 @@ export default function ProjectDocuments() {
       setLastAnalysisDate(analysis.date);
       setHistory(prev => [historyEntry, ...prev]);
       setIsAnalyzing(false);
+      setUserHasAnalyzed(true);
       setHistoryOpen(true);
     }, 2500);
   }, [isAnalyzing, docs, currentAnalysis]);
@@ -326,25 +328,22 @@ export default function ProjectDocuments() {
                 </svg>
                 <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-[#1B2B4B]">{score}%</span>
               </div>
-              <div className="flex flex-col gap-2">
-                <button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors",
-                    isAnalyzing ? "bg-[#2563EB]/70 cursor-not-allowed" : "bg-[#2563EB] hover:bg-[#1d4ed8]"
-                  )}
-                >
-                  {isAnalyzing ? <><Loader2 className="w-4 h-4 animate-spin" />Analizando...</> : <><BrainCircuit className="w-4 h-4" />Analizar proyecto</>}
-                </button>
-                <button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-[#2563EB] border border-[#2563EB]/30 hover:bg-[#2563EB]/5 transition-colors disabled:opacity-50"
-                >
-                  <RefreshCw className={cn("w-3.5 h-3.5", isAnalyzing && "animate-spin")} />Re-analizar
-                </button>
-              </div>
+              <button
+                onClick={handleAnalyze}
+                disabled={isAnalyzing}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors",
+                  isAnalyzing ? "bg-[#2563EB]/70 cursor-not-allowed" : "bg-[#2563EB] hover:bg-[#1d4ed8]"
+                )}
+              >
+                {isAnalyzing ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" />Analizando...</>
+                ) : userHasAnalyzed ? (
+                  <><RefreshCw className="w-4 h-4" />Re-analizar proyecto</>
+                ) : (
+                  <><BrainCircuit className="w-4 h-4" />Analizar proyecto</>
+                )}
+              </button>
             </div>
           </div>
 
@@ -498,8 +497,13 @@ export default function ProjectDocuments() {
               disabled={isAnalyzing}
               className="flex items-center gap-2 text-sm font-medium text-[#2563EB] border border-[#2563EB]/30 rounded-lg px-4 py-2.5 hover:bg-[#2563EB]/5 transition-colors disabled:opacity-50"
             >
-              <RefreshCw className={cn("w-4 h-4", isAnalyzing && "animate-spin")} />
-              {isAnalyzing ? "Analizando..." : "Re-analizar proyecto"}
+              {isAnalyzing ? (
+                <><Loader2 className="w-4 h-4 animate-spin" />Analizando...</>
+              ) : userHasAnalyzed ? (
+                <><RefreshCw className="w-4 h-4" />Re-analizar proyecto</>
+              ) : (
+                <><BrainCircuit className="w-4 h-4" />Analizar proyecto</>
+              )}
             </button>
           </div>
         </div>
