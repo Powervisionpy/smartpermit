@@ -56,6 +56,7 @@ interface ProjectItem {
   status: ProjectStatus;
   date: string;
   keyDate: KeyDate;
+  architect: { name: string; cap: string };
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColor: string }> = {
@@ -174,6 +175,7 @@ const activePermits: ProjectItem[] = [
     status: "en_preparacion",
     date: "15 Mar 2025",
     keyDate: { type: "target", date: "2025-05-15", days: null, source: "manual" },
+    architect: { name: "Arq. María González", cap: "CAP-4521" },
   },
   {
     id: "TRM-002",
@@ -183,6 +185,7 @@ const activePermits: ProjectItem[] = [
     status: "en_preparacion",
     date: "18 Mar 2025",
     keyDate: { type: "target", date: "2025-06-01", days: null, source: "manual" },
+    architect: { name: "Arq. Carlos Benítez", cap: "CAP-3187" },
   },
   {
     id: "TRM-004",
@@ -192,6 +195,7 @@ const activePermits: ProjectItem[] = [
     status: "observado",
     date: "05 Mar 2025",
     keyDate: { type: "resubmit", date: "2025-06-10", days: null, source: "municipal" },
+    architect: { name: "Arq. Lucía Ferreira", cap: "CAP-5903" },
   },
   {
     id: "TRM-005",
@@ -201,6 +205,7 @@ const activePermits: ProjectItem[] = [
     status: "listo",
     date: "22 Mar 2025",
     keyDate: { type: "target", date: "2025-04-20", days: null, source: "manual" },
+    architect: { name: "Arq. María González", cap: "CAP-4521" },
   },
   {
     id: "TRM-006",
@@ -210,6 +215,7 @@ const activePermits: ProjectItem[] = [
     status: "sin_comenzar",
     date: "24 Mar 2025",
     keyDate: { type: null, date: null, days: null, source: null },
+    architect: { name: "Arq. Tomás Insfrán", cap: "CAP-6210" },
   },
 ];
 
@@ -348,6 +354,7 @@ export default function Dashboard() {
                       <TableHead className="font-medium text-slate-500 py-3 min-w-[200px] w-[30%]">Proyecto</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Municipio</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Tipo</TableHead>
+                      <TableHead className="font-medium text-slate-500 whitespace-nowrap min-w-[160px]">Arquitecto</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Estado</TableHead>
                       <TableHead className="font-medium text-slate-500 whitespace-nowrap">Fecha clave</TableHead>
                       <TableHead className="text-right font-medium text-slate-500 whitespace-nowrap">Acción</TableHead>
@@ -370,6 +377,10 @@ export default function Dashboard() {
                             </div>
                           </TableCell>
                           <TableCell className="text-sm text-slate-600 whitespace-nowrap">{permit.type}</TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            <div className="text-sm text-[#1B2B4B] font-medium leading-snug">{permit.architect.name}</div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">{permit.architect.cap}</div>
+                          </TableCell>
                           <TableCell className="whitespace-nowrap">
                             <Badge variant="outline" className={cn("font-medium text-xs", config.bgColor)}>
                               {config.label}
