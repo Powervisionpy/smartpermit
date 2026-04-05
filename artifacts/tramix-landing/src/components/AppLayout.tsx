@@ -320,7 +320,7 @@ export default function AppLayout({
                 <DropdownMenuItem>Configuración</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                  <Link href="/">Cerrar sesión</Link>
+                  <Link href="/login">Cerrar sesión</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

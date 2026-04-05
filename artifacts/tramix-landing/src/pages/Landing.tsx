@@ -123,12 +123,12 @@ export default function Landing() {
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/dashboard">
+            <Link href="/login">
               <button className={`text-sm font-medium transition-colors ${isScrolled ? "text-[#646464] hover:text-[#202020]" : "text-white/80 hover:text-white"}`}>
                 Iniciar sesión
               </button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/registro">
               <button className="bg-[#202020] text-white text-sm font-semibold rounded-[15px] px-5 py-2.5 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg">
                 Empezar gratis
               </button>
@@ -151,7 +151,7 @@ export default function Landing() {
             <button onClick={() => scrollTo("precios")} className="text-left py-3 text-base font-medium text-[#646464]">Precios</button>
             <button onClick={() => scrollTo("faq")} className="text-left py-3 text-base font-medium text-[#646464]">FAQ</button>
             <div className="h-px bg-black/5 my-2" />
-            <Link href="/dashboard"><button className="w-full bg-[#202020] text-white rounded-[15px] py-3.5 text-base font-semibold">Empezar gratis</button></Link>
+            <Link href="/registro"><button className="w-full bg-[#202020] text-white rounded-[15px] py-3.5 text-base font-semibold">Empezar gratis</button></Link>
           </motion.div>
         )}
       </header>
@@ -186,7 +186,7 @@ export default function Landing() {
             </h1>
 
             <div className="flex flex-col sm:flex-row gap-4 mb-5">
-              <Link href="/dashboard">
+              <Link href="/registro">
                 <button className="bg-[#202020] text-white text-base font-bold rounded-[15px] py-4 px-8 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl">
                   Empezar gratis
                 </button>
@@ -611,7 +611,7 @@ export default function Landing() {
             <p className="text-lg text-white/40 mb-10 max-w-[400px] mx-auto">
               Gratis por 30 días. Sin tarjeta. Sin compromisos.
             </p>
-            <Link href="/dashboard">
+            <Link href="/registro">
               <button className="bg-[#202020] border border-white/10 text-white text-base font-bold rounded-[15px] py-4 px-10 hover:bg-[#333] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl mb-8">
                 Empezar gratis
               </button>
