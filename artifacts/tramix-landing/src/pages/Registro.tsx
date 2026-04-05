@@ -1,7 +1,25 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Lock, User, Building2, Phone, ArrowRight, Check } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Building2, Phone, ArrowRight, Check, BrainCircuit, BarChart3, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
+
+const features = [
+  {
+    icon: BrainCircuit,
+    title: "Análisis de documentos con IA",
+    desc: "Detectá errores antes de presentar",
+  },
+  {
+    icon: BarChart3,
+    title: "Seguimiento en tiempo real",
+    desc: "Sabé en qué estado está cada trámite",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Base regulatoria actualizada",
+    desc: "Requisitos al día por municipalidad",
+  },
+];
 
 export default function Registro() {
   const [, navigate] = useLocation();
@@ -65,240 +83,244 @@ export default function Registro() {
   };
 
   return (
-    <div className="min-h-screen flex font-sans">
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#1B2B4B] via-[#2563EB] to-[#7B68EE] relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#E040FB]/30 rounded-full blur-3xl" />
+    <div className="min-h-screen flex font-sans bg-white">
+      <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] shrink-0 bg-[#1B2B4B] relative overflow-hidden flex-col">
+        <div className="absolute inset-0">
+          <div className="absolute -top-20 -left-20 w-[400px] h-[400px] bg-[#2563EB]/20 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 right-0 w-[350px] h-[350px] bg-[#7B68EE]/15 rounded-full blur-[100px]" />
         </div>
-        <div className="relative z-10 flex flex-col justify-center px-16 text-white">
-          <div className="bg-white rounded-xl px-5 py-3 self-start mb-12 shadow-lg">
-            <img
-              src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
-              alt="Smartpermit"
-              className="h-10 w-auto"
-            />
-          </div>
-          <h2 className="text-4xl font-bold leading-tight mb-4">
-            Empezá a gestionar
-            <br />
-            permisos hoy mismo
-          </h2>
-          <p className="text-lg text-white/70 max-w-md mb-12">
-            Creá tu cuenta gratis y optimizá el proceso de permisos de
-            construcción en Paraguay.
-          </p>
 
-          <div className="space-y-5">
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-              </div>
-              <div>
-                <p className="font-medium">Análisis de documentos con IA</p>
-                <p className="text-sm text-white/50">Detectá errores antes de presentar</p>
-              </div>
+        <div className="relative z-10 flex flex-col h-full px-12 xl:px-14 py-10">
+          <img
+            src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
+            alt="Smartpermit"
+            className="h-16 w-auto object-contain self-start drop-shadow-[0_2px_8px_rgba(255,255,255,0.15)]"
+          />
+
+          <div className="flex-1 flex flex-col justify-center -mt-8">
+            <p className="text-[#7B68EE] text-sm font-semibold tracking-wide uppercase mb-4">
+              Plataforma inteligente
+            </p>
+            <h2 className="text-[32px] xl:text-4xl font-bold leading-[1.2] text-white mb-5">
+              Empezá a gestionar{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7B68EE] to-[#00B0FF]">
+                permisos de construcción
+              </span>{" "}
+              hoy mismo
+            </h2>
+            <p className="text-base text-slate-400 leading-relaxed max-w-sm mb-12">
+              Creá tu cuenta gratis y optimizá el proceso de permisos en Paraguay.
+            </p>
+
+            <div className="space-y-6">
+              {features.map((f) => (
+                <div key={f.title} className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.07] border border-white/[0.08] flex items-center justify-center shrink-0">
+                    <f.icon className="w-5 h-5 text-[#7B68EE]" />
+                  </div>
+                  <div>
+                    <p className="text-[15px] font-semibold text-white">{f.title}</p>
+                    <p className="text-sm text-slate-400 mt-0.5">{f.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-              </div>
-              <div>
-                <p className="font-medium">Seguimiento en tiempo real</p>
-                <p className="text-sm text-white/50">Sabé en qué estado está cada trámite</p>
-              </div>
+          </div>
+
+          <div className="flex items-center gap-3 pt-8 border-t border-white/[0.06]">
+            <div className="flex -space-x-2">
+              {["MG", "CB", "LF"].map((initials) => (
+                <div key={initials} className="w-8 h-8 rounded-full bg-[#2563EB]/30 border-2 border-[#1B2B4B] flex items-center justify-center text-[10px] font-bold text-white/70">
+                  {initials}
+                </div>
+              ))}
             </div>
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-              </div>
-              <div>
-                <p className="font-medium">Base regulatoria actualizada</p>
-                <p className="text-sm text-white/50">Requisitos al día por municipalidad</p>
-              </div>
-            </div>
+            <p className="text-xs text-slate-500">
+              <span className="text-white/70 font-medium">+120 profesionales</span> ya usan Smartpermit
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#F8F9FA]">
-        <div className="w-full max-w-md">
-          <div className="lg:hidden mb-10 flex justify-center">
+      <div className="flex-1 flex items-center justify-center px-6 py-10 bg-[#FAFBFC]">
+        <div className="w-full max-w-[440px]">
+          <div className="lg:hidden mb-8 flex justify-center">
             <img
               src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
               alt="Smartpermit"
-              className="h-12"
+              className="h-14"
             />
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-            <h1 className="text-2xl font-bold text-[#1B2B4B] mb-1">Creá tu cuenta</h1>
-            <p className="text-sm text-slate-500 mb-6">Completá tus datos para comenzar</p>
+          <div className="mb-7">
+            <h1 className="text-[26px] font-bold text-[#1B2B4B] tracking-tight">Creá tu cuenta</h1>
+            <p className="text-sm text-slate-500 mt-1">Completá tus datos para comenzar</p>
+          </div>
 
-            {error && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600">
-                {error}
+          {error && (
+            <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                <span className="text-red-500 text-xs font-bold">!</span>
               </div>
-            )}
+              {error}
+            </div>
+          )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-[13px] font-medium text-slate-600 mb-1.5">
+                Nombre completo <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+                <Input
+                  type="text"
+                  placeholder="Ej: María González"
+                  value={form.nombre}
+                  onChange={(e) => update("nombre", e.target.value)}
+                  className="pl-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[13px] font-medium text-slate-600 mb-1.5">
+                Correo electrónico <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+                <Input
+                  type="email"
+                  placeholder="tu@empresa.com"
+                  value={form.email}
+                  onChange={(e) => update("email", e.target.value)}
+                  className="pl-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Nombre completo <span className="text-red-400">*</span>
-                </label>
+                <label className="block text-[13px] font-medium text-slate-600 mb-1.5">Teléfono</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+                  <Input
+                    type="tel"
+                    placeholder="+595 9XX"
+                    value={form.telefono}
+                    onChange={(e) => update("telefono", e.target.value)}
+                    className="pl-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[13px] font-medium text-slate-600 mb-1.5">Empresa</label>
+                <div className="relative">
+                  <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
                   <Input
                     type="text"
-                    placeholder="Ej: María González"
-                    value={form.nombre}
-                    onChange={(e) => update("nombre", e.target.value)}
-                    className="pl-10 h-11"
+                    placeholder="Nombre"
+                    value={form.empresa}
+                    onChange={(e) => update("empresa", e.target.value)}
+                    className="pl-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
                   />
                 </div>
               </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Correo electrónico <span className="text-red-400">*</span>
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input
-                    type="email"
-                    placeholder="tu@empresa.com"
-                    value={form.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    className="pl-10 h-11"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Teléfono
-                  </label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <Input
-                      type="tel"
-                      placeholder="+595 9XX"
-                      value={form.telefono}
-                      onChange={(e) => update("telefono", e.target.value)}
-                      className="pl-10 h-11"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Empresa
-                  </label>
-                  <div className="relative">
-                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <Input
-                      type="text"
-                      placeholder="Nombre"
-                      value={form.empresa}
-                      onChange={(e) => update("empresa", e.target.value)}
-                      className="pl-10 h-11"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Contraseña <span className="text-red-400">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Mínimo 8 caracteres"
-                    value={form.password}
-                    onChange={(e) => update("password", e.target.value)}
-                    className="pl-10 pr-10 h-11"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                {form.password && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="flex-1 flex gap-1">
-                      {[1, 2, 3, 4].map((i) => (
-                        <div
-                          key={i}
-                          className={`h-1 flex-1 rounded-full transition-colors ${
-                            i <= strength.level ? strength.color : "bg-slate-200"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[11px] text-slate-500">{strength.label}</span>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Confirmar contraseña <span className="text-red-400">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Repetí tu contraseña"
-                    value={form.confirmPassword}
-                    onChange={(e) => update("confirmPassword", e.target.value)}
-                    className="pl-10 h-11"
-                  />
-                  {form.confirmPassword && form.password === form.confirmPassword && (
-                    <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-500" />
-                  )}
-                </div>
-              </div>
-
-              <label className="flex items-start gap-2.5 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={accepted}
-                  onChange={(e) => setAccepted(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
-                />
-                <span className="text-xs text-slate-500 leading-relaxed">
-                  Acepto los{" "}
-                  <a href="#" className="text-[#2563EB] hover:underline">términos y condiciones</a>
-                  {" "}y la{" "}
-                  <a href="#" className="text-[#2563EB] hover:underline">política de privacidad</a>
-                </span>
+            <div>
+              <label className="block text-[13px] font-medium text-slate-600 mb-1.5">
+                Contraseña <span className="text-red-400">*</span>
               </label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Mínimo 8 caracteres"
+                  value={form.password}
+                  onChange={(e) => update("password", e.target.value)}
+                  className="pl-11 pr-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
+                </button>
+              </div>
+              {form.password && (
+                <div className="mt-2.5 flex items-center gap-2.5">
+                  <div className="flex-1 flex gap-1">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div
+                        key={i}
+                        className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
+                          i <= strength.level ? strength.color : "bg-slate-100"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-500">{strength.label}</span>
+                </div>
+              )}
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <>
-                    Crear cuenta
-                    <ArrowRight className="w-4 h-4" />
-                  </>
+            <div>
+              <label className="block text-[13px] font-medium text-slate-600 mb-1.5">
+                Confirmar contraseña <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" />
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Repetí tu contraseña"
+                  value={form.confirmPassword}
+                  onChange={(e) => update("confirmPassword", e.target.value)}
+                  className="pl-11 h-12 rounded-xl border-slate-200 bg-white text-sm focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB]"
+                />
+                {form.confirmPassword && form.password === form.confirmPassword && (
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <Check className="w-3 h-3 text-emerald-600" />
+                  </div>
                 )}
-              </button>
-            </form>
-          </div>
+              </div>
+            </div>
+
+            <label className="flex items-start gap-3 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={accepted}
+                onChange={(e) => setAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+              />
+              <span className="text-xs text-slate-500 leading-relaxed">
+                Acepto los{" "}
+                <a href="#" className="text-[#2563EB] hover:underline font-medium">términos y condiciones</a>
+                {" "}y la{" "}
+                <a href="#" className="text-[#2563EB] hover:underline font-medium">política de privacidad</a>
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 shadow-[0_1px_3px_rgba(37,99,235,0.3)] hover:shadow-[0_4px_12px_rgba(37,99,235,0.25)] active:scale-[0.99]"
+            >
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  Crear cuenta
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
 
           <p className="mt-6 text-center text-sm text-slate-500">
             ¿Ya tenés cuenta?{" "}
-            <Link href="/login" className="text-[#2563EB] font-medium hover:underline">
+            <Link href="/login" className="text-[#2563EB] font-semibold hover:underline">
               Iniciá sesión
             </Link>
           </p>
