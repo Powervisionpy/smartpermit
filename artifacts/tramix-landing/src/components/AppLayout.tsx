@@ -114,6 +114,7 @@ export default function AppLayout({
 }) {
   const [location] = useLocation();
   const [alerts, setAlerts] = useState<AlertItem[]>(initialAlerts);
+  const [dismissing, setDismissing] = useState<string | null>(null);
   const [showAlerts, setShowAlerts] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
 
@@ -128,7 +129,11 @@ export default function AppLayout({
   }, []);
 
   const dismissAlert = (id: string) => {
-    setAlerts((prev) => prev.filter((a) => a.id !== id));
+    setDismissing(id);
+    setTimeout(() => {
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
+      setDismissing(null);
+    }, 300);
   };
 
   return (
@@ -256,8 +261,15 @@ export default function AppLayout({
                       {alerts.map((alert) => {
                         const IconComp = alertIconMap[alert.icon];
                         const colorClasses = alertColorMap[alert.icon];
+                        const isDismissing = dismissing === alert.id;
                         return (
-                          <div key={alert.id} className="px-4 py-3 hover:bg-slate-50 transition-colors">
+                          <div
+                            key={alert.id}
+                            className={cn(
+                              "px-4 py-3 transition-all duration-300",
+                              isDismissing ? "opacity-0 max-h-0 py-0 overflow-hidden" : "opacity-100 max-h-40"
+                            )}
+                          >
                             <div className="flex gap-3">
                               <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5", colorClasses)}>
                                 <IconComp className="w-4 h-4" />
@@ -268,13 +280,16 @@ export default function AppLayout({
                                 <div className="flex items-center justify-between mt-2">
                                   <span className="text-[11px] text-slate-400">{alert.time}</span>
                                   <button
+                                    type="button"
                                     onMouseDown={(e) => e.stopPropagation()}
                                     onClick={(e) => {
+                                      e.preventDefault();
                                       e.stopPropagation();
                                       dismissAlert(alert.id);
                                     }}
-                                    className="text-xs font-medium text-[#2563EB] hover:text-[#1d4ed8] transition-colors px-2 py-0.5 rounded hover:bg-[#2563EB]/5"
+                                    className="flex items-center gap-1 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1d4ed8] px-3 py-1.5 rounded-md transition-colors cursor-pointer select-none"
                                   >
+                                    <Check className="w-3 h-3" />
                                     Entendido
                                   </button>
                                 </div>
