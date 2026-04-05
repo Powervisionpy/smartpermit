@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   PlusCircle,
   ChevronRight,
@@ -14,6 +15,10 @@ import {
   Calendar,
   Target,
   Hourglass,
+  Sparkles,
+  Upload,
+  Settings,
+  Rocket,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -292,9 +297,128 @@ const totalPresented = 32;
 const approvalRate = Math.round((approvedThisMonth / totalPresented) * 100);
 const completedTotal = 24;
 
+const onboardingSteps = [
+  {
+    icon: PlusCircle,
+    title: "Creá tu primer proyecto",
+    desc: "Definí el tipo de obra, municipio y datos básicos del proyecto.",
+    action: "Crear proyecto",
+    href: "/nuevo-permiso",
+    color: "text-[#2563EB]",
+    bg: "bg-[#2563EB]/10",
+  },
+  {
+    icon: Upload,
+    title: "Subí tus documentos",
+    desc: "Cargá planos, formularios y certificados. La IA los analiza automáticamente.",
+    action: "Ver cómo funciona",
+    href: "/nuevo-permiso",
+    color: "text-[#7B68EE]",
+    bg: "bg-[#7B68EE]/10",
+  },
+  {
+    icon: Settings,
+    title: "Configurá tu perfil",
+    desc: "Agregá tus municipios frecuentes y datos de facturación.",
+    action: "Ir a configuración",
+    href: "/configuracion",
+    color: "text-emerald-600",
+    bg: "bg-emerald-100",
+  },
+];
+
+function Onboarding({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div className="flex-1 p-8">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#7B68EE] mb-5 shadow-lg shadow-[#2563EB]/20">
+            <Sparkles className="w-8 h-8 text-white" />
+          </div>
+          <h1 className="text-[28px] font-bold text-[#1B2B4B] tracking-tight">
+            ¡Bienvenida a Smartpermit, María!
+          </h1>
+          <p className="text-slate-500 mt-2 text-base max-w-md mx-auto leading-relaxed">
+            Tu cuenta está lista. Seguí estos pasos para empezar a gestionar permisos de construcción.
+          </p>
+        </div>
+
+        <div className="space-y-4 mb-10">
+          {onboardingSteps.map((step, i) => (
+            <div
+              key={step.title}
+              className="group bg-white rounded-2xl border border-slate-200 p-6 flex items-start gap-5 hover:border-slate-300 hover:shadow-sm transition-all"
+            >
+              <div className="flex items-center gap-4 shrink-0">
+                <span className="text-sm font-bold text-slate-300 w-6 text-right">{i + 1}</span>
+                <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", step.bg)}>
+                  <step.icon className={cn("w-6 h-6", step.color)} />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-[15px] font-semibold text-[#1B2B4B]">{step.title}</h3>
+                <p className="text-sm text-slate-500 mt-0.5 leading-relaxed">{step.desc}</p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0 h-9 text-[#2563EB] border-[#2563EB]/20 bg-[#2563EB]/5 hover:bg-[#2563EB]/10 font-medium"
+                asChild
+              >
+                <Link href={step.href}>
+                  {step.action}
+                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                </Link>
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-gradient-to-r from-[#1B2B4B] to-[#2563EB] rounded-2xl p-6 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center">
+              <Rocket className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-white font-semibold">¿Ya tenés experiencia con permisos?</p>
+              <p className="text-white/60 text-sm mt-0.5">Saltar al dashboard completo con datos de ejemplo</p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="bg-white/15 text-white hover:bg-white/25 border-0 font-medium h-9"
+            onClick={onDismiss}
+          >
+            Ir al dashboard
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return typeof window !== "undefined"
+        ? sessionStorage.getItem("smartpermit_onboarding_dismissed") !== "true"
+        : true;
+    } catch {
+      return true;
+    }
+  });
+
+  const dismissOnboarding = () => {
+    sessionStorage.setItem("smartpermit_onboarding_dismissed", "true");
+    setShowOnboarding(false);
+  };
+
   return (
     <AppLayout title="Dashboard">
+      {showOnboarding ? (
+        <Onboarding onDismiss={dismissOnboarding} />
+      ) : (
       <div className="flex-1 space-y-6 p-8">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#1B2B4B]">Buenos días, María</h1>
@@ -475,6 +599,7 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+      )}
     </AppLayout>
   );
 }

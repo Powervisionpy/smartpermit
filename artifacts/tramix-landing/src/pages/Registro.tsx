@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Lock, User, Building2, Phone, ArrowRight, Check, BrainCircuit, BarChart3, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Building2, Phone, ArrowRight, Check, BrainCircuit, BarChart3, ShieldCheck, Quote } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 const features = [
@@ -21,6 +21,13 @@ const features = [
   },
 ];
 
+const userTypes = [
+  { value: "arquitecto", label: "Arquitecto independiente" },
+  { value: "estudio", label: "Estudio de arquitectura" },
+  { value: "constructora", label: "Constructora" },
+  { value: "gestor", label: "Gestor de trámites" },
+];
+
 export default function Registro() {
   const [, navigate] = useLocation();
   const [form, setForm] = useState({
@@ -28,6 +35,7 @@ export default function Registro() {
     email: "",
     telefono: "",
     empresa: "",
+    tipoUsuario: "",
     password: "",
     confirmPassword: "",
   });
@@ -59,7 +67,7 @@ export default function Registro() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!form.nombre || !form.email || !form.password || !form.confirmPassword) {
+    if (!form.nombre || !form.email || !form.tipoUsuario || !form.password || !form.confirmPassword) {
       setError("Completá todos los campos obligatorios");
       return;
     }
@@ -127,17 +135,22 @@ export default function Registro() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 pt-8 border-t border-white/[0.06]">
-            <div className="flex -space-x-2">
-              {["MG", "CB", "LF"].map((initials) => (
-                <div key={initials} className="w-8 h-8 rounded-full bg-[#2563EB]/30 border-2 border-[#1B2B4B] flex items-center justify-center text-[10px] font-bold text-white/70">
-                  {initials}
+          <div className="pt-8 border-t border-white/[0.06]">
+            <div className="relative bg-white/[0.04] rounded-2xl p-5 border border-white/[0.06]">
+              <Quote className="w-5 h-5 text-[#7B68EE]/40 mb-3" />
+              <p className="text-[13px] text-white/80 leading-relaxed italic">
+                "Antes tardábamos 3 semanas en armar un expediente. Con Smartpermit lo hacemos en 2 días y sin errores."
+              </p>
+              <div className="flex items-center gap-3 mt-4">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7B68EE] to-[#2563EB] flex items-center justify-center text-[11px] font-bold text-white">
+                  CR
                 </div>
-              ))}
+                <div>
+                  <p className="text-sm font-semibold text-white">Arq. Carlos Ramírez</p>
+                  <p className="text-[11px] text-slate-400">Estudio Ramírez & Asoc. · Asunción</p>
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-slate-500">
-              <span className="text-white/70 font-medium">+120 profesionales</span> ya usan Smartpermit
-            </p>
           </div>
         </div>
       </div>
@@ -198,6 +211,34 @@ export default function Registro() {
                 />
               </div>
             </div>
+
+            <fieldset>
+              <legend className="block text-[13px] font-medium text-slate-600 mb-1.5">
+                Tipo de usuario <span className="text-red-400">*</span>
+              </legend>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-required="true">
+                {userTypes.map((t) => (
+                  <label
+                    key={t.value}
+                    className={`h-11 rounded-xl border text-sm font-medium transition-all flex items-center justify-center cursor-pointer ${
+                      form.tipoUsuario === t.value
+                        ? "border-[#2563EB] bg-[#2563EB]/5 text-[#2563EB] ring-1 ring-[#2563EB]/20"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="tipoUsuario"
+                      value={t.value}
+                      checked={form.tipoUsuario === t.value}
+                      onChange={() => update("tipoUsuario", t.value)}
+                      className="sr-only"
+                    />
+                    {t.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
