@@ -72,11 +72,13 @@ export default function Registro() {
           <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#E040FB]/30 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10 flex flex-col justify-center px-16 text-white">
-          <img
-            src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
-            alt="Smartpermit"
-            className="h-12 w-auto mb-12 self-start"
-          />
+          <div className="bg-white rounded-xl px-5 py-3 self-start mb-12 shadow-lg">
+            <img
+              src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
+              alt="Smartpermit"
+              className="h-10 w-auto"
+            />
+          </div>
           <h2 className="text-4xl font-bold leading-tight mb-4">
             Empezá a gestionar
             <br />
