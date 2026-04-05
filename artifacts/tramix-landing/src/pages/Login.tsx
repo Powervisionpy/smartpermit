@@ -36,7 +36,7 @@ export default function Login() {
           <img
             src={`${import.meta.env.BASE_URL}smartpermit-logo.png`}
             alt="Smartpermit"
-            className="h-12 w-auto mb-12 brightness-0 invert self-start"
+            className="h-12 w-auto mb-12 self-start"
           />
           <h2 className="text-4xl font-bold leading-tight mb-4">
             Gestioná tus permisos
