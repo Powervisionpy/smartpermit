@@ -759,7 +759,7 @@ export default function NuevoPermiso() {
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="padron" className="text-sm font-medium text-slate-700">Número de padrón catastral</Label>
+                    <Label htmlFor="padron" className="text-sm font-medium text-slate-700">Número de cuenta catastral</Label>
                     <div className="relative">
                       <button
                         type="button"
@@ -1457,7 +1457,7 @@ export default function NuevoPermiso() {
                         <Input value={superficie || "—"} className="bg-slate-50 text-sm" />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-600">Padrón catastral</Label>
+                        <Label className="text-xs text-slate-600">Cuenta catastral</Label>
                         <Input value={padronCatastral || "—"} className="bg-slate-50 text-sm" />
                       </div>
                       <div className="space-y-1">
@@ -1528,7 +1528,7 @@ export default function NuevoPermiso() {
                         <span className="font-medium text-[#1B2B4B]">{superficie || "—"} m²</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
-                        <span className="text-slate-500">Padrón catastral</span>
+                        <span className="text-slate-500">Cuenta catastral</span>
                         <span className={cn("font-medium", padronCatastral ? "text-[#1B2B4B]" : "text-slate-300")}>{padronCatastral || "—"}</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-50">
