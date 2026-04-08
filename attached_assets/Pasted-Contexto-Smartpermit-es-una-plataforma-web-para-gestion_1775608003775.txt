@@ -1,0 +1,198 @@
+Contexto
+Smartpermit es una plataforma web para gestionar trámites de servicios básicos en Paraguay.
+El flujo actual tiene un problema: pide datos de la propiedad ANTES de saber qué servicio necesita el usuario, lo que impide personalizar el formulario correctamente.
+Este rediseño corrige el orden y adapta los campos dinámicamente según el servicio y tipo de conexión elegido.
+
+Stack requerido
+
+React + Vite (o Next.js)
+Tailwind CSS
+React Hook Form para manejo de formularios
+Zustand o useState para estado del wizard
+Sin backend por ahora — solo frontend con datos mock
+
+
+Diseño visual de referencia
+El diseño actual (ver screenshot adjunto) usa:
+
+Sidebar izquierdo con navegación: Dashboard, Nuevo Permiso, Servicios básicos, Mis Trámites
+Fondo gris claro (#F5F5F5)
+Cards blancas con bordes redondeados (border-radius: 12px)
+Color primario azul (#2563EB)
+Tipografía limpia, sans-serif
+Botones de selección tipo toggle (Residencial / Comercial / Industrial)
+Checkboxes con cards expandidas para cada servicio
+
+Mantener este mismo estilo visual. El logo es "Smartpermit" en azul con la letra S estilizada.
+
+Flujo rediseñado — Wizard de 3 pasos
+PASO 0 — Selección de servicio (NUEVO — va PRIMERO)
+Pregunta: "¿Qué servicio necesitás gestionar?"
+Mostrar cards seleccionables (puede elegir uno o ambos):
+┌─────────────────────────────────┐
+│  ⚡ Conexión eléctrica — ANDE   │
+│  Instalación de medidor nuevo   │
+└─────────────────────────────────┘
+
+┌─────────────────────────────────┐
+│  💧 Conexión de agua — ESSAP    │
+│  Conexión domiciliaria          │
+└─────────────────────────────────┘
+Si elige ANDE → mostrar sub-pregunta inmediatamente debajo:
+"¿Qué tipo de conexión eléctrica necesitás?"
+
+Monofásica (hasta 10.000 W — residencial / comercial pequeño)
+Trifásica (más de 10.000 W — industrial / comercio grande)
+
+Si elige ESSAP → mostrar sub-pregunta:
+"¿Qué diámetro de conexión necesitás?"
+
+3/4" — Familiar / residencial (Gs. 1.155.522)
+1" — Comercial / industrial (Gs. 3.054.181)
+
+Botón "Continuar" al pie.
+
+PASO 1 — Datos de la propiedad (ADAPTADO según paso 0)
+Campos base (siempre presentes):
+
+Nombre del titular *
+Dirección de la propiedad *
+Tipo de propiedad: Residencial / Comercial / Industrial (toggle)
+
+Campos adicionales que aparecen CONDICIONALMENTE:
+Si eligió ANDE Trifásica:
+
+Potencia total instalada (W) — campo numérico *
+Nombre del electricista matriculado en ANDE *
+Número de carnet de habilitación ANDE *
+¿Es establecimiento industrial? (Sí / No)
+
+Si Sí → Número de certificado MIC (Ministerio de Industria y Comercio) *
+
+
+
+Si eligió ANDE Monofásica:
+
+Sin campos adicionales
+
+Si eligió ESSAP (cualquier diámetro):
+
+Sin campos adicionales en este paso
+
+
+PASO 2 — Documentos requeridos (ADAPTADO)
+Mostrar checklist de documentos según la combinación elegida.
+ANDE Monofásica — documentos:
+
+ Fotocopia de Cédula de Identidad
+ Título de propiedad autenticado por escribanía
+ Formulario SAEE (Solicitud de Abastecimiento de Energía Eléctrica) — provisto por ANDE
+
+ANDE Trifásica — documentos:
+
+ Fotocopia de Cédula de Identidad
+ Título de propiedad autenticado por escribanía
+ Formulario SAEE firmado
+ Copia del carnet de habilitación del electricista matriculado ANDE
+ Plano eléctrico firmado por profesional
+ Certificado MIC (solo si es industrial)
+
+ESSAP — documentos:
+
+ Fotocopia del título de propiedad o boleta de impuesto inmobiliario (autenticada)
+ Fotocopia de Cédula de Identidad del propietario (autenticada)
+ Croquis de ubicación de la propiedad
+
+Si pidió ANDE + ESSAP → mostrar ambas listas separadas con subtítulo de cada servicio.
+Cada ítem del checklist es tildable por el usuario para ir marcando lo que ya tiene.
+
+PASO 3 — Resumen y costo
+Card resumen con:
+
+Servicio(s) seleccionado(s)
+Tipo de conexión
+Datos del titular
+Documentos confirmados
+
+Desglose de costos:
+Para ANDE Monofásica:
+Tasa de conexión ANDE:        variable según potencia y frente
+Gestión SmartPermit:          Gs. 500.000
+─────────────────────────────────────────
+Total estimado:               a confirmar con ANDE
+Para ANDE Trifásica:
+Tasa de conexión ANDE:        desde Gs. 1.818.852 (varía según llave TM)
+Gestión SmartPermit:          Gs. 500.000
+─────────────────────────────────────────
+Total estimado:               desde Gs. 2.318.852
+Para ESSAP 3/4":
+Conexión domiciliaria ESSAP:  Gs. 1.155.522
+Gestión SmartPermit:          Gs. 500.000
+─────────────────────────────────────────
+Total:                        Gs. 1.655.522
+Para ESSAP 1":
+Conexión domiciliaria ESSAP:  Gs. 3.054.181
+Gestión SmartPermit:          Gs. 500.000
+─────────────────────────────────────────
+Total:                        Gs. 3.554.181
+Nota aclaratoria debajo de ANDE: "El costo final de ANDE varía según la potencia contratada y el largo de frente del terreno. SmartPermit coordinará el presupuesto exacto con ANDE."
+Botón final: "Iniciar trámite" (azul, full width)
+
+Componentes a crear
+/src
+  /components
+    /wizard
+      StepIndicator.jsx       ← barra de progreso pasos 0-3
+      Step0_ServicioSelector.jsx
+      Step1_DatosPropiedad.jsx
+      Step2_Documentos.jsx
+      Step3_Resumen.jsx
+    /ui
+      ServiceCard.jsx         ← card seleccionable con check
+      DocumentChecklist.jsx   ← lista de documentos tildables
+      CostBreakdown.jsx       ← desglose de costos
+      ToggleGroup.jsx         ← selector Residencial/Comercial/Industrial
+  /store
+    wizardStore.js            ← estado global del wizard (Zustand)
+  /data
+    serviciosData.js          ← datos de requisitos y costos por servicio
+
+Estado del wizard (wizardStore)
+javascript{
+  currentStep: 0,
+  serviciosSeleccionados: [],   // ['ande', 'essap']
+  tipoConexionAnde: null,       // 'monofasica' | 'trifasica'
+  diametroEssap: null,          // '3/4' | '1'
+  datosPropiedad: {
+    nombreTitular: '',
+    direccion: '',
+    tipoPropiedad: '',          // 'residencial' | 'comercial' | 'industrial'
+    potenciaW: null,            // solo trifásica
+    electricistaNombre: '',     // solo trifásica
+    electricistaCarnet: '',     // solo trifásica
+    esIndustrial: false,        // solo trifásica
+    certificadoMIC: '',         // solo industrial
+  },
+  documentosConfirmados: {
+    ande: [],
+    essap: [],
+  }
+}
+
+Navegación del wizard
+
+Barra de progreso superior: Paso 1 → Paso 2 → Paso 3 → Confirmar
+Botón "Volver" en cada paso (excepto el 0)
+Validación antes de avanzar — campos obligatorios marcados con *
+El paso 0 no cuenta como "paso numerado" visible — es la pantalla de entrada
+
+
+Notas importantes
+
+No eliminar el sidebar — mantener la navegación lateral existente
+El wizard reemplaza el contenido actual de "Servicios básicos" en el área principal
+Los precios están en guaraníes (Gs.) — usar separador de miles con punto: Gs. 1.155.522
+Mostrar tooltips informativos en campos técnicos (ej: "¿Qué es trifásica?" con explicación breve)
+En móvil, el sidebar colapsa a un menú hamburguesa
+Los campos condicionales deben animarse suavemente al aparecer (CSS transition)
+
