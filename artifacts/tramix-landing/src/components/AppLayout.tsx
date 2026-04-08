@@ -3,6 +3,7 @@ import { useLocation, Link } from "wouter";
 import {
   Home,
   PlusCircle,
+  Zap,
   Folder,
   Settings,
   Bell,
@@ -72,6 +73,7 @@ const alertColorMap = {
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/dashboard" },
   { icon: PlusCircle, label: "Nuevo Permiso", href: "/nuevo-permiso" },
+  { icon: Zap, label: "Servicios básicos", href: "/servicios-basicos" },
   { icon: Folder, label: "Mis Trámites", href: "/seguimiento" },
 ];
 

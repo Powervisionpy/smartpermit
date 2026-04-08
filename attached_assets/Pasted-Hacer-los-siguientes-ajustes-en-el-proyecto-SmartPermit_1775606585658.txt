@@ -1,0 +1,140 @@
+Hacer los siguientes ajustes en el proyecto SmartPermit:
+Ajuste 1 — Sidebar
+Agregar un nuevo item en el menú lateral entre "Nuevo Permiso" y "Mis Trámites":
+Dashboard
+Nuevo Permiso
+Servicios básicos          ← nuevo
+Mis Trámites
+Configuración
+Ícono sugerido: un rayo o bolt icon. Ruta: /servicios-basicos. Mismo estilo visual que los otros items del sidebar.
+
+Ajuste 2 — Nueva pantalla /servicios-basicos
+Crear pantalla completa con flujo de 3 pasos independiente del flujo de permisos municipales.
+Header de la pantalla:
+Servicios básicos
+Gestioná la conexión de luz y agua para tu propiedad
+Paso 1 — Datos de la propiedad
+Nombre del titular *
+  [input texto]
+
+Dirección de la propiedad *
+  [input texto]
+
+Tipo de propiedad *
+  ( ) Residencial
+  ( ) Comercial  
+  ( ) Industrial
+
+¿Qué servicios necesitás gestionar? *
+  [ ] Conexión eléctrica — ANDE
+      Instalación de medidor nuevo · Tiempo estimado: 48hs
+      Costo gestión SmartPermit: Gs. 500.000
+      
+  [ ] Conexión de agua — ESSAP
+      Conexión domiciliaria ¾" · Tiempo estimado: 7-10 días hábiles
+      Costo gestión SmartPermit: Gs. 500.000
+
+  Descuento combinado: si seleccionás ambos mostrar badge:
+  "Ambos servicios: Gs. 800.000 — ahorrás Gs. 200.000"
+Al menos uno de los dos servicios debe estar seleccionado para continuar.
+Paso 2 — Documentos requeridos
+Mostrar checklist dinámico según lo seleccionado en paso 1.
+Si seleccionó ANDE mostrar sección:
+Documentos para ANDE
+□ Título de propiedad autenticado por escribanía
+□ Copia de cédula de identidad del titular
+□ Croquis de ubicación del terreno
+□ Formulario SAEE completado y firmado por titular
+□ Firma de electricista matriculado ANDE
+Si seleccionó ESSAP mostrar sección:
+Documentos para ESSAP
+□ Título de propiedad o boleta de impuesto inmobiliario autenticada
+□ Copia de cédula de identidad del titular autenticada
+□ Croquis de ubicación de la propiedad
+Cada documento tiene su casilla para subir archivo. Estado visual igual al flujo de permisos: ⬜ pendiente / ✅ subido.
+Nota informativa discreta debajo del checklist:
+Nota: ANDE y ESSAP no requieren permiso municipal previo. 
+Podés gestionar estos servicios en paralelo a tu trámite 
+de construcción o de forma independiente.
+Paso 3 — Resumen y confirmación
+Resumen de tu solicitud
+
+Titular: [nombre ingresado]
+Dirección: [dirección ingresada]
+Tipo: [residencial/comercial/industrial]
+
+Servicios solicitados:
+  Conexión eléctrica ANDE    Gs. 500.000
+  Conexión de agua ESSAP     Gs. 500.000
+  Descuento combinado       -Gs. 200.000
+  ─────────────────────────────────────
+  Total gestión SmartPermit  Gs. 800.000
+
+Costos adicionales a pagar directamente al organismo:
+  ANDE: variable según frente y categoría
+  ESSAP conexión ¾": Gs. 1.155.522
+  
+  Estos costos se abonan directamente a ANDE y ESSAP
+  al momento de la instalación, no a SmartPermit.
+
+Tiempo estimado:
+  ANDE: 48 horas luego del pago al organismo
+  ESSAP: 7 a 10 días hábiles
+
+[ Confirmar solicitud ]
+Al confirmar mostrar toast de éxito:
+Solicitud enviada correctamente.
+Nos pondremos en contacto para coordinar 
+la retirada de documentos.
+Y redirigir a Mis Trámites donde el nuevo servicio aparece como un trámite activo con su estado.
+
+Ajuste 3 — Mis Trámites
+En la tabla de trámites activos, los servicios de ANDE/ESSAP deben aparecer con un badge distintivo para diferenciarlos de los permisos municipales:
+Badge permisos municipales: "Permiso" — color azul
+Badge servicios básicos: "Servicio" — color verde
+Los estados posibles para servicios básicos:
+
+Sin comenzar
+Documentos pendientes
+En gestión
+Completado
+
+
+Datos hardcodeados para el ejemplo:
+jsconst serviciosBasicos = {
+  ande: {
+    nombre: "Conexión eléctrica ANDE",
+    tiempoEstimado: "48 horas luego del pago",
+    costoGestion: 500000,
+    documentos: [
+      { id: 1, nombre: "Título de propiedad autenticado por escribanía" },
+      { id: 2, nombre: "Copia de cédula de identidad del titular" },
+      { id: 3, nombre: "Croquis de ubicación del terreno" },
+      { id: 4, nombre: "Formulario SAEE completado y firmado" },
+      { id: 5, nombre: "Firma de electricista matriculado ANDE" }
+    ]
+  },
+  essap: {
+    nombre: "Conexión de agua ESSAP",
+    tiempoEstimado: "7 a 10 días hábiles",
+    costoGestion: 500000,
+    costoConexion: 1155522,
+    documentos: [
+      { id: 1, nombre: "Título de propiedad o boleta impuesto inmobiliario autenticada" },
+      { id: 2, nombre: "Copia de cédula de identidad del titular autenticada" },
+      { id: 3, nombre: "Croquis de ubicación de la propiedad" }
+    ]
+  },
+  descuentoCombinado: 200000
+}
+
+const ejemploServicio = {
+  id: "SRV-001",
+  titular: "Carlos Benítez",
+  direccion: "Av. España 1234, Asunción",
+  tipo: "Residencial",
+  servicios: ["ande", "essap"],
+  estado: "Documentos pendientes",
+  fechaCreacion: "07 Abr 2026"
+}
+No uses librerías externas. Todo en React + Tailwind. Mantener el mismo diseño visual del resto de la aplicación.

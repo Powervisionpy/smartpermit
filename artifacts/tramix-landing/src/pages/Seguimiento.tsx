@@ -38,6 +38,8 @@ type ProjectStatus =
   | "aprobado"
   | "rechazado";
 
+type ItemKind = "permiso" | "servicio";
+
 interface ProjectItem {
   id: string;
   project: string;
@@ -52,6 +54,7 @@ interface ProjectItem {
   docsTotal?: number;
   daysActive?: number;
   lastActivity?: string;
+  kind?: ItemKind;
 }
 
 const statusConfig: Record<ProjectStatus, { label: string; color: string; bgColor: string; borderColor: string; icon: React.ReactNode; dotColor: string }> = {
@@ -134,6 +137,7 @@ const allProjects: ProjectItem[] = [
   { id: "TRM-004", project: "Depósito Industrial Norte", municipality: "San Lorenzo", type: "Construcción", status: "observado", progress: 100, dateCreated: "05 Mar 2025", expediente: "SLO-2025-00312", daysActive: 21, lastActivity: "Hace 1 día" },
   { id: "TRM-005", project: "Casa Rodríguez", municipality: "Asunción", type: "Ampliación", status: "listo", progress: 100, dateCreated: "22 Mar 2025", docsApproved: 7, docsTotal: 7, daysActive: 4, lastActivity: "Hace 3 horas" },
   { id: "TRM-006", project: "Oficina Central Lambaré", municipality: "Asunción", type: "Habilitación", status: "sin_comenzar", progress: 0, dateCreated: "24 Mar 2025", docsApproved: 0, docsTotal: 5, daysActive: 2, lastActivity: "24 Mar 2025" },
+  { id: "SRV-001", project: "Conexión ANDE + ESSAP — Av. España 1234", municipality: "Asunción", type: "ANDE · ESSAP", status: "en_preparacion", progress: 30, dateCreated: "07 Abr 2026", docsApproved: 2, docsTotal: 8, daysActive: 1, lastActivity: "Hace 2 horas", kind: "servicio" },
   { id: "TRM-003", project: "Casa Flia. Benítez", municipality: "Fernando de la Mora", type: "Ampliación", status: "aprobado", progress: 100, dateCreated: "10 Ene 2025", dateClosed: "10 Mar 2025", expediente: "FDM-2025-00198" },
   { id: "TRM-007", project: "Galpón Industrial Sur", municipality: "San Lorenzo", type: "Construcción", status: "aprobado", progress: 100, dateCreated: "05 Dic 2024", dateClosed: "15 Feb 2025", expediente: "SLO-2024-01102" },
   { id: "TRM-008", project: "Consultorio Médico Luque", municipality: "Luque", type: "Habilitación", status: "rechazado", progress: 100, dateCreated: "20 Nov 2024", dateClosed: "28 Ene 2025", expediente: "LUQ-2024-00745" },
@@ -207,6 +211,11 @@ function ProjectCard({ project, onOpen }: { project: ProjectItem; onOpen: () => 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1">
               <h3 className="text-base font-semibold text-[#1B2B4B] truncate">{project.project}</h3>
+              {project.kind === "servicio" ? (
+                <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Servicio</span>
+              ) : (
+                <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">Permiso</span>
+              )}
               <StatusPill status={project.status} />
             </div>
             <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
@@ -295,6 +304,11 @@ function HistoryCard({ project, onOpen, onDelete, showDeleteConfirm, setShowDele
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-1">
               <h3 className="text-base font-semibold text-[#1B2B4B] truncate">{project.project}</h3>
+              {project.kind === "servicio" ? (
+                <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Servicio</span>
+              ) : (
+                <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">Permiso</span>
+              )}
               <StatusPill status={project.status} />
             </div>
             <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">

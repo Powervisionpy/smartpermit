@@ -10,6 +10,7 @@ import ProjectDocuments from "@/pages/ProjectDocuments";
 import Configuracion from "@/pages/Configuracion";
 import Login from "@/pages/Login";
 import Registro from "@/pages/Registro";
+import ServiciosBasicos from "@/pages/ServiciosBasicos";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/nuevo-permiso" component={NuevoPermiso} />
+      <Route path="/servicios-basicos" component={ServiciosBasicos} />
       <Route path="/seguimiento" component={Seguimiento} />
       <Route path="/proyecto/:id" component={ProjectDocuments} />
       <Route path="/configuracion" component={Configuracion} />
