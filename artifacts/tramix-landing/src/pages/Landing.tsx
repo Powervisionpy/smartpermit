@@ -107,7 +107,7 @@ export default function Landing() {
             {[
               { label: "Funcionalidades", id: "features" },
               { label: "Cómo funciona", id: "como-funciona" },
-              { label: "Precios", id: "precios" },
+              
               { label: "FAQ", id: "faq" },
             ].map((item) => (
               <button
@@ -148,7 +148,7 @@ export default function Landing() {
           >
             <button onClick={() => scrollTo("features")} className="text-left py-3 text-base font-medium text-[#646464]">Funcionalidades</button>
             <button onClick={() => scrollTo("como-funciona")} className="text-left py-3 text-base font-medium text-[#646464]">Cómo funciona</button>
-            <button onClick={() => scrollTo("precios")} className="text-left py-3 text-base font-medium text-[#646464]">Precios</button>
+            
             <button onClick={() => scrollTo("faq")} className="text-left py-3 text-base font-medium text-[#646464]">FAQ</button>
             <div className="h-px bg-black/5 my-2" />
             <Link href="/registro"><button className="w-full bg-[#202020] text-white rounded-[15px] py-3.5 text-base font-semibold">Empezar gratis</button></Link>
@@ -479,95 +479,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="precios" className="py-24 bg-[#f5f5f7]">
-        <div className="max-w-5xl mx-auto px-6">
-          <FadeIn className="text-center mb-16">
-            <p className="text-[#7B68EE] text-sm font-bold tracking-widest uppercase mb-4">Precios</p>
-            <h2 className="text-[36px] sm:text-[44px] font-extrabold text-[#202020] leading-[1.05] tracking-[-0.02em] mb-4">
-              Simple y transparente.
-            </h2>
-            <p className="text-lg text-[#646464] max-w-[480px] mx-auto">
-              Precio de lanzamiento. Los primeros 20 clientes mantienen ese precio para siempre.
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[960px] mx-auto mb-10">
-            {[
-              {
-                name: "Por permiso",
-                subtitle: "Pago único por trámite",
-                price: "$29",
-                oldPrice: "$59",
-                unit: "USD",
-                desc: "Para arquitectos con proyectos puntuales",
-                features: ["Checklist por municipio", "Formularios pre-llenados", "Detección de errores", "Estimación de tiempos"],
-                cta: "Empezar",
-                popular: false,
-                dark: false,
-              },
-              {
-                name: "Pro",
-                subtitle: "Hasta 5 permisos incluidos",
-                price: "$79",
-                oldPrice: "$149",
-                unit: "USD/mes",
-                desc: "Para arquitectos activos y estudios",
-                features: ["Todo del plan anterior", "Seguimiento en tiempo real", "Historial de proyectos", "Alertas de vencimiento", "Soporte por WhatsApp", "Extra a $19 c/u"],
-                cta: "Empezar gratis 30 días",
-                popular: true,
-                dark: true,
-              },
-              {
-                name: "Constructora",
-                subtitle: "Permisos ilimitados",
-                price: "$199",
-                oldPrice: "$349",
-                unit: "USD/mes",
-                desc: "Para constructoras y desarrolladoras",
-                features: ["Todo del plan Pro", "Permisos ilimitados", "Múltiples usuarios", "Dashboard de equipo", "Reporte mensual", "Onboarding dedicado"],
-                cta: "Contactar ventas",
-                popular: false,
-                dark: false,
-              },
-            ].map((plan, i) => (
-              <FadeIn key={i} delay={i * 0.1}>
-                <div className={`relative rounded-2xl p-8 flex flex-col h-full ${plan.dark ? "bg-[#202020] text-white" : "bg-white border border-black/5"} ${plan.popular ? "ring-2 ring-[#7B68EE] shadow-xl" : ""}`}>
-                  {plan.popular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#7B68EE] to-[#E040FB] text-white text-xs font-bold rounded-full px-4 py-1">
-                      Más elegido
-                    </span>
-                  )}
-                  <p className={`text-sm mb-1 ${plan.dark ? "text-white/50" : "text-[#86868b]"}`}>{plan.subtitle}</p>
-                  <h3 className={`text-xl font-bold mb-4 ${plan.dark ? "" : "text-[#202020]"}`}>{plan.name}</h3>
-                  <div className="mb-4">
-                    <span className={`text-[48px] font-extrabold tracking-tight leading-none ${plan.dark ? "" : "text-[#202020]"}`}>{plan.price}</span>
-                    <span className={`text-lg line-through ml-2 ${plan.dark ? "text-white/30" : "text-[#86868b]"}`}>{plan.oldPrice}</span>
-                    <span className={`text-sm ml-1 ${plan.dark ? "text-white/40" : "text-[#86868b]"}`}>{plan.unit}</span>
-                  </div>
-                  <p className={`text-sm mb-6 ${plan.dark ? "text-white/50" : "text-[#646464]"}`}>{plan.desc}</p>
-                  <div className="space-y-3 flex-1 mb-8">
-                    {plan.features.map((f, j) => (
-                      <div key={j} className="flex items-center gap-2.5">
-                        <Check className={`w-4 h-4 shrink-0 ${plan.dark ? "text-[#7B68EE]" : "text-[#7B68EE]"}`} />
-                        <span className={`text-sm ${plan.dark ? "text-white/70" : "text-[#202020]"}`}>{f}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <button className={`w-full rounded-[15px] py-3.5 text-sm font-bold transition-all hover:scale-[1.02] active:scale-[0.98] ${plan.dark ? "bg-gradient-to-r from-[#7B68EE] to-[#E040FB] text-white shadow-lg" : "bg-[#202020] text-white hover:bg-[#333]"}`}>
-                    {plan.cta}
-                  </button>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-
-          <FadeIn className="text-center">
-            <p className="text-sm text-[#86868b]">
-              ¿Habilitaciones comerciales? Precio especial: <span className="font-bold text-[#202020]">$39</span> por trámite.
-            </p>
-          </FadeIn>
-        </div>
-      </section>
+      
 
       <section id="faq" className="py-24 bg-white">
         <div className="max-w-[680px] mx-auto px-6">
@@ -636,7 +548,7 @@ export default function Landing() {
               <h4 className="text-white font-semibold text-sm mb-4">Producto</h4>
               <div className="space-y-2.5">
                 <button onClick={() => scrollTo("features")} className="block text-sm hover:text-white transition-colors">Funcionalidades</button>
-                <button onClick={() => scrollTo("precios")} className="block text-sm hover:text-white transition-colors">Precios</button>
+                
                 <button onClick={() => scrollTo("como-funciona")} className="block text-sm hover:text-white transition-colors">Agentes de IA</button>
               </div>
             </div>
